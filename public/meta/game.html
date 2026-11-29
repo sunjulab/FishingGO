@@ -9062,6 +9062,14 @@ async function notesShow(L){if(notesBusy||!Array.isArray(L))return;const q=L.fil
 // v23: 실패·시간 초과한 쓰기 뒤에는 프로필·지갑을 다시 받아 맞춘다(서버 값이 기준)
 async function srvReconcile(){const [p,w]=await Promise.all([net('profile'),net('wallet')]);if(p.s===200&&p.j&&typeof p.j.pt==='number')applyProfile(p.j);if(w.s===200&&w.j)setWal(w.j);refreshWallet();bagRefresh();if(!$('#shop').hidden)renderShop();return p.s===200?p.j:null;}
 async function srvRefresh(){const r=await net('profile');if(r.s===200&&r.j)applyProfile(r.j);}
+/* V177 결제 직후 PRO 적용: 게임은 낚시GO 로그인 토큰(1시간)에 담긴 등급으로 PRO를 판정한다. 결제 전에 받은 토큰이 남아 있으면 새로 고쳐도 최대 1시간 동안 무료로 보였다.
+   → 시작할 때(토큰 받은 지 2분 넘음)·앱/탭으로 돌아올 때(10분 넘음) 낚시GO 갱신(/api/auth/refresh, DB의 최신 등급)을 받아, 등급이 바뀌었으면 프로필과 게임 통행증(gsess)을 다시 받는다 */
+let tierSyncAt=0;async function tierSync(minAge){if(!AUTH_API||!NET_API)return;const a=tokNow(),rt=lsGet('refresh_token')||lsGet('CapacitorStorage.refresh_token');if(!a||!rt)return;
+  const p=b64json(String(a).split('.')[1]||'');if(!p||Date.now()-(+p.iat||0)*1000<minAge||Date.now()-tierSyncAt<60e3)return;tierSyncAt=Date.now();
+  const n=await tokFresh(true,a);if(!n||n===a)return;const q=b64json(String(n).split('.')[1]||'');if(!q||String(q.tier||'')===String(p.tier||''))return;
+  try{const g=await net('session',{});if(g.s===200&&g.j&&typeof g.j.gs==='string')lsSet(GS_KEY,g.j.gs);}catch(e){}
+  if(SRV)await srvRefresh();}
+setTimeout(()=>{tierSync(2*60e3).catch(()=>{});},4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tierSync(10*60e3).catch(()=>{});});
 // 시작: 프로필 → (조건 맞으면) 브라우저 기록 1회 이전
 const netReady=(async()=>{if(NET_API&&!tokNow()&&AUTH_API&&(lsGet('refresh_token')||lsGet('CapacitorStorage.refresh_token'))){if(gsTok())tokFresh(true,'').catch(()=>{});else await tokFresh(true,'');}/* V134 통행증이 있으면 바로 접속 *//* V59: 접속 토큰이 없어도 로그인 유지 정보(refresh)가 있으면 받아서 자동 연결 */if(!NET_API||!authTok())return;let local=null;try{local=JSON.parse(JSON.stringify(save));}catch(e){}
   const r=await net('profile');
