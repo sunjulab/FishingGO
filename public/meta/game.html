@@ -10393,7 +10393,8 @@ function hatMesh(id,lite){const g=new THREE.Group();g.name='hat_'+id;const s=lit
     M(new THREE.SphereGeometry(.205,s,4,0,Math.PI*2,0,Math.PI/2),0xf4f4f0,null,0,.384,0,0,0,0,1,.14,1);
     M(new THREE.CylinderGeometry(.155,.155,.012,s,1,false,-Math.PI/2,Math.PI),0x101418,{side:D},0,.262,.03,.2,0,0,1,1,.95);
     M(new THREE.BoxGeometry(.21,.013,.013),0xd8b04a,{metalness:.5,roughness:.35},0,.3,.164);M(new THREE.SphereGeometry(.03,8,6),0xd8b04a,{metalness:.5,roughness:.35},0,.345,.19,0,0,0,1,1,.4);}
-  else if(id==='h_santa'){M(new THREE.CylinderGeometry(.174,.174,.07,s),0xf4f4f0,null,0,.27,0);M(new THREE.ConeGeometry(.158,.34,s),0xc8282e,null,0,.46,-.04,-.35);M(new THREE.SphereGeometry(.046,8,6),0xf4f4f0,null,0,.62,-.1);}/* V129 크리스마스 어드벤트 한정 */
+  else if(id==='h_santa'){M(half(.165),0xc8282e,null,0,.25,0,0,0,0,1,.7,1.03);M(new THREE.CylinderGeometry(.062,.15,.2,s),0xc8282e,null,0,.35,-.02,-.2);M(new THREE.SphereGeometry(.062,s,10),0xc8282e,null,0,.445,-.04);
+    M(new THREE.CylinderGeometry(.026,.062,.17,s),0xc8282e,null,0,.425,-.12,-2.05);M(new THREE.SphereGeometry(.042,10,8),0xf4f4f0,null,0,.39,-.2);M(new THREE.TorusGeometry(.168,.03,8,s+8),0xf4f4f0,null,0,.255,0,Math.PI/2);}/* V182 머리에 맞는 둥근 속모자 + 끝을 뒤로 접어 늘어뜨림(유격 없앰 · 높이 .67→.49로 이름표 덜 가림) *//* V129 크리스마스 어드벤트 한정 */
   return g;}
 // v37: wear={L:외모, pfd, gl, sh, pa, bg}(꾸미기 id) — 바뀐 것이 있으면 몸 지오메트리·얼굴·로고를 다시 고른다(모양 열쇠별 메모)
 function anglerLook(a,vest,hatId,wear){if(!a||!a.body||!a.bones)return;hatId=hatOk(hatId);if(vest==null)vest=a.vest;if(wear===undefined)wear=a.wear||null;
