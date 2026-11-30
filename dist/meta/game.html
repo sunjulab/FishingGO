@@ -2213,7 +2213,14 @@ async function loadSharedSnapshot(){try{if(!window.claude||!window.claude.use)re
   const snap=await Promise.race([db.doc('wx/current').get(),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),10000))]);
   const v=snap&&snap.exists?snap.data():null;
   if(v&&v.spots&&v.fetchedAt&&(!WX.fetchedAt||new Date(v.fetchedAt)>new Date(WX.fetchedAt))){WX=wxSaneAll(v);WX_KIND='shared';stamp();drawMap();}}catch(e){}}
-function stamp(){const age=WX.fetchedAt?Date.now()-new Date(WX.fetchedAt).getTime():0,old=age>6*36e5;/* V55: 6시간 넘은 저장본이면 지도 색이 지금 날씨가 아님을 알린다 */$('#wxstamp').innerHTML='기상 기준 <b class="num">'+esc(fmtTime(WX.fetchedAt))+'</b> · 낚시GO 정밀기상 · Open-Meteo'+(WX_KIND==='shared'?' (공유 저장본)':WX_KIND==='embedded'?' (저장본)':'')+(old?' · <b>'+(age>=864e5?Math.floor(age/864e5)+'일':Math.floor(age/36e5)+'시간')+' 전 값</b> · 낚시터에 들어가면 실시간으로 바뀝니다':'');}
+/* V178 지도 날씨: 게임 서버가 매시간 갱신하는 저장본(GET /weather, KV wx)을 받아 덮어씀 — 웹·앱에서도 빌드 때 저장본(며칠 전)이 아니라 1시간 안 값 · 30분마다 다시 */
+let wxSrvT=null;async function wxSrvLoad(){clearTimeout(wxSrvT);wxSrvT=setTimeout(wxSrvLoad,30*60e3);if(typeof NET_API==='undefined'||!NET_API)return;
+  try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),12000);const r=await fetch(NET_API+'/weather',{signal:c.signal});clearTimeout(tm);if(!r.ok)return;const v=await r.json();
+    if(!v||!v.spots||!v.fetchedAt||(WX.fetchedAt&&new Date(v.fetchedAt)<=new Date(WX.fetchedAt)))return;
+    const sp=Object.assign({},WX.spots||{});for(const id in v.spots){const n=v.spots[id];if(n&&typeof n==='object')sp[id]=Object.assign({},sp[id]||{},n);}
+    WX=wxSaneAll({fetchedAt:v.fetchedAt,spots:sp});WX_KIND='server';stamp();try{if(!$('#map').hidden)drawMap();}catch(e){}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&WX.fetchedAt&&Date.now()-new Date(WX.fetchedAt).getTime()>75*60e3)wxSrvLoad();});
+function stamp(){const age=WX.fetchedAt?Date.now()-new Date(WX.fetchedAt).getTime():0,old=age>6*36e5;/* V55: 6시간 넘은 저장본이면 지도 색이 지금 날씨가 아님을 알린다 */$('#wxstamp').innerHTML='기상 기준 <b class="num">'+esc(fmtTime(WX.fetchedAt))+'</b> · 낚시GO 정밀기상 · Open-Meteo'+(WX_KIND==='server'?' (매시간 갱신)':WX_KIND==='shared'?' (공유 저장본)':WX_KIND==='embedded'?' (저장본)':'')+(old?' · <b>'+(age>=864e5?Math.floor(age/864e5)+'일':Math.floor(age/36e5)+'시간')+' 전 값</b> · 낚시터에 들어가면 실시간으로 바뀝니다':'');}
 
 /* ===================== 저장 ===================== */
 let SRV=false;const KEY='fishinggo.meta.v2';let save={nick:'',score:0,count:0,dex:{},spots:{}};
@@ -12408,7 +12415,7 @@ setInterval(()=>{if(SRV)return;const c=save.cooler;if(!c||!c.items||!c.items.len
 setInterval(()=>{try{v38Hud(false);}catch(e){}},1000);
 let deepSpot=null;
 resizeMap();stamp();
-loadSharedSnapshot();initRoom();initRank();renderLv();bootExtras();
+loadSharedSnapshot();setTimeout(wxSrvLoad,300);/* V178 */initRoom();initRank();renderLv();bootExtras();
 /* ===================== v38-UI: 상태 바 · 하단 독 · 왼쪽 추적기 (V38-UI) =====================
    추적기(#trk)는 월파 띠(#wpBan) · 처음 안내(#tut) · v36 줄(#v36hud: 전국 대물 · 항구 게시판 · 목표/다음 해금)을 한 목록으로 묶는다.
    보이는 줄은 3개까지, 나머지는 ‘더보기’. 머리를 누르면 접힘(이 기기에 기억). 알림(#toast)이 상태 바 아래에 뜨면 그 아래로 비켜 준다. */
