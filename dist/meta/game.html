@@ -4403,7 +4403,7 @@ const GAVC={};const gm=(k,f)=>GAVC[k]||(GAVC[k]=f());const G_AV={cyl:(rt,rb,h,s)
 const AVG={},_avc=new THREE.Color();
 // v47 치비 비율: 다리를 줄였다(허벅지 .42→.32 · 정강이 .41→.31 · 골반 .95→.75). 윗몸·팔 길이는 그대로 — 몸 공간 부품은 AV_DY만큼 내린다
 const AV_PEL=.75,AV_DY=AV_PEL-.95,AV_TH=.32,AV_SH=.31,AV_LBL=2.2,AV_TK=.92,AV_UA=.26,AV_FA=.23;/* AV_LBL: 이름표 높이(키가 줄어 2.45 → 2.2) · AV_TK: 윗몸 높이 배율(척추 .1→.09 · 가슴 .2→.18) · 팔 .28/.25 → .26/.23 */
-const AVB_DEF=[['pel',-1,0,AV_PEL,0],['spn',0,0,.09,0],['chs',1,0,.18,0],['hed',2,0,.27,0],['shR',2,-.2,.17,0],['elR',4,0,-AV_UA,0],['hnR',5,0,-AV_FA,0],['shL',2,.2,.17,0],['elL',7,0,-AV_UA,0],['hnL',8,0,-AV_FA,0],['hpR',0,-.1,-.05,0],['knR',10,0,-AV_TH,0],['hpL',0,.1,-.05,0],['knL',12,0,-AV_TH,0]];/* v32 LC2 #253: 왼쪽 허벅지도 ik2와 같게 */
+const AVB_DEF=[['pel',-1,0,AV_PEL,0],['spn',0,0,.09,0],['chs',1,0,.18,0],['hed',2,0,.27,0],['shR',2,-.195,.128,0],['elR',4,0,-AV_UA,0],['hnR',5,0,-AV_FA,0],['shL',2,.195,.128,0],['elL',7,0,-AV_UA,0],['hnL',8,0,-AV_FA,0],['hpR',0,-.1,-.05,0],['knR',10,0,-AV_TH,0],['hpL',0,.1,-.05,0],['knL',12,0,-AV_TH,0]];/* v32 LC2 #253: 왼쪽 허벅지도 ik2와 같게 */
 const AV_REST=(()=>{const r=[];AVB_DEF.forEach((d,i)=>{const p=d[1]<0?[0,0,0]:r[d[1]];r[i]=[p[0]+d[2],p[1]+d[3],p[2]+d[4]];});return r;})();
 // v47 툰 재질: 2단 음영(부드러운 경계) 그라데이션 + 밤 보조광(avFill) + 은은한 테두리 빛 + 피부(꼭짓점 avK) 따뜻한 속빛
 const AVM={};let AVTG=null;
@@ -4711,7 +4711,12 @@ function avBody2(sp){if(AVG[sp.key])return AVG[sp.key];const L=sp.L,lite=sp.lite
   // 팔: 어깨 공 · 소매 · 소매 끝 · 둥근 손(엄지) — 장갑(전체·손가락 컷). 여자는 어깨가 좁아 팔을 조금 안쪽으로
   const gl=sp.gl,hcol=gl?gl.c:skin,hk=gl?0:1,ax=F?.024:0;
   for(const[s,sx]of[[4,-1],[7,1]]){const ox=-sx*ax;const SS=sp.tp&&!sp.own&&(sp.tp.s==='tee'||sp.tp.s==='stripe');/* V93 반팔: 위팔 반만 소매 · 나머지는 맨살 */
-    B.add(SP(.074*lw,ls-1,ls-4),sp.life?0xff7a1a:SH,s,ox,-.005,0);
+    B.add(SP((F?.074:.078)*lw,lite?ls-1:ls+3,lite?ls-4:ls-1),/* 여자는 긴 머리 껍질 밖으로 비치지 않게 예전 크기 */sp.life?0xff7a1a:SH,s,ox,-.004,0,0,0,0,1,.82,1);/* V183 어깨 공을 조금 키워 팔 윗모서리를 둥글게 */
+    /* V183 어깨선: 목에서 팔 위로 이어지는 완만한 어깨(가슴 본에 붙은 납작한 타원) — 팔 윗부분이 몸 위로 툭 튀어나와 각지던 것 정리.
+       기본 낚시 조끼를 입으면 덮개도 조끼 색(조끼 어깨가 팔 위까지 이어짐) · 큰 체형도 어깨 공 밖으로 넘지 않게 · 간략(lite) 모델은 분할 수를 줄임 */
+    {const vOn=!sp.life&&!sp.own&&!(sp.tp&&sp.tp.ov),bwc=Math.min(bw,1.05);
+     const cc=vOn?sp.vest:(sp.life?0xff7a1a:SH);/* 조끼를 입으면 어깨 덮개도 조끼 색(조끼 어깨끈처럼) — 셔츠·조끼 경계 번짐 없음 */
+     B.add(SP(.1,lite?ls:ls+4,lite?ls-2:ls+1),cc,2,sx*(.132*bwc-ax*.5),.15,-.01,0,0,-sx*.5,.98*Math.min(lw,1),.5,.78*bwc);}
     if(SS){const sl=AV_UA*.5;B.add(avCapG(.066*lw,.058*lw,AV_UA-.01,ls,cn),skin,s,ox,0,0,0,0,0,1,1,1,null,1).add(avCapG(.076*lw,.072*lw,sl,ls,cn),SH,s,ox).add(CY(.077*lw,.077*lw,.028,ls,true),sp.tp.c2!=null?sp.tp.c2:avDk(SH,.86),s,ox,.012-sl).add(avCapG(.058*lw,.052*lw,AV_FA-.05,ls,cn),skin,s+1,ox,0,0,0,0,0,1,1,1,null,1);}
     else{B.add(avCapG(.072*lw,.064*lw,AV_UA-.01,ls,cn),SH,s,ox).add(avCapG(.064*lw,.057*lw,AV_FA-.05,ls,cn),SH,s+1,ox);
     B.add(CY(.061*lw,.063*lw,.034,ls,true),sp.tp&&sp.tp.c2!=null&&!sp.own&&sp.tp.s!=='tee'?sp.tp.c2:avDk(SH,.86),s+1,ox,.047-AV_FA).add(CY(.044,.047,.05,ls,true),skin,s+1,ox,.015-AV_FA,0,0,0,0,1,1,1,null,1);}
@@ -4972,7 +4977,7 @@ function avDrive(a,S,dt){const A=a.A,P=A.P,Q=A.Q;for(const k in P){const v=P[k];
   if(A.showT<9){const s0=A.showT;A.showT=A.still?Math.min(1.25,s0+dt):A.drv?s0:s0+dt;/* drv: 내 연출은 showTick이 실제 시간으로 정함 */if(A.showT<SH_T&&A.fishT<4)A.fishT=Math.min(A.fishT,1);else if(s0<SH_T&&A.fishT<1.7)A.fishT=1.7;}/* v38 들어 보이기: 기존 고기 든 자세(fishT ≤ 1)를 붙잡아 두고, 끝나면 1.7부터 기존 갈무리 */
   if(a.faceM){const sm1=A.showT>.4&&A.showT<SH_T&&A.fishT<4;if(sm1!==!!a.smile){a.smile=sm1;const L0=avLk(a.wear&&a.wear.L);a.faceM.material=avFaceMat(sm1?Object.assign({},L0,{mouth:1}):L0,a.lite);}}/* v38 웃는 얼굴(같은 얼굴 텍스처 캐시, 입 모양 1) */
   if(a.rodM){const rh=A.showT<SH_T&&A.fishT<4&&a.fish.visible&&avShowKind(a.fish.userData,true)==='two';if(rh!==!!a.rodH){a.rodH=rh;if(rh){a.rodV=a.rodM.visible;a.rodM.visible=false;a.crM.visible=false;}else{a.rodM.visible=a.rodV!==false;a.crM.visible=a.rodV!==false&&!a.rodP;}}}/* v38 두 손으로 들 때 낚싯대는 내려놓은 것으로(화면에서 숨김) */
-  const B=a.bones,pel=B[0],chs=B[2];{const br=Math.sin((T+A.seed)*2.1)*.5+.5;B[4].position.y=B[7].position.y=.17+br*.007;B[3].position.y=.27+br*.004;/* v47 숨쉬기: 어깨·머리가 살짝 오르내림 */
+  const B=a.bones,pel=B[0],chs=B[2];{const br=Math.sin((T+A.seed)*2.1)*.5+.5;B[4].position.y=B[7].position.y=AVB_DEF[4][3]+br*.007;/* V183 어깨 높이는 뼈대 표(AVB_DEF)와 같이 */B[3].position.y=.27+br*.004;/* v47 숨쉬기: 어깨·머리가 살짝 오르내림 */
     if(a.fgB){A.blT=(A.blT==null?1+Math.random()*3:A.blT)-dt;if(A.blT<-.13)A.blT=Math.random()<.2?.16:2+Math.random()*3.5;const bl=A.blT<0;if(bl!==!!a.blk){a.blk=bl;a.faceM.geometry=bl?a.fgB:a.fgO;}}/* 깜박임(가끔 두 번) */
     if(a.ol&&a.lite&&a!==player&&camera)a.ol.visible=!lqB()&&a.g.position.distanceToSquared(camera.position)<324;}/* 다른 사람 외곽선은 18m 안에서만(낮은 화질은 내 캐릭터만) */
   pel.position.set(0,AV_PEL+P.py,P.pz);pel.rotation.set(P.lean*.5,P.tw,0);B[1].rotation.set(P.lean*.5+P.sx,P.sy*.45,P.sz);chs.rotation.set(P.sx*.5,P.sy*.55,P.sz*.5);B[3].rotation.set(P.hx,P.hy,P.hz,'YXZ');
@@ -12050,7 +12055,7 @@ const OWN_SHIRT={sea:0x4a78b4/* V48 fix: 가게 그늘에서 검게 죽던 남�
 function ownMake(kind,LQ){const a=makeAngler(OWN_SHIRT[kind],0x22262a,!!LQ,{noAdd:1,len:1.8,wear:{L:OWN_LOOK[kind],own:kind}});a.rodM.visible=false;a.crM.visible=false;a.fish.visible=false;a.own=kind;a.ownN=0;a.body.frustumCulled=true;a.ol.frustumCulled=true;/* 제자리에 서 있으므로 화면 밖이면 그리지 않는다 */
   a.g.rotation.y=Math.PI;if(LQ)a.ol.visible=false;else{const c=cshMesh();a.g.add(c);a.csh=c;}/* 낮은 화질은 발밑 그림자 생략(계산대 뒤라 거의 안 보임 · 드로콜 절약) */linDirty=1;return a;}
 // k = 오른팔을 앞으로 든 각도(예전 q.arm.rotation.x 자리). drive가 아니면(낮은 화질·먼 가게) 처음 몇 프레임만 자세를 잡고 멈춘다
-function ownTick(a,dt,k,drive){if(!a)return;if(!drive){if(a.ownN>30)return;}a.ownN++;avDrive(a,OWN_S,dt);const B=a.bones;_ownV.set(-.2,B[4].position.y-.4*Math.cos(k),.03+.4*Math.sin(k));ik2(B[4],B[5],AV_UA,AV_FA,_ownV,POLE_R,-1);}
+function ownTick(a,dt,k,drive){if(!a)return;if(!drive){if(a.ownN>30)return;}a.ownN++;avDrive(a,OWN_S,dt);const B=a.bones;_ownV.set(AVB_DEF[4][2],B[4].position.y-.4*Math.cos(k),.03+.4*Math.sin(k));ik2(B[4],B[5],AV_UA,AV_FA,_ownV,POLE_R,-1);}
 /* ===== V48 world f2: 가게 외관 부품— 전부 가게 몸체(L)·간판(G) 지오메트리에 병합(드로콜 그대로) · 빌드 때 한 번만 만든다 ===== */
 function v38Shade(c,k){return(Math.round((c>>16&255)*k)<<16)|(Math.round((c>>8&255)*k)<<8)|Math.round((c&255)*k);}
 function v38BxS(L,w,h,d,x,y,z,c,hs){const g=new THREE.BoxGeometry(w,h,d,1,hs||1,1);g.translate(x,y,z);L.push(v38Col(g,c));}
@@ -12873,6 +12878,7 @@ async function invAdmLoad(){const r=await net('inv-stats',{});const el=$('#invAd
 function invNudge(why){if(!SRV||!INVB||!INVB.on)return;try{const k='fishinggo.meta.invNudge',d=ntDay();if(localStorage.getItem(k)===d)return;if((inWorld()&&BUSY_ST[state])||vxTop()||document.querySelector('.modal:not([hidden])'))return;localStorage.setItem(k,d);}catch(e){return;}
   const el=uiBox('invNudge','invnudge','');el.innerHTML='<span>'+(why==='big'?'이 손맛, 친구도 느껴 보게 할까요?':'레벨 업 축하해요! 친구도 불러 볼까요?')+'<small>친구도 나도 '+fmtN(INV_EV.reward)+'P</small></span><button type="button" class="btn" id="invNgB">초대하기</button><button type="button" class="ghost" id="invNgX" aria-label="닫기">✕</button>';el.hidden=false;
   const cl=()=>{el.hidden=true;};clearTimeout(el._t);el._t=setTimeout(cl,9000);$('#invNgX').onclick=cl;$('#invNgB').onclick=()=>{cl();openEvt('inv');};}
+Object.defineProperties(window.__meta,Object.getOwnPropertyDescriptors({/* V183 점검용: 미리보기 무대 각도 고정 */avpYaw(y){AVP.auto=0;AVP.autoAt=1e15;AVP.faceAt=0;AVP.yaw=y;},wearTest(eq){if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return;Object.assign(V4().eq,eq);myLookApply();},/* 로컬 시험에서만 */get AVP(){return AVP;}}));
 Object.defineProperties(window.__meta,Object.getOwnPropertyDescriptors({/* V165 */invLoad,invShare,invApply,invNudge,invBriefSet,get INVS(){return INVS;},get INVB(){return INVB;},invStored,devId}));
 
 v44Dock();v44QInit();v44Q();setInterval(v44Q,500);
