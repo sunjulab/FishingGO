@@ -6150,7 +6150,7 @@ function spawnMe(sx,sz,ry){try{if(player)petDrop(player);}catch(e){}/* V90 */pla
 // v30 C4(#28·#176): 낮·해질녘(조명 켬)·밤 구간 — 머무는 동안 10초마다 해 고도를 다시 재서 구간이 바뀌면(또는 바다에서 30분이 지나 물때가 달라지면) 대기 중일 때 장면을 다시 만든다(자리·출조 유지)
 function envPhase(s,trip){const el=sunPos(s).el;return el<-6||(trip&&trip.tm==='N')?'n':el<1?'l':el<6?'d':'D';}
 function rebuildEnv(){if(!cur||!player||state!=='idle'||!scene)return;const g=player.g,x=g.position.x,z=g.position.z,ry=g.rotation.y,was=ENV.phase;
-  const keepP=[...peerLast];peers.forEach((q,id)=>dropPeer(id));buildWorld(cur,W||{},curTrip);spawnMe(x,z,ry);vxPrep();updHere();setTimeout(()=>{try{autoPeerC=null;autoPeerRender();}catch(e){}},300);/* V185 장면을 다시 지으면 자동 낚시꾼도 다시 */
+  const keepP=[...peerLast];peers.forEach((q,id)=>dropPeer(id));buildWorld(cur,W||{},curTrip);spawnMe(x,z,ry);vxPrep();updHere();try{v36Enter(cur);}catch(e){}/* V196 다시 지은 장면에도 계류선·선장 이름표(항구는 예전에도 이름표가 사라졌음) */setTimeout(()=>{try{autoPeerC=null;autoPeerRender();}catch(e){}},300);/* V185 장면을 다시 지으면 자동 낚시꾼도 다시 */
   peerQuiet=true;try{keepP.forEach(([id,st])=>{try{onPeer(id,Object.assign({},st,{__snap:true}));}catch(e){}});}finally{peerQuiet=false;}sendPres(true);const ph=ENV.phase;
   if(ph!==was)toast(ph==='n'?'해가 져 밤이 되었습니다 · 밤에 잘 무는 고기가 붙기 시작합니다':ph==='l'?'해가 지고 있습니다 · 가로등과 케미를 켰습니다':ph==='d'?'해가 낮게 떠 있습니다':'날이 밝았습니다');
   logMsg('해 고도 '+ENV.sun.el.toFixed(0)+'° · '+(ENV.night?'밤':'낮')+' 장면으로 다시 그렸습니다','sys');}
@@ -11710,7 +11710,21 @@ function v36Sheet(s){const sh=$('#sheet');if(!sh||sh.hidden)return;let h='';cons
 
 /* ---- 항구 광장: 계류된 배(선체 색·깃발·선장 이름표 — GET /boats) · 항구 게시판 ---- */
 function v36PortBtn(){let b=$('#v36pbtn');if(!b){b=document.createElement('button');b.type='button';b.className='ghost';b.id='v36pbtn';b.textContent='게시판';b.hidden=true;b.onclick=()=>v36PortOpen();$('#boatbtn').after(b);}return b;}
-function v36Enter(s){v36PortBtn().hidden=!(isPort(s)&&!curTrip);v36H.hud='';if(kind!=='port'||curTrip)return;const sc=scene;v36Dress(s,sc);if(SRV)loadBoats(s.id).then(()=>{if(scene===sc&&cur===s)v36Dress(s,sc);}).catch(()=>{});}
+/* V196 이름에 '항'이 있는 방파제·갯바위(배를 사고 선상 출조하는 항구 34곳 중 23곳 — 모슬포·서귀포·성산포·묵호·속초 등)는 장면이 '항구'가 아니라 계류선이 없어, 산 배가 보이지 않았다.
+   분리수거장(카페 왼쪽 뭍) 앞 물가에 배 3척(BOAT_SLOTS — 자리 1·2·3)을 고물을 뭍 쪽으로 나란히 띄운다(운영자: 멀면 안 보임). 물 위·바위와 안 겹치는 자리에만 놓는다 */
+const MOOR={pier:[['c',9.6,9],['c',14.4,9],['f',20,8]],rock:[['c',16,9],['c',20.8,9],['f',26.4,8]]};/* 분리수거장(카페 왼쪽, 뭍) 바로 앞 물가 — 낚시 자리에서 잘 보이게 고물을 뭍 쪽으로 나란히 */
+/* 자리(선체 둘레 + 여유)가 모두 물이고, 바위(ROCKS — 갯바위의 수중여 포함)·다른 배와 겹치지 않는지. 바위는 원과 사각형 겹침으로 정확히 본다(점 검사는 사이가 넓어 바위가 선체에 박힐 수 있음) */
+function bvMoorFit(t,pi,x,z,LQ){const I=bvGeo(t,pi,LQ).info,hw=I.hw+.5,hl=I.hl+.7,cz=z-I.cz/* ry=π: 선체 가운데 */;
+  for(let a=-2;a<=2;a++)for(let c=-2;c<=2;c++)if(!isWater(x+c*hw/2,cz+a*hl/2))return false;
+  for(const r of ROCKS)if(Math.hypot(Math.max(Math.abs(r.x-x)-hw,0),Math.max(Math.abs(r.z-cz)-hl,0))<r.R+.5)return false;return true;}
+/* 자리마다 정해 둔 곳이 막혔으면(갯바위의 수중여는 들어올 때마다 자리가 바뀜) 가까운 예비 자리를 차례로 본다. 자리 번호(1·2·3 → 선장)는 MOOR 순서에 묶는다(userData.v36slot) — 한 척이 빠져도 다른 선장의 배가 자리를 바꾸지 않게 */
+function bvMoor(s){if(boats.some(b=>{const k=v36BKey(b);return k&&k[0]!=='s';}))return;const C=MOOR[kind];if(!C)return;bvUE();const h=bvSpotHash(s),LQ=lqB(),P=i=>(h>>>(i*3))%BV_PAL.length;
+  const OFF=[[0,0],[0,-4],[0,4],[-4,0],[4,0],[0,-8],[-4,-4],[4,-4],[0,8],[-8,0],[8,0],[-4,4],[4,4],[0,-12],[-8,-6],[8,-6]];
+  for(let dz=-3;dz>=-21;dz-=3)for(const dx of[0,3,-3,6,-6,9,-9,12])OFF.push([dx,dz]);/* 앞자리가 막혔으면(갯바위 수중여 등) 조금씩 바다 쪽으로 */
+  C.forEach(([t,x0,z0],i)=>{const pi=i&&P(i)===P(0)?(P(i)+i)%BV_PAL.length:P(i);
+    for(const[dx,dz]of OFF){const x=x0+(kind==='pier'?Math.abs(dx):dx),z=z0+dz;if(bvMoorFit(t,pi,x,z,LQ)){const b=bvPlace(bvMesh(t,pi,LQ),x,z,Math.PI,t==='f'?.85:.75);b.userData.v36slot=i+1;return;}}});}
+window.__boats=()=>boats.map(b=>[v36BKey(b),Math.round(b.position.x*10)/10,Math.round(b.position.z*10)/10,!!b.userData.v36t,b.userData.v36slot||0]);/* V196 점검용(읽기 전용) */
+function v36Enter(s){v36PortBtn().hidden=!(isPort(s)&&!curTrip);v36H.hud='';if(curTrip||!isPort(s)||!(kind==='port'||kind==='pier'||kind==='rock'))return;if(kind!=='port')try{bvMoor(s);}catch(e){console.warn('bvMoor',e);}const sc=scene;v36Dress(s,sc);if(SRV)loadBoats(s.id).then(()=>{if(scene===sc&&cur===s)v36Dress(s,sc);}).catch(()=>{});}
 function v36NoRay(){}
 // 선장 이름표: 멀리 계류된 배라 낚시꾼 이름표보다 크게(가까우면 화면 크기를 고정)
 const _v36v=new THREE.Vector3();function v36TagCap(r,sc,cam){this.getWorldPosition(_v36v);const k=Math.max(.3,Math.min(1,cam.position.distanceTo(_v36v)/16))*1.7;if(Math.abs(this.scale.x-3.2*k)>.01)this.scale.set(3.2*k,.8*k,1);}
@@ -11719,7 +11733,7 @@ function v36FlagTex(id){const cv=document.createElement('canvas');cv.width=96;cv
   if(fish){x.beginPath();x.ellipse(44,32,20,10,0,0,Math.PI*2);x.fill();x.beginPath();x.moveTo(62,32);x.lineTo(78,20);x.lineTo(78,44);x.closePath();x.fill();x.fillStyle='#14324f';x.beginPath();x.arc(34,29,2.6,0,Math.PI*2);x.fill();}
   else{x.beginPath();x.moveTo(0,40);for(let i=0;i<=96;i+=4)x.lineTo(i,36+Math.sin(i/9)*6);x.lineTo(96,64);x.lineTo(0,64);x.closePath();x.fill();}const t=new THREE.CanvasTexture(cv);return t;}
 function v36Dress(s,sc){if(scene!==sc||!sc)return;const L=SRV&&Array.isArray(BOATS[s.id])?BOATS[s.id]:[],LQ=lqB();const cand=boats.filter(b=>{const k=v36BKey(b);return k&&k[0]!=='s';}).slice(0,BOAT_SLOTS);
-  cand.forEach((b,i)=>{const bt=L.find(x=>x.slot===i+1)||null,own=!!(bt&&(bt.owner||bt.mine)),u=b.userData,key=u.v36k,t=key[0],I=u.info,m=b.children[0];
+  cand.forEach((b,i)=>{const bt=L.find(x=>x.slot===(b.userData.v36slot||i+1))||null,/* V196 항 방파제·갯바위 배는 자리 번호를 들고 있다 */own=!!(bt&&(bt.owner||bt.mine)),u=b.userData,key=u.v36k,t=key[0],I=u.info,m=b.children[0];
     const hu=own?(bt.mine?V4().eq.hull||bt.hull:bt.hull):null,fl=own?(bt.mine?V4().eq.flag||bt.flag:bt.flag):null,hx=hullOk(hu)&&COSM.hull.find(z=>z.id===hu);
     const G=hx?bvGeo(t,{k:'H'+hx.id,h:hx.c,s:BV_PAL[4].s,d:BV_PAL[4].d,r:BV_PAL[4].r},/L$/.test(key)):BOATV.geo[key];if(G&&m.geometry!==G.g)m.geometry=G.g;
     if(u.v36f){b.remove(u.v36f);u.v36f=null;}if(flagOk(fl)){const g=new THREE.Group(),pg=new THREE.PlaneGeometry(.66,.44),mt=ownM(new THREE.MeshBasicMaterial({map:v36FlagTex(fl),side:THREE.DoubleSide}));
