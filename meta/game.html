@@ -647,7 +647,7 @@ body.fighting .revband,#world.biting~.revband{opacity:.75}
 #landUI.lok .lt{color:#5fe39a}#landUI.lbad .lt{color:#ff8a7a}
 .landart{display:flex;align-items:center;justify-content:center;width:100%;height:100%}.landart svg{width:82%;height:82%}
 /* V102 가방 아이콘 보기: 칸마다 능력치 칩을 다 보이게 */
-#bag .bsec .bvbtn{float:right;margin-top:-4px;font-size:12px;padding:3px 10px;min-height:0}
+#bag .bsec .bvbtn{margin:0 0 0 auto;font-size:12px;padding:3px 10px;min-height:0}#bag .bsec{display:flex;align-items:center;gap:0;min-height:28px}/* V194: float였던 보기 버튼이 아래 낚싯대 칸을 밀어 한 줄 1개로 보이던 것 — 제목 줄 안에 넣음 */
 #bag .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 #bag .bgrid .itile.btile{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:8px;min-height:0;height:auto;text-align:left;border-left-width:3px;contain-intrinsic-size:auto 210px}
 #bag .btile .bth{display:flex;gap:8px;align-items:flex-start;min-width:0}
@@ -9137,7 +9137,7 @@ const netReady=(async()=>{if(NET_API&&!tokNow()&&AUTH_API&&(lsGet('refresh_token
     /* V60: 이 기기에 계정보다 앞선 예전 기록이 남아 있는데 옮기지 못했으면, 이유와 함께 '가져오기' 버튼을 보여 준다(직접 다시 시도) */
     if(!shown&&ahead&&((local.count||0)>0||lvL>1))setTimeout(()=>migOffer(local),1200);}catch(e){}
   if(!shown)applyProfile(r.j);saveBanner();document.body.classList.add('srv');
-  payReturn();ppRun();iapResume();setTimeout(()=>{if(SRV&&!ATT)srvDaily().catch(()=>{});},1200);/* V68 접속하면 바로 주간 출석(요일 채비) */setInterval(flushLog,60e3);addEventListener('pagehide',()=>flushLog(true));srvPresence();setInterval(srvPresence,30e3);})();
+  payReturn();ppRun();iapResume();setTimeout(()=>{if(SRV&&!ATT)srvDaily().catch(()=>{});},1200);/* V68 접속하면 바로 주간 출석(요일 채비) */setInterval(flushLog,60e3);addEventListener('pagehide',()=>flushLog(true));srvPresence();setInterval(srvPresence,30e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)srvPresence();});})();
 netReady.then(()=>{netDone=true;unlockCheck();});
 function migOffer(local){const b=$('#netBanner');if(!b||!SRV)return;try{if(localStorage.getItem(KEY+'.migNo4')==='1')return;}catch(e){}const lvL=(local.rpg&&local.rpg.lv)||1;
   /* V61: 버튼을 기다리지 않고 바로 가져온다(연결 문제면 3초·8초 뒤 두 번 더) — 끝내 안 되면 이유와 '다시 시도' 버튼 */
@@ -9152,14 +9152,14 @@ function migOffer(local){const b=$('#netBanner');if(!b||!SRV)return;try{if(local
     say('예전 기록을 가져오지 못했습니다 · '+esc(why)+(fixed?'':'<button type="button" id="migGo">다시 시도</button>')+'<button type="button" id="migX">닫기</button>');};
   run(0);}
 // 지도: 포인트별 접속 인원(공개 API)
-async function srvPresence(){if(!SRV||$('#map').hidden)return;const r=await net('presence');if(r.s===200&&r.j&&r.j.counts){peerCount=r.j.counts;autoCount=r.j.auto&&typeof r.j.auto==='object'?r.j.auto:{};drawMap();}}
+async function srvPresence(){if(!SRV||$('#map').hidden||document.hidden)return;/* V193 화면이 꺼져 있으면 확인하지 않음(다시 보이면 바로 한 번) */const r=await net('presence');if(r.s===200&&r.j&&r.j.counts){peerCount=r.j.counts;autoCount=r.j.auto&&typeof r.j.auto==='object'?r.j.auto:{};drawMap();}}
 
 /* ---- 오류·이용 통계 (서버 모드에서만 전송) ---- */
 const EVQ={},ERRQ=[];function evt(k){EVQ[k]=(EVQ[k]||0)+1;try{v36Evt(k);}catch(e){}/* v36 안내 퀘스트(오프라인 표시) */}
 window.addEventListener('error',e=>{if(ERRQ.length<20)ERRQ.push((String(e.message||'error')+(e.filename?' @'+String(e.filename).split('/').pop()+':'+e.lineno:'')).slice(0,280));});
 window.addEventListener('unhandledrejection',e=>{if(ERRQ.length<20)ERRQ.push(('promise: '+String(e.reason&&e.reason.message||e.reason)).slice(0,280));});
 // v32 #188: 보내기 전에 비우되 실패(429·끊김)하면 되돌려 담는다. 탭 닫힘이 아닌 전송은 25초에 한 번만(서버는 60초에 3번까지)
-let logT=0,logBusy=false;async function flushLog(final){if(!SRV||logBusy)return;if(final!==true&&Date.now()-logT<25e3)return;const ks=Object.keys(EVQ);if(!ks.length&&!ERRQ.length)return;const evs={};ks.forEach(k=>{evs[k]=EVQ[k];delete EVQ[k];});const errs=ERRQ.splice(0,5);logT=Date.now();logBusy=true;
+let logT=0,logBusy=false;async function flushLog(final){if(!SRV||logBusy)return;if(final!==true&&Date.now()-logT<(document.hidden?300e3:25e3))return;/* V193 꺼진 화면은 5분에 한 번(닫힐 때는 바로) */const ks=Object.keys(EVQ);if(!ks.length&&!ERRQ.length)return;const evs={};ks.forEach(k=>{evs[k]=EVQ[k];delete EVQ[k];});const errs=ERRQ.splice(0,5);logT=Date.now();logBusy=true;
   let r=null;try{r=await net('log',{errors:errs,ev:evs},{keep:final===true});}catch(e){}logBusy=false;
   if(!r||r.s!==200){for(const k in evs)EVQ[k]=(EVQ[k]||0)+evs[k];ERRQ.unshift(...errs.slice(0,Math.max(0,20-ERRQ.length)));}}
 
@@ -9835,7 +9835,7 @@ const CUPA={q:[],on:null,t:null,hide:null,seen:null,n:0};
 function cupSeen(){if(CUPA.seen)return CUPA.seen;let o={};try{o=JSON.parse(localStorage.getItem('fishinggo.meta.cupseen')||'{}')||{};}catch(e){}const now=Date.now();for(const k in o)if(!o[k]||!(o[k].e>now))delete o[k];CUPA.seen=o;return o;}
 function cupMark(c,st){const o=cupSeen();o[c.id]={s:Math.max(st,(o[c.id]||{}).s|0),e:c.start+DUEL.joinLate};try{localStorage.setItem('fishinggo.meta.cupseen',JSON.stringify(o));}catch(e){}}
 function cupWhen(t){try{return new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});}catch(e){return'';}}
-async function cupPoll(){clearTimeout(CUPA.t);CUPA.t=setTimeout(cupPoll,120e3);if(!SRV)return;let r;try{r=await net('cups');}catch(e){return;}if(!r||r.s!==200||!r.j||!Array.isArray(r.j.cups))return;
+async function cupPoll(){clearTimeout(CUPA.t);CUPA.t=setTimeout(cupPoll,document.hidden?300e3:120e3);/* V193 꺼진 화면은 5분마다 */if(!SRV)return;if(Date.now()-(CUPA.at||0)<30e3)return;/* 다시 보일 때 몰아서 부르지 않게 */CUPA.at=Date.now();let r;try{r=await net('cups');}catch(e){return;}if(!r||r.s!==200||!r.j||!Array.isArray(r.j.cups))return;
   const now=Date.now(),seen=cupSeen(),me=save.nick,z=cur?(()=>{try{return zoneOf(cur);}catch(e){return'';}})():'';let fresh=0;
   for(const c of r.j.cups){if(!c||!c.id||c.hostNick===me)continue;if(DU.cur&&DU.cur.id===c.id)continue;if(c.zone!=='all'&&c.zone!==z)continue;const full=c.max&&c.n>=c.max;
     const st=(seen[c.id]||{}).s|0,open=now>=c.start-DUEL.cupOpen&&now<c.start+DUEL.joinLate;
@@ -9863,7 +9863,7 @@ duBoot();
 /* ===== V156 새 버전 안내 — 서버 /health의 ui(배포된 화면 판)가 이 화면(CLIENT_UI)보다 높으면 '새 버전이 나왔어요' 창.
    켤 때 + 화면으로 돌아올 때(10분에 한 번). 고기와 겨루는 중이면 끝난 뒤. 같은 판은 이 탭에서 한 번만 묻는다
    (새로 고침했는데 아직 캐시가 옛 화면이면 다시 묻지 않음 — 무한 반복 방지). 주소에 ?v=판을 붙여 캐시를 피한다 */
-const CLIENT_UI=166;
+const CLIENT_UI=193;
 const UPD={at:0,busy:false};
 function updAsked(v){try{return+(sessionStorage.getItem('fishinggo.meta.uiAsk')||0)>=v;}catch(e){return false;}}
 function updMark(v){try{sessionStorage.setItem('fishinggo.meta.uiAsk',String(v));}catch(e){}}
@@ -9889,10 +9889,40 @@ function revLeftTxt(ms){ms=Math.max(0,ms);const m=Math.floor(ms/60e3),s=Math.flo
 function revSpotN(id){const s=SPOTS.find(x=>x.id===id);return s?s.n:id;}
 function revLocal(t){const W=(typeof WX!=='undefined'&&WX&&WX.spots)||{},g=j=>{if(RVS.lc[j])return RVS.lc[j];const pv=[];for(let i=1;i<=REV_GAP;i++)pv.push(revSlot(j-i,SPOTS,'local',W,null));
     const L=revSlot(j,SPOTS,'local',W,id=>pv.some(P=>P.some(e=>e.spot===id)));const ks=Object.keys(RVS.lc);if(ks.length>12)delete RVS.lc[ks[0]];return RVS.lc[j]=L;};return revActive(t,g);}
-async function revPoll(){clearTimeout(RVS.t);RVS.t=setTimeout(revPoll,document.hidden?180e3:60e3);
-  if(!SRV){RVS.skew=0;RVS.list=revLocal(Date.now());revUpdate();return;}
-  let r;try{const t0=Date.now();r=await net('revs'+(inWorld()?'?spot='+encodeURIComponent(cur.id):''));if(r&&r.s===200&&r.j&&+r.j.at)RVS.skew=Math.round(+r.j.at-(t0+Date.now())/2);}catch(e){return;}
+/* V193 서버 확인 줄이기: 돌발(예전 /revs)과 전국 대물(예전 /event, 1분마다 따로)을 GET /live 한 번으로.
+   실시간 방(WebSocket)이 알려 주는 동안(liveOn)과 화면이 꺼져 있는 동안은 5분마다만, 그 밖에는 1분마다. 새 서버가 아니면(404) 예전 두 경로 그대로 */
+const LIVE_SLOW=300e3,LIVE_FAST=60e3,LIVE_OK_MS=200e3,LIVE={rx:0,key:'',legacy:false,wait:0};
+function liveOn(){try{return!!(ws&&ws.readyState===1&&LIVE.key&&LIVE.key===wsKey&&Date.now()-LIVE.rx<LIVE_OK_MS);}catch(e){return false;}}
+function liveGap(){return document.hidden||liveOn()?LIVE_SLOW:LIVE_FAST;}
+function liveAt(t){clearTimeout(RVS.t);RVS.due=t;RVS.t=setTimeout(()=>revPoll(),Math.max(0,t-Date.now()));}
+function liveEvWanted(){return!document.hidden&&(!$('#map').hidden||inWorld());}/* 예전 /event 1분 확인과 같은 조건(시작 화면에서는 안 받음) */
+async function revPoll(force){
+  if(!SRV){liveAt(Date.now()+(document.hidden?180e3:60e3));RVS.skew=0;RVS.list=revLocal(Date.now());revUpdate();return;}
+  /* 낚시터를 옮겨 실시간 방에 다시 붙는 중이면 방의 첫 알림을 잠깐(2.5초씩 두 번) 기다린다 */
+  if(!force&&!liveOn()&&ws&&ws.readyState===0&&LIVE.wait<2){LIVE.wait++;liveAt(Date.now()+2500);return;}LIVE.wait=0;
+  if(!force&&liveOn()&&RVS.last&&Date.now()-RVS.last<LIVE_SLOW-5e3){liveAt(RVS.last+LIVE_SLOW);return;}/* 방이 이미 최신 값을 알려 주고 있음 */
+  liveAt(Date.now()+liveGap());RVS.last=Date.now();const sp=inWorld()?'spot='+encodeURIComponent(cur.id):'';
+  if(!LIVE.legacy){let r;try{const t0=Date.now();const q=[sp,liveEvWanted()?'':'ev=0'].filter(Boolean).join('&');r=await net('live'+(q?'?'+q:''));if(r&&r.s===200&&r.j&&+r.j.at)RVS.skew=Math.round(+r.j.at-(t0+Date.now())/2);}catch(e){return;}
+    if(r&&r.s===404)LIVE.legacy=true;
+    else if(!(r&&r.s>=500)){if(!r||r.s!==200||!r.j||!Array.isArray(r.j.now))return;RVS.list=r.j.now.filter(e=>e&&REV[e.k]);revUpdate();if(isObj(r.j.event))v36EvTake(r.j.event);return;}}
+  /* 예전 서버(404) 또는 /live가 서버 오류(5xx)인 이번 한 번: /revs + (보이는 동안) /event — 돌발 확인이 끊기지 않게 */
+  let r;try{const t0=Date.now();r=await net('revs'+(sp?'?'+sp:''));if(r&&r.s===200&&r.j&&+r.j.at)RVS.skew=Math.round(+r.j.at-(t0+Date.now())/2);}catch(e){return;}
+  if(liveEvWanted())net('event').then(q=>{if(q.s===200&&q.j)v36EvTake(q.j);}).catch(()=>{});
   if(!r||r.s!==200||!r.j||!Array.isArray(r.j.now))return;RVS.list=r.j.now.filter(e=>e&&REV[e.k]);revUpdate();}
+/* 실시간 방의 알림 {t:'live', at, rev?, ev?} — rev는 이 낚시터에서 보여도 되는 돌발(서버 /live와 같은 규칙), ev는 전국 대물(내 기록 없이) */
+function liveTake(m){LIVE.rx=Date.now();LIVE.key=wsKey;clearTimeout(LIVE.xt);LIVE.xt=setTimeout(()=>{if(!liveOn())liveDrop();},LIVE_OK_MS+1000);/* 방 알림이 끊기면(살아 있음 신호도 없음) 그때 바로 1분 간격으로 */
+  if(Array.isArray(m.rev)){if(+m.at)RVS.skew=Math.round(+m.at-Date.now());RVS.list=m.rev.filter(e=>e&&REV[e.k]);revUpdate();}
+  if(isObj(m.ev)){/* 방 알림에는 내 기록이 없다 → 마지막으로 받은 내 기록(mine)을 이어 쓰고, 기록판에서 같은 줄(어종·cm·시각)을 '나'로 · 순위도 기록판에서 다시 */
+    const k0=v36Board&&v36Board.boardEv===m.ev.boardEv?v36Board.mine:null,B=(Array.isArray(m.ev.board)?m.ev.board:[]).map(x=>Object.assign({},x,{me:!!(k0&&x&&x.fish===k0.fish&&+x.cm===+k0.cm&&+x.at===+k0.at)}));
+    const row=B.find(x=>x.me),keep=k0?Object.assign({},k0,row?{rank:row.rank}:B.length>=20?{rank:Math.max(+k0.rank||0,21)}:{}):null;
+    v36EvTake(Object.assign({},m.ev,{mine:keep,board:B}));}
+  const d=(RVS.last||Date.now())+LIVE_SLOW;if(!RVS.due||RVS.due<d)liveAt(d);}/* 방이 알려 주는 동안은 5분마다만(내 기록·혹시 빠진 값 맞추기) */
+/* 실시간 방이 끊기면 다시 1분 간격으로(바로 한 번은 말고 3초 뒤부터) */
+/* 화면이 꺼지면 방에 알려 1분 계산을 멈추게 하고(꺼진 화면만 있는 방은 계산 0), 다시 보이면 알려 바로 받는다 · 옛 서버는 이 메시지를 무시 */
+function wsVis(){try{if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:'vis',h:document.hidden?1:0}));}catch(e){}}
+document.addEventListener('visibilitychange',wsVis);
+function liveDrop(){LIVE.key='';const d=Math.max(Date.now()+3000,(RVS.last||0)+liveGap());if(!RVS.due||d<RVS.due)liveAt(d);}
+window.__live={on:()=>liveOn(),st:LIVE,due:()=>RVS.due,last:()=>RVS.last,poll:f=>revPoll(f)};/* 시험·점검용(읽기 전용 값) */
 function revLive(){const t=revT();return RVS.list.filter(e=>e.start<=t&&t<e.until);}
 function revHereNow(){if(!inWorld())return null;const t=revT();return RVS.list.find(e=>e.spot===cur.id&&e.start<=t&&t<e.until)||null;}
 /* 오프라인 직접 낚시 입질 배(서버는 /cast가 같은 값) */
@@ -9971,7 +10001,8 @@ function revRender(){const b=$('#evtBody');if(!b)return;const L=revLive(),t=revT
    +'<ul class="src rvrules"><li>보일링: 입질 UP · 방어·부시리·삼치·고등어·전갱이가 3배 잘 나와요</li><li>라이즈: 입질 UP · 배스·끄리·강준치·가물치·송어·산천어가 3배</li><li>물돌이: 만조·간조 전후 조류가 바뀔 때만 · 입질 UP</li><li>상괭이: 구경만(해양보호생물 · 잡으면 안 돼요, 그물에 걸리면 해경에 신고) · 📸 기록하기로 기록</li><li>돌발 중 직접 낚은 고기 포인트 ×'+REV_PK+' · 한 돌발에 1인 '+REV_MAX+'마리까지 · 자동·투망 제외</li><li>전국에서 한 시간에 한두 번 · 한 낚시터는 며칠에 한 번 · 새벽·해질녘에 더 자주 · 위험 기상·전국 대물 시간엔 없어요</li><li>'+esc(REV_TXT)+'</li></ul>';
   b.querySelectorAll('[data-rvgo]').forEach(x=>x.onclick=()=>revGo(x.dataset.rvgo));}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-rval]');if(!t)return;try{localStorage.setItem('fishinggo.meta.revAl',t.dataset.rval);}catch(x){}document.querySelectorAll('[data-rval]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rval===t.dataset.rval)));toast(t.dataset.rval==='off'?'돌발 알림을 껐어요 · 지도 🔥는 그대로 보여요':t.dataset.rval==='zone'?'내 해역 돌발만 알려 드려요':'돌발이 터지면 알려 드려요',2400);});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)revPoll();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;/* V193 다시 보일 때: 1분 넘게 확인 안 했고 방 알림이 없을 때만 바로 · 방에 붙어 있으면 방이 보내 줄 값을 1.5초 기다린 뒤 */
+  const go=()=>{if(document.hidden)return;if(!liveOn()&&Date.now()-(RVS.last||0)>LIVE_FAST)revPoll();else if(RVS.due)liveAt(Math.min(RVS.due,(RVS.last||0)+liveGap()));};if(ws&&ws.readyState===1)setTimeout(go,1500);else go();});
 (function revBoot(){try{if(!SRV){const o=JSON.parse(localStorage.getItem('fishinggo.meta.rvx')||'null');if(o&&typeof o==='object')RVX=Object.assign({met:0,k:{},f:{}},o);}}catch(e){}let n=0;const iv=setInterval(()=>{n++;if(SRV||n>8){clearInterval(iv);revPoll();}},1000);})();
 window.__rev={poll:revPoll,list:()=>RVS.list,set:L=>{RVS.list=L;revUpdate();},alert:()=>revAlertCheck(),here:()=>RVS.here,fx:()=>RVS.fx};
 
@@ -10131,15 +10162,15 @@ async function buyPass(){if(!passPayOk())return;try{if(typeof v38Sat==='function
 
 /* ---- 서버 모드 실시간 방 (WebSocket) ---- */
 let ws=null,wsKey=null,wsBack=1000,wsRetryT=null,wsPingT=null,wsLast=0,wsTrail=null,wsGen=0,wsRx=0,wsWhy='',wsWhyTo=0,wsCdT=null;// v31 S4 #68·#69: wsRx 마지막으로 받은 시각(퐁 포함) · wsWhy 연결이 안 되는 이유(만원·잦은 연결·혼잡)와 wsWhyTo 다시 연결할 시각
-function wsJoin(key){wsKey=key;const g=++wsGen;clearTimeout(wsRetryT);clearInterval(wsPingT);if(ws){const o=ws;ws=null;try{o.close(1000,'move');}catch(e){}}
+function wsJoin(key){wsKey=key;const g=++wsGen;try{liveDrop();}catch(e){}/* V193 방을 옮기거나 지도로 나가면 그 방 알림은 끝 → 1분 간격으로(새 방 첫 알림이 오면 다시 5분) */clearTimeout(wsRetryT);clearInterval(wsPingT);if(ws){const o=ws;ws=null;try{o.close(1000,'move');}catch(e){}}
   peers.forEach((p,id)=>dropPeer(id));updHere();if(!key||NET_DEAD)return;
   net('room-ticket',{key}).then(r=>{if(g!==wsGen)return;if(r.s!==200||!r.j||!r.j.ticket){if(r.s===429){wsBack=Math.max(wsBack,(r.j&&+r.j.retryMs)||30000);wsWhy='연결이 잦아 잠시 뒤 다시 연결합니다';}wsRetry(g);return;}
     const u=new URL(apiURL('room'));u.protocol=u.protocol==='https:'?'wss:':'ws:';u.searchParams.set('ticket',r.j.ticket);
     let s;try{s=new WebSocket(u.href);}catch(e){wsRetry(g);return;}ws=s;
-    s.onopen=()=>{if(g!==wsGen)return;wsBack=1000;wsRx=Date.now();updHere();wsLast=0;wsSend(true);wsPingT=setInterval(()=>{if(g!==wsGen)return;/* v31 S4 #68: 60초 동안 아무것도(퐁도) 오지 않으면 반쯤 끊긴 연결로 보고 다시 연결 */if(Date.now()-wsRx>60e3){wsJoin(wsKey);return;}try{if(s.readyState===1)s.send('{"t":"ping"}');}catch(e){}},25e3);};
+    s.onopen=()=>{if(g!==wsGen)return;wsBack=1000;wsRx=Date.now();updHere();wsLast=0;wsSend(true);if(document.hidden)wsVis();/* V193 */wsPingT=setInterval(()=>{if(g!==wsGen)return;/* v31 S4 #68: 60초 동안 아무것도(퐁도) 오지 않으면 반쯤 끊긴 연결로 보고 다시 연결 */if(Date.now()-wsRx>60e3){wsJoin(wsKey);return;}try{if(s.readyState===1)s.send('{"t":"ping"}');}catch(e){}},25e3);};
     s.onmessage=e=>{if(g!==wsGen)return;wsRx=Date.now();if(wsWhy){wsWhy='';updHere();}let m;try{m=JSON.parse(e.data);}catch(x){return;}if(!m)return;
-      if(m.t==='snap')(m.list||[]).forEach(x=>wsPeer(Object.assign({},x,{__snap:1})));else if(m.t==='p')wsPeer(m);else if(m.t==='x'){apGone.set(String(m.id),Date.now());peerLeft('w'+m.id);}/* V185 */else if(m.t==='gold')goldPeer(m);else if(m.t==='duel')duPush(m);/* V120 */};
-    s.onclose=e=>{if(g!==wsGen)return;clearInterval(wsPingT);ws=null;peers.forEach((p,id)=>dropPeer(id));updHere();
+      if(m.t==='snap')(m.list||[]).forEach(x=>wsPeer(Object.assign({},x,{__snap:1})));else if(m.t==='p')wsPeer(m);else if(m.t==='x'){apGone.set(String(m.id),Date.now());peerLeft('w'+m.id);}/* V185 */else if(m.t==='gold')goldPeer(m);else if(m.t==='duel')duPush(m);/* V120 */else if(m.t==='live')liveTake(m);/* V193 */};
+    s.onclose=e=>{if(g!==wsGen)return;clearInterval(wsPingT);ws=null;peers.forEach((p,id)=>dropPeer(id));updHere();try{liveDrop();}catch(x){}/* V193 */
       if(e.code===4000){wsReplaced=true;updHere();toast('다른 창에서 같은 계정으로 들어와 이 창의 실시간 표시를 멈췄습니다 · 소식 창의 접속 표시를 누르면 다시 연결합니다',5000);return;}
       // v31 S4 #69·#108: 서버가 받은 뒤 닫기 코드로 알린 거절 — 이유를 보여 주고 더 오래 기다린다
       if(e.code===4290){wsWhy='이 낚시터는 자리가 꽉 찼습니다';wsBack=Math.max(wsBack,60e3);}else if(e.code===4429){wsWhy='연결이 잦아 잠시 뒤 다시 연결합니다';wsBack=Math.max(wsBack,(+e.reason||10e3)+500);}else if(e.code===4503){wsWhy='이 해역이 붐빕니다';wsBack=Math.max(wsBack,30e3);}
@@ -11544,7 +11575,7 @@ function v36EvSize(cm){if(!v36Ev||v36Ev.srv)return cm;fishGold=false;setTimeout(
 function v36FightFx(){try{bubble(player,'전국 대물!');}catch(e){}toast('전국 대물이 걸렸습니다 · 평소보다 힘이 셉니다',3000);vib(60);}
 function v36HookEvt(e){v36Ev={srv:1,id:e.id,k:+e.strK||EVENT_STR_K};setTimeout(()=>{if(v36Ev&&state==='fight'){sEff*=v36Ev.k;v36FightFx();}},0);}
 function v36CardTag(){const c=$('#cardTags');if(c&&!c.querySelector('.v36tag'))c.insertAdjacentHTML('afterbegin','<span class="tag v36tag">전국 대물 · 포인트 ×'+EVENT_K+'</span>');}
-function v36CatchEvt(j){const e=j.evt;v36Ev=null;V36P=V36P||{};const b0=V36P.evt&&V36P.evt.best;V36P.evt={n:+e.n||1,best:!b0||+e.cm>(+b0.cm||0)?{id:e.id,fish:e.fish,cm:e.cm,at:Date.now(),spot:cur&&cur.id}:b0};
+function v36CatchEvt(j){if(SRV)setTimeout(()=>{try{revPoll(true);}catch(x){}},3000);/* V193 내 전국 대물 순위(방 알림에는 내 기록이 없음) */const e=j.evt;v36Ev=null;V36P=V36P||{};const b0=V36P.evt&&V36P.evt.best;V36P.evt={n:+e.n||1,best:!b0||+e.cm>(+b0.cm||0)?{id:e.id,fish:e.fish,cm:e.cm,at:Date.now(),spot:cur&&cur.id}:b0};
   if(j.dex&&j.fish)save.dex[j.fish]=j.dex;v36CardTag();v36Trophy({fish:e.fish,cm:e.cm,k:e.k,pts:j.pts,first:!!e.first});v36Render(true);try{v4Rerender();}catch(x){}}
 function v36EvLand(f,cm,pts,rel){const E=v36Ev;v36Ev=null;if(!E||E.srv||rel||autoOn)return;const S=v36S(),e=S.evt;if(e.ids.includes(E.id))return;e.n++;e.ids=e.ids.concat([E.id]).slice(-20);
   const rec={id:E.id,fish:f.n,cm,at:Date.now(),spot:cur&&cur.id};if(!e.best||cm>(+e.best.cm||0))e.best=rec;e.list=e.list.concat([rec]).slice(-20);const d=save.dex[f.n];if(d)d.evt=(d.evt|0)+1;persist();
@@ -11564,7 +11595,7 @@ function v36EvBody(){const B=$('#v36evB');if(!B)return;const N=v36Now(),X=v36Nex
         (j.mine?'<div class="k" style="margin-top:6px">내 기록 '+esc(j.mine.fish||'')+' '+(+j.mine.cm).toFixed(1)+'cm · '+(j.mine.rank|0)+'위</div>':'')+'</div>';}}
   else{const L=v36S().evt.list.slice().reverse();h+='<div class="sumbox"><b>내 대물 기록</b>'+(L.length?'<ol class="rk">'+L.slice(0,20).map((r,i)=>'<li><span class="num rkn">'+(i+1)+'</span><span class="rknm">'+esc(r.fish)+' <span class="k">'+esc(v36SpotN(r.spot))+'</span></span><b class="num">'+(+r.cm).toFixed(1)+'cm</b></li>').join('')+'</ol>':'<div class="k">아직 기록이 없습니다</div>')+'<div class="k">전국 기록판은 낚시GO 로그인 후 볼 수 있습니다</div></div>';}
   B.innerHTML=h;const g=$('#v36evGo');if(g&&N)g.onclick=()=>{const s=SPOTS.find(x=>x.id===N.spot);if(!s)return;if(leaveNeed()){toast('지금은 이동할 수 없습니다 · 채비를 거둔 뒤 이동하세요');return;}['#v36evM','#rpg','#dex','#v36ptM'].forEach(q=>{const e=$(q);if(e)e.hidden=true;});enterSpot(s);};}
-setInterval(()=>{if(SRV&&!document.hidden&&(!$('#map').hidden||inWorld()))net('event').then(r=>{if(r.s===200&&r.j)v36EvTake(r.j);});},60e3);
+/* V193 전국 대물 1분 확인은 돌발 확인(revPoll → GET /live)에 합쳤다 · 실시간 방에 있으면 방이 먼저 알려 줌 */
 
 /* ---- 돌아왔을 때 연출: 어종 행렬 → 합계 → 레벨 업·새 어종 → (4초 이하, 누르면 넘김) 기존 자리비움 창 ---- */
 function v36Ret(s,R){if(!R||R.__ret||R.slow||R.reason)return false;const ms=Math.max(+R.away||0,+R.elapsed||0);if(!SRV&&(R.n|0)>0){const f=v36S().f;if(!f.harvest){f.harvest=1;persist();}}if(ms<600e3||!((R.n|0)>0))return false;
