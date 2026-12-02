@@ -2065,7 +2065,7 @@ html #world #hint.hot{background:rgba(255,122,61,.5);border-color:rgba(255,122,6
   </div>
 </div>
 <aside id="bag" class="panel" hidden role="dialog" aria-label="가방">
-  <div class="row" id="bagHead"><h2 style="margin:0;font-size:17px">가방</h2><span class="status" style="margin:0 0 0 auto">보유 <b class="num" id="bagPt" style="margin-left:4px">0</b>&nbsp;P</span><button class="ghost" id="bagShop" type="button">상점</button><button class="ghost" id="bagX" type="button" aria-label="가방 닫기">닫기</button></div>
+  <div class="row" id="bagHead"><h2 style="margin:0;font-size:17px">가방</h2><span class="status" style="margin:0 0 0 auto">보유 <b class="num" id="bagPt" style="margin-left:4px">0</b>&nbsp;P</span><button class="ghost" id="bagSell" type="button" hidden>팔기</button><button class="ghost" id="bagShop" type="button">상점</button><button class="ghost" id="bagX" type="button" aria-label="가방 닫기">닫기</button></div>
   <div class="walln" id="bagWal"></div>
   <div id="bagBody"></div>
 </aside>
@@ -2832,7 +2832,7 @@ const BOAT_RN_FREE_MS=7*864e5;
 /* V165 친구 초대 이벤트(서버와 같은 값): 초대받은 친구 웰컴 welcome P(코드 입력 즉시) · 친구가 Lv.lv + 직접 낚시 man마리면 친구·초대한 사람 각각 reward P · 가입 후 days일 안에만 코드 입력 · 초대한 사람 보상은 한 달 cap명까지(넘으면 다음 달로) · Lv.10 친구 titleN명이면 칭호 */
 const INV_EV={welcome:1000,reward:10000,lv:10,man:10,days:7,cap:10,titleN:5,title:'t_insa',url:'https://www.fishing-go.com/meta/'};
 const CAPT_BOAT_DAY=1;const BOAT_RN_PT=10000;
-const TOPUP_ON=false;const BOAT_PRICE=1000000;const BOAT_SLOTS=3;const CAPT_SHARE=.7;const CAPT_DAY_CAP=30000;const CAPT_LV=20;const BOAT_IDLE_DAYS=30;const BOAT_REFUND=.5;
+const TOPUP_ON=false;const BOAT_PRICE=1000000;const BOAT_SLOTS=3;const BOAT_MAX=3;/* V199 계정당 배 최대(항구마다 1척) */const SELL_K=.2;const SELL_UNDO_MS=600000;/* V199 산 것만 산 가격의 20%(장비는 수리비 차감) · 10분 안 되돌리기 */const CAPT_SHARE=.7;const CAPT_DAY_CAP=30000;const CAPT_LV=20;const BOAT_IDLE_DAYS=30;const BOAT_REFUND=.5;
 // v34 포인트 사용처(모두 확정 결과·무작위 없음 · 게임 안에서만 쓰는 꾸미기·소모품·전시)
 const COSM={vest:[{id:'v0',n:'주황 조끼',c:0xff7a3d,p:3000},{id:'v1',n:'파랑 조끼',c:0x3d8bff,p:3000},{id:'v2',n:'초록 조끼',c:0x4cc38a,p:3000},{id:'v3',n:'노랑 조끼',c:0xf2b33d,p:3000},{id:'v4',n:'분홍 조끼',c:0xd85ac8,p:3000},{id:'v5',n:'흰 조끼',c:0xe8eef0,p:3000},{id:'v6',n:'하늘 조끼',c:0x7cc4e8,p:3000},{id:'vg',n:'황금 조끼',c:0xe8c14a,p:50000,need:'gold'}],
 hat:[{id:'h_cap',n:'낚시 캡',p:5000},{id:'h_bucket',n:'버킷햇',p:8000},{id:'h_straw',n:'밀짚모자',p:12000},{id:'h_capt',n:'선장모',p:20000,need:'capt'},{id:'h_santa',n:'산타 모자',p:0,need:'xsanta',lim:1}/* V180 12/26까지 누구나 무료 착용(기간제) · 그 뒤로는 어드벤트 25칸 완주한 사람만 */,{id:'h_rope',n:'로프 캡',p:6000},{id:'h_mesh',n:'메시 트러커',p:7000},{id:'h_visor',n:'스노 카모 바이저',p:7000},{id:'h_foam',n:'카모 폼 트러커',p:9000},{id:'h_beanie',n:'피셔맨 비니',p:9000},{id:'h_cord',n:'코듀로이 5패널',p:12000},{id:'h_fly',n:'플라이 자수 캡',p:12000},{id:'h_safari',n:'사파리햇',p:13000},{id:'h_pertex',n:'경량 기능성 버킷',p:14000},{id:'h_grandpa',n:'그랜파 로프캡',p:15000},{id:'h_crochet',n:'뜨개 버킷',p:15000},{id:'h_tall',n:'하이크라운 캡',p:25000}/* V190 낚시 스타일 모자 12종 */],
@@ -4168,11 +4168,12 @@ function boatsParse(j,spot){if(!j||typeof j!=='object')return null;let L=Array.i
   if(!L&&j.boats&&typeof j.boats==='object')L=[].concat(...Object.keys(j.boats).map(k=>(Array.isArray(j.boats[k])?j.boats[k]:[]).map(b=>Object.assign({spot:k},b))));
   const by={};for(const b of(L||[]).map(x=>boatNorm(x,spot)).filter(Boolean))(by[b.spot]=by[b.spot]||[]).push(b);
   const mk=['mine','my','myBoat'].find(k=>!Array.isArray(j)&&k in j);return{by,hasMine:!!mk,mine:mk?j[mk]:null};}
-function mineNorm(m,all){const f=(all||[]).find(x=>x.mine)||null;if(!m||typeof m!=='object')return f?{boat:f,todayRides:f.today,todayShare:0,unclaimed:0,capLeft:capNow(),yRides:null,ySh:null}:null;
+function mineNorm(m,all){const f=(all||[]).find(x=>x.mine)||null;if(!m||typeof m!=='object')return f?{boat:f,boats:(all||[]).filter(x=>x.mine),todayRides:f.today,todayShare:0,unclaimed:0,capLeft:capNow(),yRides:null,ySh:null}:null;
   let b=m.boat!==undefined?m.boat:(m.id?m:null);if(typeof b==='string')b=(all||[]).find(x=>x.id===b)||{id:b};b=b?boatNorm(b):f;
   if(b&&f&&f.id===b.id)b=Object.assign({},f,{name:b.name||f.name});
   const sh=bNum(m.todayShare,m.share,m.todaySh);
-  return{boat:b,todayRides:bNum(m.todayRides,m.today,b&&b.today),todayShare:sh,unclaimed:Math.max(0,bNum(m.unclaimed)),capLeft:m.capLeft!=null?Math.max(0,bNum(m.capLeft)):Math.max(0,capNow()-sh),yRides:m.yRides!=null?bNum(m.yRides):null,ySh:m.ySh!=null?bNum(m.ySh):null};}
+  const bl=(Array.isArray(m.boats)?m.boats.map(x=>boatNorm(Object.assign({mine:true},x))).filter(Boolean):(all||[]).filter(x=>x.mine)).map(x=>{const f2=(all||[]).find(y=>y.id===x.id);return f2?Object.assign({},f2,{name:x.name||f2.name,total:x.total||f2.total}):x;});if(b&&!bl.some(x=>x.id===b.id))bl.unshift(b);/* V199 내 배 전부 */
+  return{boat:b,boats:bl,todayRides:bNum(m.todayRides,m.today,b&&b.today),todayShare:sh,unclaimed:Math.max(0,bNum(m.unclaimed)),capLeft:m.capLeft!=null?Math.max(0,bNum(m.capLeft)):Math.max(0,capNow()-sh),yRides:m.yRides!=null?bNum(m.yRides):null,ySh:m.ySh!=null?bNum(m.ySh):null};}
 // spot을 주면 그 항구만, 빼면 전국 항구. 실패하면 null(그 항구 목록은 null로 표시)
 async function loadBoats(spot){const r=await net(spot?'boats?spot='+encodeURIComponent(spot):'boats');if(r.s===200&&r.j)try{boatDayTake(r.j);}catch(e){}/* V72 */const P=r.s===200&&r.j?boatsParse(r.j,spot):null;
   if(!P){if(spot&&!BOATS[spot])BOATS[spot]=null;return false;}
@@ -4182,9 +4183,11 @@ async function loadBoats(spot){const r=await net(spot?'boats?spot='+encodeURICom
   captBadge();return true;}
 function boatLabel(b){if(!b||typeof b!=='object')return BOAT_SYS;const c=bStr(b.captain!=null?b.captain:b.owner!=null?b.owner:b.ownerNick);if(!c)return BOAT_SYS;const n=bStr(b.name)||c+'호';return'선장 '+c+'의 '+n;}
 function boatName(b){return b?(b.name||(b.owner?b.owner+'호':'내 배')):'';}
+function myBoats(){const L=MYB&&Array.isArray(MYB.boats)?MYB.boats.slice():[];if(MYB&&MYB.boat&&!L.some(x=>x.id===MYB.boat.id))L.unshift(MYB.boat);return L;}/* V199 */
+let captSel='';function captCur(){const L=myBoats();return L.find(x=>x.id===captSel)||(MYB&&MYB.boat&&L.find(x=>x.id===MYB.boat.id))||L[0]||null;}
 function captUnclaimed(){return Math.max(MYB?MYB.unclaimed||0:0,CAPT?CAPT.unclaimed||0:0);}
 // 프로필 capt:{unclaimed,yRides,ySh}(수령할 몫이 있을 때만 옴) · boat가 오면 내 배로
-function captSync(p){const c=p&&p.capt;if(p&&('boat' in p)&&!p.boat&&MYB&&MYB.boat)MYB.boat=null;/* 프로필 boat:null = 배 없음(팔았거나 반납) */if(c&&typeof c==='object'){CAPT={unclaimed:Math.max(0,bNum(c.unclaimed)),yRides:bNum(c.yRides,c.yrides),ySh:bNum(c.ySh,c.ysh)};if(MYB)MYB.unclaimed=CAPT.unclaimed;}else CAPT=null;
+function captSync(p){const c=p&&p.capt;if(p&&('boat' in p)&&!p.boat&&MYB&&MYB.boat){MYB.boat=null;MYB.boats=[];}/* V199 *//* 프로필 boat:null = 배 없음(팔았거나 반납) */if(c&&typeof c==='object'){CAPT={unclaimed:Math.max(0,bNum(c.unclaimed)),yRides:bNum(c.yRides,c.yrides),ySh:bNum(c.ySh,c.ysh)};if(MYB)MYB.unclaimed=CAPT.unclaimed;}else CAPT=null;
   let pb=p&&(p.boat||(c&&c.boat));if(typeof pb==='string'&&/^[\w-]{1,24}:\d$/.test(pb)&&!(MYB&&MYB.boat&&MYB.boat.id===pb))pb={id:pb,mine:true};/* 서버 프로필 boat는 배 id 문자열 */if(pb&&typeof pb==='object'&&!(MYB&&MYB.boat&&MYB.boat.id===pb.id&&!pb.name)){const b=boatNorm(pb);if(b)MYB=Object.assign(MYB||{todayRides:0,todayShare:0,unclaimed:CAPT?CAPT.unclaimed:0,capLeft:capNow(),yRides:null,ySh:null},{boat:b});}
   captBadge();if(CAPT&&CAPT.unclaimed>0)setTimeout(captNoteShow,1500);}
 function captBadge(){const b=$('#captbtn');if(!b)return;const u=SRV?captUnclaimed():0;b.hidden=!(u>0);if(u>0)b.innerHTML='선장실<b class="num cbdg">+'+fmtN(u)+'P</b>';b.setAttribute('aria-label',u>0?'선장실 · 수령 대기 '+fmtN(u)+'P':'선장실');}
@@ -4195,12 +4198,12 @@ function captNoteShow(){if(!SRV||!CAPT||!(CAPT.unclaimed>0))return;const k=dayKe
   n.setAttribute('role','status');$('#captNoteP').textContent=(CAPT.yRides>0?'어제 내 배에 '+CAPT.yRides+'명 탔습니다 · ':'선장 몫 ')+'+'+fmtN(CAPT.unclaimed)+'P 수령 대기';
   $('#captNoteGo').onclick=()=>{n.hidden=true;openCapt();};$('#captNoteX').onclick=()=>{n.hidden=true;};n.hidden=false;}
 $('#captbtn').addEventListener('click',()=>openCapt());
-function boatBuyWhy(){if(!SRV)return'낚시GO에서 로그인 후 이용할 수 있습니다';if(MYB&&MYB.boat)return'배는 계정당 1척입니다';if(RG.lv<CAPT_LV)return'Lv.'+CAPT_LV+'부터 살 수 있습니다';
+function boatBuyWhy(s){if(!SRV)return'낚시GO에서 로그인 후 이용할 수 있습니다';const ML=myBoats();if(s&&ML.some(x=>x.spot===s.id))return'이 항구에는 이미 내 배가 있습니다(항구마다 1척)';if(ML.length>=BOAT_MAX)return'배는 계정당 '+BOAT_MAX+'척까지입니다';if(RG.lv<CAPT_LV)return'Lv.'+CAPT_LV+'부터 살 수 있습니다';
   if(debtNow()>0)return'미정산 포인트를 먼저 정산해야 합니다';if(curTrip)return'출조 중에는 살 수 없습니다';const fp=boatPts();if(fp<BOAT_PRICE)return fmtN(BOAT_PRICE-fp)+'P 부족';return'';}
 // 서버는 배 값을 낚시로 모은(무상) 포인트에서만 뺀다 — 예전 유상 충전분·환불 요청 보류분은 빼고 센다
 function boatPts(){return Math.max(0,walletNow().free);}
 function captRules(){return['가격 '+fmtN(BOAT_PRICE)+'P · 게임 포인트에서 빠집니다',...(captAddNow()?['선장 혜택: 배를 가진 동안 선상 출조 하루 +'+captAddNow()+'회(어느 항구든)']:[]),'다른 낚시꾼이 내 배로 출조하면 선상비의 '+pctOf(CAPT_SHARE)+'%를 받습니다','본인 탑승, 가입 초기·낮은 레벨 손님, 선장과 같은 접속 환경의 탑승은 선장 몫에 들어가지 않습니다(손님의 선상비는 그대로입니다)','손님 배정은 자동이며 선장을 지정해 탈 수 없습니다',
-  '선장 몫은 하루(한국 시각) 기본 '+fmtN(CABIN_CAP[0])+'P까지 쌓이고(선실 단계에 따라 최대 '+fmtN(CABIN_CAP[CABIN_CAP.length-1])+'P), 선장실에서 수령합니다','선실을 넓히면 하루 한도가 '+CABIN_CAP.slice(1).map(v=>fmtN(v)+'P').join(', ')+'로 늘어납니다','선실은 하루 한도만 늘립니다 · 손님 수나 선장 몫을 보장하지 않습니다','배는 계정당 1척입니다','선상비와 선장 몫은 게임 포인트이며 현금·재화로 바꿀 수 없습니다. 선장 몫을 노린 다계정·현금거래는 금지되며 적발 시 배와 포인트를 회수합니다',
+  '선장 몫은 하루(한국 시각) 기본 '+fmtN(CABIN_CAP[0])+'P까지 쌓이고(선실 단계에 따라 최대 '+fmtN(CABIN_CAP[CABIN_CAP.length-1])+'P), 선장실에서 수령합니다','선실을 넓히면 하루 한도가 '+CABIN_CAP.slice(1).map(v=>fmtN(v)+'P').join(', ')+'로 늘어납니다','선실은 하루 한도만 늘립니다 · 손님 수나 선장 몫을 보장하지 않습니다','배는 계정당 '+BOAT_MAX+'척까지, 항구마다 1척입니다 · 하루 한도는 배가 여러 척이어도 계정 합계입니다','선상비와 선장 몫은 게임 포인트이며 현금·재화로 바꿀 수 없습니다. 선장 몫을 노린 다계정·현금거래는 금지되며 적발 시 배와 포인트를 회수합니다',
   '마지막 접속 후 '+BOAT_IDLE_DAYS+'일이 지나면 배가 자동 반납되며, 가격의 '+pctOf(BOAT_REFUND)+'%('+fmtN(BOAT_PRICE*BOAT_REFUND)+'P)와 수령하지 않은 선장 몫을 함께 돌려받습니다','팔 때도 가격의 '+pctOf(BOAT_REFUND)+'%('+fmtN(BOAT_PRICE*BOAT_REFUND)+'P)를 돌려받습니다'];}
 /* V141 배 구매 참고사항(운영자 요청: 배를 사기 전에 잘 보이게) — 항구 배 목록·배 사기 창의 노란 ⓘ 단추 → 정리된 안내 창 · 숫자는 모두 규칙 상수에서 */
 const BN_ICO='<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#f2a516"/><rect x="9" y="8.6" width="2" height="6.2" rx="1" fill="#fff"/><circle cx="10" cy="5.8" r="1.3" fill="#fff"/></svg>';
@@ -4208,14 +4211,14 @@ function boatNoteBtn(id){return'<button class="bnote" type="button" id="'+id+'" 
 function boatNoteHTML(s){const T=(s?BOAT_TRIPS.filter(x=>x.z.includes(zoneOf(s))):[]);const ex=T.find(x=>x.id==='jigging')||T.sort((a,b)=>b.fee-a.fee)[0]||BOAT_TRIPS.find(x=>x.id==='jigging');
   const per=Math.round(ex.fee*CAPT_SHARE),need=Math.ceil(CABIN_CAP[0]/per),li=(b,x)=>'<li><b>'+b+'</b> '+x+'</li>';
   return'<ul class="bnl">'+
-   li('가격·조건','<span class="num">'+fmtN(BOAT_PRICE)+'P</span> · Lv.'+CAPT_LV+' 이상 · 계정당 1척')+
+   li('가격·조건','<span class="num">'+fmtN(BOAT_PRICE)+'P</span> · Lv.'+CAPT_LV+' 이상 · 계정당 '+BOAT_MAX+'척까지(항구마다 1척)')+
    li('수입','다른 낚시꾼이 <u>내 배가 있는 이 항구에서</u> 출조하면 선상비의 '+pctOf(CAPT_SHARE)+'% · 예) '+esc(ex.n)+' 선상비 '+fmtN(ex.fee)+'P → 손님 1명당 <span class="num">'+fmtN(per)+'P</span>')+
    li('어디서 받나','배는 출조 종류가 아니라 <u>항구</u>에 딸려 있습니다 · 이 항구에서 나가는 선상 손님만 내 배에 배정될 수 있고, 다른 항구·다른 지역 손님 몫은 받지 않습니다')+
    (captAddNow()?li('선장 혜택','배를 가진 동안 <b>선상 출조 하루 +'+captAddNow()+'회</b>(어느 항구에서 타든) · 내 배를 직접 타는 것은 선장 몫에 들어가지 않습니다'):'')+
    li('배 이름·칭호','살 때 정한 배 이름이 칭호 \''+esc(captTitle('은빛'))+'\'처럼 됩니다(꾸미기 › 칭호) · 이름은 7일에 한 번 무료로 바꾸고 그 사이는 '+fmtN(BOAT_RN_PT)+'P · 배를 팔거나 반납하면 칭호도 사라집니다')+
    li('손님 배정','자동입니다(손님이 선장을 고를 수 없음) · 이 항구의 주인 있는 배 중 오늘 손님이 가장 적은 배에 먼저 들어갑니다')+
    '<li><b>선장 몫에 안 들어가는 경우</b><ul><li>선장 본인이 탈 때</li><li>가입 3일 미만이거나 Lv.5 미만인 손님</li><li>선장과 같은 접속 환경(IP)의 손님</li></ul><span class="k">손님이 내는 선상비는 그대로입니다</span></li>'+
-   li('하루 한도','<span class="num">'+fmtN(CABIN_CAP[0])+'P</span> · 선실을 넓히면 '+CABIN_CAP.slice(1).map(v=>fmtN(v)+'P').join('·')+'까지 · 한도를 채우려면 하루 손님 약 '+need+'명('+esc(ex.n)+' 기준) · 쌓인 몫은 선장실에서 받습니다')+
+   li('하루 한도','배가 여러 척이어도 계정 합계 · <span class="num">'+fmtN(CABIN_CAP[0])+'P</span> · 선실을 넓히면 '+CABIN_CAP.slice(1).map(v=>fmtN(v)+'P').join('·')+'까지 · 한도를 채우려면 하루 손님 약 '+need+'명('+esc(ex.n)+' 기준) · 쌓인 몫은 선장실에서 받습니다')+
    li('반납·판매','마지막 접속 후 '+BOAT_IDLE_DAYS+'일이 지나면 자동 반납 · 반납·판매 모두 <span class="num">'+fmtN(BOAT_PRICE*BOAT_REFUND)+'P</span>('+pctOf(BOAT_REFUND)+'%)와 받지 않은 선장 몫을 돌려받습니다')+
    '</ul><p class="src">선상비와 선장 몫은 게임 포인트이며 현금·재화로 바꿀 수 없습니다 · 손님 수나 선장 몫은 보장되지 않습니다 · 다계정·현금거래 적발 시 배와 포인트를 회수합니다</p>';}
 function boatNoteOpen(s){const m=uiBox('boatNote','modal','<div class="sheet2 panel" role="dialog" aria-labelledby="bnT" style="width:min(480px,100%);box-sizing:border-box;max-height:88vh;overflow:auto"><h2 id="bnT" style="margin:0 0 8px;font-size:18px;display:flex;gap:6px;align-items:center">'+BN_ICO+'배 구매 참고사항</h2><div id="bnB"></div><div class="ubtns"><button class="chgbtn pay" id="bnX" type="button">확인</button></div></div>');
@@ -4224,7 +4227,7 @@ function fleetHTML(s){
   if(!SRV)return'<div class="sumbox" id="fleetOff"><b>이 항구의 배 '+BOAT_SLOTS+'척</b> '+boatNoteBtn('fleetNote')+'<div class="k">선장 제도는 낚시GO에서 로그인 후 이용할 수 있습니다</div><div class="k">배를 사면 다른 낚시꾼이 낸 선상비의 '+pctOf(CAPT_SHARE)+'%를 받습니다 · 지금은 '+BOAT_SYS+'으로 출조합니다</div></div>';
   const L=BOATS[s.id];if(L===undefined)return'<div class="sumbox" id="fleet"><b>이 항구의 배</b><div class="k">배 목록을 불러오는 중…</div></div>';
   if(L===null)return'<div class="sumbox" id="fleet"><b>이 항구의 배</b><div class="k">배 목록을 불러오지 못했습니다 · 출조는 자동 배정으로 탑니다</div></div>';
-  const why=boatBuyWhy();let h='<div class="sumbox" id="fleet"><div class="row" style="gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 6px"><b>이 항구의 배</b>'+boatNoteBtn('fleetNote')+'<span style="flex:1"></span>'+(MYB&&(MYB.boat||MYB.unclaimed>0)||captUnclaimed()>0?'<button class="mini" type="button" id="fleetCapt">선장실</button>':'')+'</div><div class="k" id="fleetAuto" style="margin:0 0 6px">배는 자동으로 배정됩니다</div><div class="fleet">';/* V33-legal: 손님은 배(선장)를 고를 수 없다 — 목록은 보기 전용 */
+  const why=boatBuyWhy(s);let h='<div class="sumbox" id="fleet"><div class="row" style="gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 6px"><b>이 항구의 배</b>'+boatNoteBtn('fleetNote')+'<span style="flex:1"></span>'+(MYB&&(MYB.boat||MYB.unclaimed>0)||captUnclaimed()>0?'<button class="mini" type="button" id="fleetCapt">선장실</button>':'')+'</div><div class="k" id="fleetAuto" style="margin:0 0 6px">배는 자동으로 배정됩니다</div><div class="fleet">';/* V33-legal: 손님은 배(선장)를 고를 수 없다 — 목록은 보기 전용 */
   for(let i=1;i<=BOAT_SLOTS;i++){const b=L.find(x=>x.slot===i);
     if(b&&(b.owner||b.mine))h+='<div class="fboat"><b>'+boatDeco(b)+esc(boatName(b))+'</b><span class="k">선장 '+esc(b.owner||save.nick||'나')+(b.mine?' (내 배)':'')+((b.mine?V4().eq.title:b.title)?' · '+esc(titleName(b.mine?V4().eq.title:b.title,b.mine?undefined:(b.tn||''))):'')+'</span><span class="k">오늘 '+fmtN(b.today)+'명</span></div>';
     else h+='<div class="fboat empty"><b>'+i+'번 자리</b><span class="k">매물 · '+fmtN(BOAT_PRICE)+'P</span><button class="mini buy" type="button" data-bbuy="'+i+'"'+(why?' disabled':'')+'>배 사기</button>'+(why?'<span class="k">'+esc(why)+'</span>':'')+'</div>';}
@@ -4232,21 +4235,21 @@ function fleetHTML(s){
 function bindFleet(s){const box=$('#fleetBox');if(!box)return;
   box.querySelectorAll('[data-bbuy]').forEach(b=>b.onclick=()=>boatBuyOpen(s,+b.dataset.bbuy));const c=$('#fleetCapt');if(c)c.onclick=()=>openCapt();const nb=$('#fleetNote');if(nb)nb.onclick=()=>boatNoteOpen(s);}
 function fleetRefresh(s){const m=$('#boatModal'),box=$('#fleetBox');if(!box||m.hidden||fleetSpot!==s.id)return;box.innerHTML=fleetHTML(s);bindFleet(s);}
-function boatBuyOpen(s,slot){const why=boatBuyWhy();if(why){toast(why);return;}
+function boatBuyOpen(s,slot){const why=boatBuyWhy(s);if(why){toast(why);return;}
   const m=uiBox('boatBuy','modal','<div class="sheet2 panel" role="dialog" aria-labelledby="bbT" style="width:min(460px,100%);box-sizing:border-box"><h2 id="bbT" style="margin:0 0 8px;font-size:18px;word-break:keep-all"></h2><div id="bbNote" style="margin:0 0 8px"></div><ul class="bbl" id="bbL"></ul><label class="k" for="bbName">배 이름 (2~12자)</label><div class="row" style="gap:6px;margin:4px 0 10px"><input id="bbName" class="capin" maxlength="12" autocomplete="off"></div><div class="k" id="bbTi" style="margin:-6px 0 10px">칭호로도 보입니다</div><label class="src" style="display:flex;gap:6px;align-items:center;margin:0 0 10px;cursor:pointer"><input type="checkbox" id="bbAgree"> 위 내용을 확인했습니다</label><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="bbY" type="button"></button><button class="ghost" id="bbN" type="button">취소</button></div></div>');
   m.style.zIndex='26';$('#bbT').textContent='배 사기 · '+s.n+' '+slot+'번 자리';$('#bbNote').innerHTML=boatNoteBtn('bbNoteB')+'<span class="k" style="margin-left:6px">사기 전에 꼭 읽어 주세요</span>';$('#bbNoteB').onclick=()=>boatNoteOpen(s);$('#bbL').innerHTML=captRules().map(x=>'<li>'+esc(x)+'</li>').join('');
   const nm=$('#bbName');nm.value=[...((save.nick||'낚시꾼')+'호')].slice(-12).join('');const bti=()=>{const v=nm.value.trim();$('#bbTi').textContent=v?'칭호: '+captTitle(v)+' · 배를 가진 동안 꾸미기 › 칭호에서 달 수 있습니다':'';};bti();nm.oninput=bti;/* V144 */const ag=$('#bbAgree'),y=$('#bbY');ag.checked=false;y.textContent=fmtN(BOAT_PRICE)+'P로 사기';y.disabled=true;ag.onchange=()=>{y.disabled=!ag.checked||boatFly;};
   $('#bbN').onclick=()=>{m.hidden=true;};m.hidden=false;
-  y.onclick=async()=>{const name=nm.value.trim(),n=[...name].length;if(n<2||n>12){toast('배 이름은 2~12자로 정해 주세요');return;}if(boatFly)return;const w=boatBuyWhy();if(w){toast(w);return;}boatFly=true;y.disabled=true;y.textContent='사는 중…';
+  y.onclick=async()=>{const name=nm.value.trim(),n=[...name].length;if(n<2||n>12){toast('배 이름은 2~12자로 정해 주세요');return;}if(boatFly)return;const w=boatBuyWhy(s);if(w){toast(w);return;}boatFly=true;y.disabled=true;y.textContent='사는 중…';
     let r;try{r=await netRid('boat-buy',{spot:s.id,slot,name},{no409:1});}finally{boatFly=false;}
     const er=r&&r.j&&r.j.error;
     if(r.s===200&&r.j&&r.j.ok!==false){if(typeof r.j.pt==='number')save.pt=r.j.pt;if(r.j.wallet)setWal(r.j.wallet);refreshWallet();m.hidden=true;const b=r.j.boat?boatNorm(r.j.boat,s.id):null;
-      MYB=Object.assign(MYB||{todayRides:0,todayShare:0,unclaimed:0,capLeft:capNow(),yRides:null,ySh:null},{boat:b||{id:s.id+':'+slot,spot:s.id,slot,owner:save.nick,name,today:0,total:0,mine:true}});
+      {const nb=b||{id:s.id+':'+slot,spot:s.id,slot,owner:save.nick,name,today:0,total:0,mine:true};nb.mine=true;const L0=myBoats();MYB=Object.assign(MYB||{todayRides:0,todayShare:0,unclaimed:0,capLeft:capNow(),yRides:null,ySh:null},{boats:L0.concat([nb]),boat:(MYB&&MYB.boat)||nb});captSel=nb.id;}/* V199 */
       try{v4Take(r.j);try{const B0=r.j.boatDay;if(B0&&B0.capt)localStorage.setItem(CAPTD_K_(),String(B0.captX));}catch(e){}boatDayTake(r.j);}catch(e){}toast((b&&b.name||name)+' 선장이 되었습니다'+(BOATD&&BOATD.capt?' · 선장 혜택으로 선상 출조가 하루 +'+BOATD.captX+'회 늘었어요':' · 다른 낚시꾼이 타면 선장실에 몫이 쌓입니다'),5000);await loadBoats(s.id);fleetRefresh(s);
       setTimeout(async()=>{const tt=captTitle((b&&b.name)||name);if(V4().eq.title==='t_ship')return;if(await askYes('선장 칭호를 달까요?',"'"+tt+"' 칭호가 생겼습니다.\n이름표·랭킹·항구 배 목록에서 다른 낚시꾼에게도 보입니다.\n배 이름을 바꾸면 칭호도 따라 바뀌고, 배를 팔면 사라집니다.",'칭호 달기','나중에'))Promise.resolve(cosmEquip('title','t_ship',"'"+tt+"' 칭호를 달았습니다")).then(()=>{try{fleetRefresh(s);}catch(e){}});},900);/* V144 */return;}
     y.textContent=fmtN(BOAT_PRICE)+'P로 사기';y.disabled=!ag.checked;toast(errMsg(r));
-    if(er==='SLOT_TAKEN'||er==='HAS_BOAT'){m.hidden=true;await loadBoats(s.id);fleetRefresh(s);}else if(srvFix(r))await srvReconcile();};}
-function captGoalHTML(){if(MYB&&MYB.boat){const u=captUnclaimed();return'<div class="sumbox" id="captGoal"><div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><b>선장 · '+esc(boatName(MYB.boat))+'</b><span style="flex:1"></span><button class="mini" type="button" data-capt="1">선장실</button></div><div class="k">'+(u>0?'수령 대기 +'+fmtN(u)+'P':'다른 낚시꾼이 내 배를 타면 선장 몫이 쌓입니다')+'</div></div>';}
+    if(er==='SLOT_TAKEN'||er==='HAS_BOAT'||er==='SAME_PORT'){m.hidden=true;await loadBoats(s.id);fleetRefresh(s);}else if(srvFix(r))await srvReconcile();};}
+function captGoalHTML(){if(MYB&&MYB.boat){const u=captUnclaimed(),nL=myBoats().length;return'<div class="sumbox" id="captGoal"><div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><b>선장 · '+esc(boatName(MYB.boat))+(nL>1?' 외 '+(nL-1)+'척':'')+'</b><span style="flex:1"></span><button class="mini" type="button" data-capt="1">선장실</button></div><div class="k">'+(u>0?'수령 대기 +'+fmtN(u)+'P':'다른 낚시꾼이 내 배를 타면 선장 몫이 쌓입니다')+'</div></div>';}
   const p=boatPts(),pp=Math.min(100,Math.floor(p/BOAT_PRICE*100)),lp=Math.min(100,Math.floor(RG.lv/CAPT_LV*100));
   return'<div class="sumbox" id="captGoal"><b>장기 목표 · 선장 되기</b><div class="k">항구에서 배를 사면 다른 낚시꾼이 낸 선상비의 '+pctOf(CAPT_SHARE)+'%를 받습니다'+(SRV?'':' · 낚시GO에서 로그인 후 이용할 수 있습니다')+'</div>'+
    '<div class="k" style="margin-top:6px">포인트 <span class="num">'+fmtN(Math.min(p,BOAT_PRICE))+' / '+fmtN(BOAT_PRICE)+'P</span>'+(pp>=100?' · 달성':'')+'</div><div class="bar" role="progressbar" aria-label="선장 되기 · 포인트" aria-valuemin="0" aria-valuemax="'+BOAT_PRICE+'" aria-valuenow="'+Math.min(BOAT_PRICE,Math.round(p))+'"><i style="width:'+pp+'%"></i></div>'+
@@ -4256,34 +4259,75 @@ function openCapt(){const m=uiBox('captModal','modal','<div class="sheet2 panel"
   if(SRV){captLoad=true;renderCapt();loadBoats('').then(()=>{captLoad=false;if(!m.hidden)renderCapt();});}else renderCapt();}
 function renderCapt(){const box=$('#captBody');if(!box)return;
   if(!SRV){box.innerHTML='<div class="sumbox"><b>선장 제도</b><div class="k">선장 제도는 낚시GO에서 로그인 후 이용할 수 있습니다</div></div>'+captGoalHTML()+'<p class="src">'+captRules().map(esc).join(' · ')+'</p>';return;}
-  const M=MYB,b=M&&M.boat,u=captUnclaimed();
+  const M=MYB,b=captCur(),u=captUnclaimed(),BL=myBoats();
   if(!b&&captLoad){box.innerHTML='<div class="sumbox"><div class="k">불러오는 중…</div></div>';return;}
   const yR=M&&M.yRides!=null?M.yRides:CAPT?CAPT.yRides:null,yS=M&&M.ySh!=null?M.ySh:CAPT?CAPT.ySh:null;const sp=b&&SPOTS.find(x=>x.id===b.spot);
   let h='';
-  if(b)h+='<div class="sumbox"><div style="font-size:16px"><b>'+esc(boatName(b))+'</b></div><div class="k">'+esc(sp?sp.n:b.spot)+' · '+b.slot+'번 자리 · 지금까지 손님 '+fmtN(b.total)+'명</div></div>'+
-    '<div class="sumbox capgrid"><div><div class="k">오늘 손님</div><b class="num">'+fmtN(M.todayRides)+'명</b></div><div><div class="k">어제 손님</div><b class="num">'+(yR!=null?fmtN(yR)+'명':'-')+'</b></div>'+
+  if(BL.length>1)h+='<div class="sumbox"><div class="k" style="margin:0 0 6px">내 배 '+BL.length+' / '+BOAT_MAX+'척 · 고른 배의 이름 바꾸기·팔기</div><div class="row" style="gap:6px;flex-wrap:wrap">'+BL.map(x=>{const xs=SPOTS.find(z=>z.id===x.spot);return'<button class="mini'+(x.id===b.id?' buy':'')+'" type="button" data-csel="'+esc(x.id)+'" aria-pressed="'+(x.id===b.id)+'">'+esc(boatName(x))+' · '+esc(xs?xs.n:x.spot)+'</button>';}).join('')+'</div></div>';/* V199 */
+  else if(b&&BL.length<BOAT_MAX)h+='<div class="k" style="margin:0 0 6px">배는 계정당 '+BOAT_MAX+'척까지 · 다른 항구의 선상 출조 창에서 더 살 수 있습니다</div>';
+  if(b)h+='<div class="sumbox"><div style="font-size:16px"><b>'+esc(boatName(b))+'</b>'+(MYB&&MYB.boat&&MYB.boat.id===b.id&&BL.length>1?' <span class="k">(대표 · 칭호 이름)</span>':'')+'</div><div class="k">'+esc(sp?sp.n:b.spot)+' · '+b.slot+'번 자리 · 지금까지 손님 '+fmtN(b.total)+'명</div></div>'+
+    '<div class="sumbox capgrid"><div><div class="k">오늘 손님'+(BL.length>1?'(전체)':'')+'</div><b class="num">'+fmtN(M.todayRides)+'명</b></div><div><div class="k">어제 손님</div><b class="num">'+(yR!=null?fmtN(yR)+'명':'-')+'</b></div>'+
     '<div><div class="k">오늘 선장 몫</div><b class="num">'+fmtN(M.todayShare)+'P</b></div><div><div class="k">오늘 남은 한도 (하루 '+fmtN(capNow())+'P)</div><b class="num">'+fmtN(M.capLeft)+'P</b></div></div>';
   else h+='<div class="sumbox"><b>아직 배가 없습니다</b><div class="k">항구의 선상 출조 창에서 매물을 살 수 있습니다</div></div>'+captGoalHTML();
   h+='<div class="sumbox"><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:0"><div class="k">수령 대기'+(yS?' · 어제 몫 '+fmtN(yS)+'P':'')+'</div><b class="num" style="font-size:16px">'+fmtN(u)+'P</b></div><button class="mini buy" type="button" id="cpClaim"'+(u>0?'':' disabled')+'>수령</button></div></div>';
-  if(b)h+='<div class="sumbox"><label class="k" for="cpName">배 이름 바꾸기 (2~12자 · 7일에 한 번 무료, 그 사이는 '+fmtN(BOAT_RN_PT)+'P · 칭호 \''+esc(captTitle(b.name||''))+'\'도 함께 바뀜)</label><div class="row" style="gap:6px;margin-top:4px"><input id="cpName" class="capin" maxlength="12" autocomplete="off" value="'+esc(b.name||'')+'"><button class="mini" type="button" id="cpRename">바꾸기</button></div></div>'+
+  if(b)h+='<div class="sumbox"><label class="k" for="cpName">배 이름 바꾸기 (2~12자 · 7일에 한 번 무료, 그 사이는 '+fmtN(BOAT_RN_PT)+'P · '+(MYB&&MYB.boat&&MYB.boat.id!==b.id?'대표 배가 아니라 칭호는 그대로':'칭호 \''+esc(captTitle(b.name||''))+'\'도 함께 바뀜')+')</label><div class="row" style="gap:6px;margin-top:4px"><input id="cpName" class="capin" maxlength="12" autocomplete="off" value="'+esc(b.name||'')+'"><button class="mini" type="button" id="cpRename">바꾸기</button></div></div>'+
     captDecoHTML(b)+'<div class="row" style="gap:8px;flex-wrap:wrap;margin:0 0 10px"><button class="ghost" type="button" id="cpSell">배 팔기 · '+fmtN(BOAT_PRICE*BOAT_REFUND)+'P 돌려받기</button></div>';
   h+='<p class="src">'+captRules().slice(1).map(esc).join(' · ')+'</p>';box.innerHTML=h;
+  box.querySelectorAll('[data-csel]').forEach(x=>x.onclick=()=>{captSel=x.dataset.csel;renderCapt();});
   const cl=$('#cpClaim');if(cl)cl.onclick=captClaim;const rn=$('#cpRename');if(rn)rn.onclick=()=>captRename();const sl=$('#cpSell');if(sl)sl.onclick=captSell;}
 async function captClaim(){if(boatFly)return;boatFly=true;const b=$('#cpClaim');if(b)b.disabled=true;let r;try{r=await netRid('boat-claim',{});}finally{boatFly=false;}
   if(r.s===200&&r.j){const c=bNum(r.j.claimed,r.j.amount);if(typeof r.j.pt==='number')save.pt=r.j.pt;if(r.j.wallet)setWal(r.j.wallet);refreshWallet();if(MYB)MYB.unclaimed=0;CAPT=null;captBadge();toast(c>0?'선장 몫 +'+fmtN(c)+'P를 받았습니다':'수령할 선장 몫이 없습니다');}
   else{toast(errMsg(r));if(srvFix(r))await srvReconcile();}await loadBoats('');renderCapt();}
 async function captRename(pay){const nm=$('#cpName');if(!nm||boatFly)return;const name=nm.value.trim(),n=[...name].length;if(n<2||n>12){toast('배 이름은 2~12자로 정해 주세요');return;}
-  boatFly=true;let r;try{r=await netRid('boat-rename',{name,...(pay===true?{pay:true}:{})},{no409:1});}finally{boatFly=false;}
+  const cb=captCur();boatFly=true;let r;try{r=await netRid('boat-rename',{name,...(cb?{boat:cb.id}:{}),...(pay===true?{pay:true}:{})},{no409:1});}finally{boatFly=false;}
   if(r.s===409&&r.j&&r.j.error==='RENAME_PAY'){const nx=r.j.next?new Date(r.j.next+9*36e5):null;/* V144 7일 1번 무료 */
     if(await askYes('배 이름 바꾸기 · '+fmtN(r.j.cost||BOAT_RN_PT)+'P','무료 변경은 7일에 한 번입니다'+(nx?' (다음 무료: '+(nx.getUTCMonth()+1)+'/'+nx.getUTCDate()+' '+String(nx.getUTCHours()).padStart(2,'0')+':'+String(nx.getUTCMinutes()).padStart(2,'0')+')':'')+'.\n지금 '+name+'(으)로 바꾸면 '+fmtN(r.j.cost||BOAT_RN_PT)+'P가 빠집니다.\n선장 칭호는 '+captTitle(name)+'(으)로 바뀝니다.',fmtN(r.j.cost||BOAT_RN_PT)+'P로 바꾸기','그대로 두기'))return captRename(true);return;}
-  if(r.s===200&&r.j&&r.j.ok!==false){const nn=bStr(r.j.name||(r.j.boat&&r.j.boat.name))||name;if(MYB&&MYB.boat)MYB.boat.name=nn;if(r.j.next&&MYB)MYB.rnNext=r.j.next;try{v4Take(r.j);}catch(e){}try{myLabelSync(true);}catch(e){}
-    toast(r.j.same?'같은 이름입니다':'배 이름을 '+nn+'(으)로 바꿨습니다'+(r.j.cost?' · −'+fmtN(r.j.cost)+'P':'')+' · 칭호 '+captTitle(nn));await loadBoats('');}else toast(errMsg(r));renderCapt();}
-async function captSell(){if(boatFly||!MYB||!MYB.boat)return;const rf=BOAT_PRICE*BOAT_REFUND;
-  if(!await askYes('배를 팔까요?',boatName(MYB.boat)+'\n가격의 '+pctOf(BOAT_REFUND)+'%인 '+fmtN(rf)+'P를 돌려받고, 자리는 매물로 나옵니다.\n수령하지 않은 선장 몫은 먼저 받습니다.\n판 뒤에는 되돌릴 수 없습니다.','배 팔기','그대로 두기'))return;
-  boatFly=true;let r;try{r=await netRid('boat-sell',{});}finally{boatFly=false;}
-  if(r.s===200&&r.j&&r.j.ok!==false){const g=bNum(r.j.refund,r.j.refunded,rf),c=bNum(r.j.claimed);if(typeof r.j.pt==='number')save.pt=r.j.pt;if(r.j.wallet)setWal(r.j.wallet);refreshWallet();const sp=MYB.boat.spot;MYB.boat=null;try{v4Take(r.j);const v=V4();v.boat=false;v.bn=null;if(v.eq.title==='t_ship')v.eq.title=null;myLabelSync(true);}catch(e){}/* V144 칭호 회수 */try{boatDayTake(r.j);}catch(e){}MYB.unclaimed=0;CAPT=null;if(sp)delete BOATS[sp];captBadge();
+  if(r.s===200&&r.j&&r.j.ok!==false){const nn=bStr(r.j.name||(r.j.boat&&r.j.boat.name))||name;const rid=(r.j.boat&&r.j.boat.id)||(cb&&cb.id);for(const x of myBoats())if(x.id===rid)x.name=nn;if(MYB&&MYB.boat&&MYB.boat.id===rid)MYB.boat.name=nn;if(r.j.next&&MYB)MYB.rnNext=r.j.next;try{v4Take(r.j);}catch(e){}try{myLabelSync(true);}catch(e){}
+    toast(r.j.same?'같은 이름입니다':'배 이름을 '+nn+'(으)로 바꿨습니다'+(r.j.cost?' · −'+fmtN(r.j.cost)+'P':'')+(r.j.main&&r.j.main!==rid?'':' · 칭호 '+captTitle(nn)));await loadBoats('');}else toast(errMsg(r));renderCapt();}
+async function captSell(){const sb=captCur();if(boatFly||!MYB||!sb)return;const rf=BOAT_PRICE*BOAT_REFUND;
+  if(!await askYes('배를 팔까요?',boatName(sb)+'\n가격의 '+pctOf(BOAT_REFUND)+'%인 '+fmtN(rf)+'P를 돌려받고, 자리는 매물로 나옵니다.\n수령하지 않은 선장 몫은 먼저 받습니다.\n판 뒤에는 되돌릴 수 없습니다.','배 팔기','그대로 두기'))return;
+  boatFly=true;let r;try{r=await netRid('boat-sell',{boat:sb.id});}finally{boatFly=false;}
+  if(r.s===200&&r.j&&r.j.ok!==false){const g=bNum(r.j.refund,r.j.refunded,rf),c=bNum(r.j.claimed);if(typeof r.j.pt==='number')save.pt=r.j.pt;if(r.j.wallet)setWal(r.j.wallet);refreshWallet();const sp=sb.spot,rest=myBoats().filter(x=>x.id!==sb.id);MYB.boats=rest;MYB.boat=rest.find(x=>x.id===r.j.main)||rest[0]||null;captSel='';try{v4Take(r.j);const v=V4();if(!rest.length){v.boat=false;v.bn=null;if(v.eq.title==='t_ship')v.eq.title=null;}else v.bn=MYB.boat.name;myLabelSync(true);}catch(e){}/* V199 남은 배가 있으면 칭호 유지 *//* V144 칭호 회수 */try{boatDayTake(r.j);}catch(e){}MYB.unclaimed=0;CAPT=null;if(sp)delete BOATS[sp];captBadge();
     toast('배를 팔았습니다 · +'+fmtN(g)+'P'+(c>0?' · 선장 몫 +'+fmtN(c)+'P 수령':''),5000);}else{toast(errMsg(r));if(srvFix(r))await srvReconcile();}
   await loadBoats('');renderCapt();}
+
+/* ---- V199 안 쓰는 장비·꾸미기·펫 팔기: 산 것만(지급품 제외) 산 가격의 SELL_K(20%) · 장비는 수리비를 뺀 값 · 장착 중·소모품 제외 · SELL_UNDO_MS 안 되돌리기. 서버가 기준(/sell-list·/sell·/sell-undo) ---- */
+let SELL=null,sellTab='gear',sellPick=new Set(),sellUnused=false,sellFly=false;
+function sellCosmX(id){for(const sl in COSM)for(const x of COSM[sl]||[])if(x.id===id)return Object.assign({slot:sl},x);return null;}
+function sellNm(r){if(r.k==='gear'){const x=GBY[r.id];return x?x.n:(r.n||r.id);}const x=sellCosmX(r.id);return x?x.n:(r.n||r.id);}
+function sellTabOf(r){if(r.k==='gear')return'gear';const x=sellCosmX(r.id);return x&&x.slot==='pet'?'pet':'cosm';}
+function sellUnusedOk(r){if(r.k!=='gear')return true;const x=GBY[r.id],c=catOf(r.id);if(!x)return true;/* 같은 종류·같은 계열(호수)에 더 높은 등급을 가지고 있으면 '안 쓰는' 것 */return Object.keys((save.inv&&save.inv.own)||{}).some(id=>{if(id===r.id||!save.inv.own[id])return false;const y=GBY[id];return y&&catOf(id)===c&&y.grp===x.grp&&(y.ho==null||y.ho===x.ho)&&(y.ti||0)>(x.ti||0);});}
+function sellApply(j){if(!isObj(j))return;if(isObj(j.inv)&&isObj(j.inv.own)){save.inv.own=Object.assign({},j.inv.own);if(isObj(j.inv.gift))save.inv.gift=Object.assign({},j.inv.gift);}if(isObj(j.dur))save.dur=Object.assign({},j.dur);if(isObj(j.eq))save.eq=Object.assign(save.eq||{},j.eq);
+  try{v4Take(j);}catch(e){}if(Array.isArray(j.items))SELL={items:j.items,undo:j.undo||[]};try{persist();}catch(e){}try{if(!$('#bag').hidden)renderBag();}catch(e){}try{v4Rerender();}catch(e){}}
+async function sellOpen(){if(!SRV){toast('판매는 낚시GO에서 로그인 후 이용할 수 있습니다');return;}
+  const m=uiBox('sellModal','modal','<div class="sheet2 panel" role="dialog" aria-labelledby="slT" style="width:min(520px,100%);box-sizing:border-box;max-height:90vh;overflow:auto"><div class="row" style="margin-bottom:6px"><h2 id="slT" style="margin:0;font-size:18px">안 쓰는 것 팔기</h2><button class="ghost" id="slX" type="button" style="margin-left:auto">닫기</button></div><div id="slB"></div></div>');
+  m.style.zIndex='27';$('#slX').onclick=()=>{m.hidden=true;};m.onclick=e=>{if(e.target===m)m.hidden=true;};m.hidden=false;sellPick=new Set();
+  $('#slB').innerHTML='<div class="k">불러오는 중…</div>';const r=await net('sell-list',{});if(r.s===200&&r.j&&r.j.ok!==false){sellApply(r.j);SELL={items:r.j.items||[],undo:r.j.undo||[]};}else{$('#slB').innerHTML='<div class="k">'+esc(errMsg(r))+'</div>';return;}sellRender();}
+function sellRender(){const box=$('#slB');if(!box||!SELL)return;const all=SELL.items.filter(r=>sellTabOf(r)===sellTab),ok=all.filter(r=>!r.why&&(!sellUnused||sellUnusedOk(r))),no=all.filter(r=>r.why);
+  for(const k of[...sellPick])if(!ok.some(r=>r.k+':'+r.id===k))sellPick.delete(k);
+  const tabs=[['gear','장비'],['cosm','꾸미기'],['pet','펫']].map(([k,n])=>'<button class="mini'+(sellTab===k?' buy':'')+'" type="button" data-sltab="'+k+'" aria-pressed="'+(sellTab===k)+'">'+n+'</button>').join('');
+  let h='<div class="row" style="gap:6px;flex-wrap:wrap;margin:0 0 6px">'+tabs+'</div><div class="k" style="margin:0 0 6px">상점에서 산 것만 팔 수 있습니다 · 산 가격의 '+Math.round(SELL_K*100)+'%'+(sellTab==='gear'?'(닳은 장비는 수리비를 뺀 값)':'')+' · 기본 지급·보상·쿠폰·이벤트로 받은 지급품과 장착 중인 것은 팔 수 없습니다</div>';
+  if(sellTab==='gear')h+='<label class="src" style="display:flex;gap:6px;align-items:center;margin:0 0 6px;cursor:pointer"><input type="checkbox" id="slUn"'+(sellUnused?' checked':'')+'> 안 쓰는 장비만(같은 계열에 더 좋은 것이 있는 것)</label>';
+  h+='<div class="sumbox">'+(ok.length?ok.map(r=>{const key=r.k+':'+r.id;return'<label style="display:flex;gap:8px;align-items:center;padding:5px 0;cursor:pointer;border-bottom:1px solid rgba(0,0,0,.06)"><input type="checkbox" data-slk="'+esc(key)+'"'+(sellPick.has(key)?' checked':'')+'><span style="flex:1;min-width:0"><b>'+esc(sellNm(r))+'</b><span class="k" style="display:block">산 가격 '+fmtN(r.pr)+'P'+(r.fix>0?' · 수리비 −'+fmtN(r.fix)+'P':'')+'</span></span><b class="num">+'+fmtN(r.got)+'P</b></label>';}).join(''):'<div class="k">팔 수 있는 것이 없습니다</div>')+'</div>';
+  if(no.length)h+='<details style="margin:6px 0"><summary class="k" style="cursor:pointer">팔 수 없는 것 '+no.length+'개</summary>'+no.map(r=>'<div class="k">· '+esc(sellNm(r))+' — '+esc(r.why)+'</div>').join('')+'</details>';
+  const pick=ok.filter(r=>sellPick.has(r.k+':'+r.id)),tot=pick.reduce((a,r)=>a+(+r.got||0),0);
+  h+='<div class="row" style="gap:8px;flex-wrap:wrap;margin:8px 0"><button class="btn" id="slGo" type="button"'+(pick.length&&!sellFly?'':' disabled')+'>'+(pick.length?pick.length+'개 팔기 · +'+fmtN(tot)+'P':'팔 것을 고르세요')+'</button>'+(ok.length?'<button class="ghost" id="slAll" type="button">'+(pick.length===ok.length?'모두 해제':'모두 고르기')+'</button>':'')+'</div>';
+  const U=(SELL.undo||[]).filter(u=>u.until>Date.now());if(U.length)h+='<div class="sumbox"><b>방금 판 것 · '+Math.round(SELL_UNDO_MS/6e4)+'분 안에 되돌리기</b>'+U.map(u=>'<div class="row" style="gap:6px;align-items:center;margin-top:4px"><span style="flex:1;min-width:0">'+esc(sellNm(u))+' <span class="k">· '+Math.max(1,Math.ceil((u.until-Date.now())/6e4))+'분 남음</span></span><button class="mini" type="button" data-slu="'+esc(u.k+':'+u.id)+'">되돌리기 −'+fmtN(u.got)+'P</button></div>').join('')+'</div>';
+  h+='<p class="src">판매로 받은 포인트는 게임 포인트이며 현금·재화로 바꿀 수 없습니다 · 판 뒤 다시 사려면 정가가 듭니다</p>';box.innerHTML=h;
+  box.querySelectorAll('[data-sltab]').forEach(b=>b.onclick=()=>{sellTab=b.dataset.sltab;sellPick=new Set();sellRender();});
+  const un=$('#slUn');if(un)un.onchange=()=>{sellUnused=un.checked;sellRender();};
+  box.querySelectorAll('[data-slk]').forEach(c=>c.onchange=()=>{if(c.checked)sellPick.add(c.dataset.slk);else sellPick.delete(c.dataset.slk);sellRender();});
+  const al=$('#slAll');if(al)al.onclick=()=>{if(pick.length===ok.length)sellPick=new Set();else sellPick=new Set(ok.map(r=>r.k+':'+r.id));sellRender();};
+  const go=$('#slGo');if(go)go.onclick=()=>sellGo(pick,tot);
+  box.querySelectorAll('[data-slu]').forEach(b=>b.onclick=()=>{const i=b.dataset.slu.indexOf(':');sellUndoGo(b.dataset.slu.slice(0,i),b.dataset.slu.slice(i+1));});}
+async function sellGo(pick,tot){if(sellFly||!pick.length)return;
+  if(!await askYes(pick.length+'개를 팔까요?',pick.map(r=>'· '+sellNm(r)+' → +'+fmtN(r.got)+'P').join('\n')+'\n\n합계 +'+fmtN(tot)+'P · '+Math.round(SELL_UNDO_MS/6e4)+'분 안에는 받은 포인트를 내고 되돌릴 수 있습니다.\n그 뒤에는 되돌릴 수 없습니다.','팔기','그대로 두기'))return;
+  sellFly=true;sellRender();let r;try{r=await netRid('sell',{items:pick.map(x=>({k:x.k,id:x.id}))},{no409:1});}finally{sellFly=false;}
+  if(r.s===200&&r.j&&r.j.ok!==false){sellPick=new Set();sellApply(r.j);toast(pick.length+'개를 팔았습니다 · +'+fmtN(r.j.got||tot)+'P',4000);}
+  else{toast(errMsg(r));const q=await net('sell-list',{});if(q.s===200&&q.j)sellApply(q.j);}sellRender();}
+async function sellUndoGo(k,id){if(sellFly)return;sellFly=true;let r;try{r=await netRid('sell-undo',{k,id},{no409:1});}finally{sellFly=false;}
+  if(r.s===200&&r.j&&r.j.ok!==false){sellApply(r.j);toast(sellNm({k,id})+' 되찾았습니다'+(r.j.undone&&r.j.undone.got?' · −'+fmtN(r.j.undone.got)+'P':''));}else{toast(errMsg(r));const q=await net('sell-list',{});if(q.s===200&&q.j)sellApply(q.j);}sellRender();}
+$('#bagSell').addEventListener('click',()=>sellOpen());
 
 
 /* ===================== 지도 ===================== */
@@ -8824,7 +8868,7 @@ function bagTileHTML(cat,x,lk,s){const on=save.eq[cat]===(x?x.id:null);const gr=
     '<div class="bst">'+(out?'<b class="badline">다 떨어짐</b> · ':'')+(env?'<b class="badline">'+env+'</b> · ':'')+(nf?'<b class="badline">지금 낚싯대와 안 맞음</b> · ':'')+esc(x?statLine(cat,x):'원줄에 바로 채비를 묶음')+(x&&cat==='rod'?dvMini(x.id):'')+'</div>'+
     (ab.length?'<div class="babl" aria-label="게임 능력치">'+ab.map(t=>'<i>'+esc(t)+'</i>').join('')+'</div>':'')+
     '<div class="bact">'+(out?'<button class="mini buy" type="button" data-rebuy="'+x.id+'">다시 사기</button>':on?'<span class="tipr own">장착 중</span>':'<button class="mini" type="button" data-beq="'+cat+'" data-id="'+(x?x.id:'')+'"'+(lk?' disabled':'')+'>장착</button>')+'</div></div>';}
-function renderBag(){const s=cur||sel;const chk=checkGear(s);const G=chk.G;const lk=gearLock();$('#bagPt').textContent=(save.pt||0).toLocaleString('ko-KR');refreshWallet();const sc=$('#bag').scrollTop;
+function renderBag(){{const sb=$('#bagSell');if(sb)sb.hidden=!SRV;}const s=cur||sel;const chk=checkGear(s);const G=chk.G;const lk=gearLock();$('#bagPt').textContent=(save.pt||0).toLocaleString('ko-KR');refreshWallet();const sc=$('#bag').scrollTop;
   let h='';if(lk)h+='<div class="lock">'+esc(lk)+(state==='wait'||state==='cast'?' <button class="mini" type="button" id="bagReel">채비 거두고 바꾸기</button>':'')+'</div>';// C6 #152
   if(!lk&&G.rod&&!chk.ok&&s)h+='<div class="row" style="margin:4px 0"><button class="mini buy" type="button" id="bagFit">채비 맞추기</button> <span class="k">가진 것 중 지금 낚싯대에 맞는 원줄·목줄·채비로 바꿉니다</span></div>';// C6 #151
   h+=ocHTML(s,lk);/* V89 원클릭 채비 */h+=kitBagHTML(s,lk);/* V49 초보자 세트 */
@@ -9299,7 +9343,7 @@ const ERR_KO={AGE_CONFIRM:'만 14세 이상인지 확인해 주세요 (만 14세
   TOO_FAST:'조금 천천히 해 주세요 · 잠시 뒤 다시 시도하세요',TOO_MANY:'요청이 너무 잦습니다 · 잠시 후 다시 시도하세요',CONFLICT:'다른 요청과 겹쳤습니다 · 다시 시도해 주세요',
   NEW_DAY:'날짜가 바뀌었습니다 · 오늘의 퀘스트를 새로 불러옵니다',BROKEN:j=>j&&String(j.item||'')[0]==='n'?'투망이 찢어졌습니다 · 수리한 뒤 쓰세요':'낚싯대가 망가졌습니다 · 수리한 뒤 쓰세요',NET_BUSY:'투망을 거두는 중입니다 · 잠시 뒤 던지세요',FULL:'고칠 곳이 없습니다',NET_FRESH:'강·호수(내수면)에서는 투망을 쓸 수 없습니다',NET_SPOT:'항구 안에서는 투망을 쓸 수 없습니다',NET_EMPTY:'지금 이 바다에는 투망에 드는 고기가 없습니다',NO_NET:'투망을 먼저 사서 장착하세요',NET_CD:'투망은 조금 뒤에 다시 던질 수 있습니다',MAX:'이미 가장 큰 어망입니다',LEVEL_CHANGED:'어망 단계가 바뀌었습니다 · 다시 확인해 주세요',
   IN_FLIGHT:'앞선 요청을 처리하는 중입니다. 잠시 후 다시 확인해 주세요',AD_LIMIT:'오늘 광고 보상을 모두 받았습니다',PASS_ACTIVE:'이용권을 쓰는 동안에는 광고 보상이 없습니다',NO_X2:'2배로 받을 무료 자동낚시 몫이 없습니다',DEBT:j=>'환불로 생긴 미정산 '+fmtN(j&&j.debt||debtNow())+'P가 남아 있어 지금은 구매할 수 없습니다 · '+(TOPUP_ON?'게임에서 얻는 포인트나 다음 충전으로 먼저 정산됩니다':'낚시로 얻는 포인트로 먼저 정산됩니다'),
-  TOPUP_OFF:'포인트 충전은 제공하지 않습니다 · 이미 결제했다면 sunjulab.a1@gmail.com으로 문의해 주세요',HAS_BOAT:'이미 배가 있습니다 · 배는 계정당 1척입니다',SLOT_TAKEN:'방금 다른 낚시꾼이 이 자리를 샀습니다 · 다른 자리를 골라 주세요',
+  TOPUP_OFF:'포인트 충전은 제공하지 않습니다 · 이미 결제했다면 sunjulab.a1@gmail.com으로 문의해 주세요',HAS_BOAT:'배는 계정당 '+BOAT_MAX+'척까지입니다',UNDO_GONE:'되돌릴 수 있는 시간이 지났습니다',UNDO_OWNED:'이미 다시 가지고 있습니다',SAME_PORT:'이 항구에는 이미 내 배가 있습니다 · 배는 항구마다 1척입니다',SLOT_TAKEN:'방금 다른 낚시꾼이 이 자리를 샀습니다 · 다른 자리를 골라 주세요',
   NOT_PORT:'항구에서만 할 수 있습니다',ON_TRIP:'출조 중에는 할 수 없습니다 · 귀항한 뒤 다시 해 주세요',BOAT_DAY:'오늘 선상 출조를 모두 탔어요 · 한국시간 0시에 다시 열려요',NO_BOAT:'내 배가 없습니다',NOT_OWNER:'내 배가 아닙니다',BOAT_GONE:'그 배를 찾지 못했습니다 · 목록을 다시 불러옵니다',NO_SUCH_BOAT:'그 배를 찾지 못했습니다 · 목록을 다시 불러옵니다',
   BAD_NAME:'배 이름은 2~12자로 정해 주세요',NAME:'배 이름은 2~12자로 정해 주세요',NOTHING:'수령할 선장 몫이 없습니다',NO_CLAIM:'수령할 선장 몫이 없습니다',PAY_BAD_TOKEN:'구매 정보가 올바르지 않습니다 · 주문번호와 함께 sunjulab.a1@gmail.com으로 문의해 주세요',NO_NONCE:'광고 보상 요청을 찾지 못했습니다 · 다시 시도해 주세요',
   ALREADY:'이번 달에는 이미 응모했습니다',CLOSED:'응모 기간이 끝났습니다',MONTH:'이번 달 추첨에만 응모할 수 있습니다',NO_DRAW:'이달의 협찬 선물이 아직 없습니다',NOT_WINNER:'당첨 내역이 없습니다',
@@ -10180,7 +10224,7 @@ duBoot();
 /* ===== V156 새 버전 안내 — 서버 /health의 ui(배포된 화면 판)가 이 화면(CLIENT_UI)보다 높으면 '새 버전이 나왔어요' 창.
    켤 때 + 화면으로 돌아올 때(10분에 한 번). 고기와 겨루는 중이면 끝난 뒤. 같은 판은 이 탭에서 한 번만 묻는다
    (새로 고침했는데 아직 캐시가 옛 화면이면 다시 묻지 않음 — 무한 반복 방지). 주소에 ?v=판을 붙여 캐시를 피한다 */
-const CLIENT_UI=193;
+const CLIENT_UI=199;
 const UPD={at:0,busy:false};
 function updAsked(v){try{return+(sessionStorage.getItem('fishinggo.meta.uiAsk')||0)>=v;}catch(e){return false;}}
 function updMark(v){try{sessionStorage.setItem('fishinggo.meta.uiAsk',String(v));}catch(e){}}
