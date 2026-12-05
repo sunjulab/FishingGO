@@ -132,8 +132,10 @@ export default function MetaGame() {
 
   if (!loggedIn) return <div style={{ position: 'fixed', inset: 0, zIndex: 9000, background: '#0b161d' }} />; // ✅ META-LOGIN: 로그인 확인 전에는 게임을 띄우지 않음
 
+  // ✅ META-SAFE (2026-12-05): 홈 화면에 추가해 실행(아이폰 상태 표시줄·다이내믹 아일랜드, 안드로이드 화면 끝까지 그리기)하면
+  // iframe 안에서는 안전 여백(env)이 0이라 게임 상단 버튼이 상태 표시줄 밑에 깔린다 → 바깥(이 화면)에서 위·아래 안전 여백만큼 비워 둔다. 일반 브라우저는 0이라 그대로
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 9000, background: '#0b161d' }}>
+    <div style={{ position: 'fixed', inset: 0, zIndex: 9000, background: '#0b161d', paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)', boxSizing: 'border-box' }}>
       <iframe
         ref={frameRef}
         title="낚시게임"

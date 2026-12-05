@@ -55,7 +55,8 @@ export default function AppBanner() {
     setVisible(true);
   }, []);
 
-  if (!visible) return null;
+  // ✅ META-SAFE (2026-12-05): 게임 화면(/meta)은 전체 화면이라 위에 덮이면 게임 상단 버튼(닫기 등)이 가려진다 — 게임에서는 띄우지 않음(이용자 제보)
+  if (!visible || location.pathname.startsWith('/meta')) return null;
 
   const handleOpen = () => {
     window.location.href = buildIntentUrl(location.pathname, location.search);
