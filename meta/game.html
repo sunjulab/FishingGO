@@ -43,6 +43,7 @@ button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid 
 #brand h1{margin:0;font-family:var(--display);font-weight:400;font-size:20px;letter-spacing:.01em}
 #brand p{margin:1px 0 0;font-size:11.5px;color:var(--mute)}
 #filters{display:flex;gap:6px;align-items:center;padding:6px;flex-wrap:wrap;justify-content:flex-end}
+#liveNW{display:flex;justify-content:flex-end;padding:0 8px;pointer-events:none}#liveN{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:999px;background:rgba(255,255,255,.92);color:#1b4d2c;font-size:13px;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.15);white-space:nowrap}#liveN[hidden]{display:none}#liveN::before{content:'';width:8px;height:8px;border-radius:50%;background:#2fbf5b;box-shadow:0 0 0 3px rgba(47,191,91,.25)}
 .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 12px;font-size:13px}
 .chip[aria-pressed="true"]{background:var(--fg);color:var(--sea);border-color:var(--fg)}
 #q{background:rgba(232,238,240,.07);border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--fg);font:inherit;font-size:13px;width:150px;min-width:0}
@@ -351,6 +352,7 @@ body.fighting .revband,#world.biting~.revband{opacity:.75}
 .fchip.off{opacity:.45;text-decoration:line-through}
 @media (max-width:640px){.item{grid-template-columns:1fr}.item .act2{justify-content:flex-start}}
 #joy{position:fixed;left:max(22px, env(safe-area-inset-left,0px));bottom:calc(22px + var(--sab));width:116px;height:116px;border-radius:50%;border:2px solid rgba(232,238,240,.4);background:rgba(13,26,34,.35);touch-action:none;display:none;z-index:5}
+#world.stfight #joy{opacity:0;pointer-events:none;transition:opacity .2s}#world.stfight #trk{opacity:0;pointer-events:none;transition:opacity .2s}/* [V201] 파이팅 중엔 안내·퀘스트 목록도 숨김(장력 막대를 가리지 않게) *//* V200 */
 #joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(232,238,240,.85)}
 @media (pointer:coarse){
   #joy{display:block}
@@ -1648,7 +1650,7 @@ body #v36map{padding:4px;gap:0}
 .thl .lvchip.hb .spdot,.thl .dock>button.rdot::before,.thl #newsbtn.unread::after{box-shadow:0 0 0 2px #fff}
 .thl .rpill .num{font-family:var(--display);font-weight:400;font-size:17px;color:#5a3a00;letter-spacing:0}
 #ptpill,#mptbtn{position:relative;gap:0}#ptpill>.pico,#mptbtn>.pico{margin-right:6px}#world #spotbar>#ptpill,#mbar>#mptbtn{padding-right:31px}
-#ptpill::after,#mptbtn::after{content:'+';position:absolute;right:5px;top:50%;margin-top:-10px;width:20px;height:20px;border-radius:50%;background:linear-gradient(180deg,#62d683,#1f9d47);color:#fff;font:800 16px/19px var(--body);text-align:center;box-shadow:inset 0 -2px 0 #157a35;pointer-events:none}
+#ptpill::after,#mptbtn::after{content:'';/* [V201] '+'가 결제 버튼처럼 보임 → 상점 가방 */position:absolute;right:5px;top:50%;margin-top:-10px;width:20px;height:20px;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8h12l-1 12H7z'/%3E%3Cpath d='M9 8V7a3 3 0 0 1 6 0v1'/%3E%3C/svg%3E") center/12px 12px no-repeat,linear-gradient(180deg,#62d683,#1f9d47);color:#fff;font:800 16px/19px var(--body);text-align:center;box-shadow:inset 0 -2px 0 #157a35;pointer-events:none}
 @media (max-width:600px){#world #spotbar>#ptpill{max-width:146px}#world #spotbar>.hb,#world #spotbar>#satchip{flex-shrink:1}.lvchip.hb .xpbar,#world #spotbar .lvchip.hb .xpbar{width:38px}#world #spotbar>.lvchip.hb{padding-right:10px}#world #spotbar>#satchip:not([hidden]){padding:0 10px 0 7px}:root #world #spotbar>#satchip:not([hidden]) i{min-width:28px}}
 @media (max-width:400px){#world #spotbar>#ptpill{max-width:128px;padding-right:29px}.thl #world #spotbar .rpill .num{font-size:16px}}
 /* V54 좁은 휴대폰에서 '낚시GO로' 단추가 있으면 게임 이름 칸을 숨겨 레벨·포인트가 화면 밖으로 밀리지 않게(오른쪽 잘림·좌우 비대칭) */
@@ -1955,6 +1957,7 @@ html #world #hint.hot{background:rgba(255,122,61,.5);border-color:rgba(255,122,6
       <button class="chip" data-f="fresh" aria-pressed="false" type="button">민물</button>
       <input id="q" placeholder="낚시터 검색" aria-label="낚시터 검색" autocomplete="off">
     </div>
+    <div id="liveNW"><span id="liveN" hidden></span></div><!-- [V201] 지금 실제로 낚시 중인 사람 수(방 접속자만 · 가짜 없음) -->
   </div>
   <!-- v38-UI 지도 하단 독 -->
   <nav id="mdock" class="dock" aria-label="주요 메뉴">
@@ -2028,17 +2031,17 @@ html #world #hint.hot{background:rgba(255,122,61,.5);border-color:rgba(255,122,6
 <div id="intro" class="modal">
   <div class="sheet2 panel">
     <h2>지금 이 시각, 그 바다로</h2>
-    <p class="lead">낚시GO 낚시터 152곳이 실제 위치 그대로 지도에 있습니다. 들어가면 그곳의 바람·파고·비·물때(바다)가 최신 관측·예보값으로 장면에 반영되고, 같은 낚시터에 들어온 사람들이 함께 보입니다. 말은 없이 인사·박수 같은 짧은 표현만 나눕니다.</p>
+    <p class="lead">실제 낚시터 <span id="spotN">153</span>곳, 지금 그곳의 날씨 그대로(바다는 물때까지).<br>같은 곳 사람들과 인사만 나누는 조용한 낚시입니다.</p><!-- [V201] 소개 두 줄로(테스터 10/10 "글이 많다") -->
     <label for="nick">낚시꾼 이름</label>
     <input id="nick" maxlength="24" autocomplete="off">
-    <div class="keys" id="introKeys">
+    <details id="introKeysW" style="margin:4px 0 10px"><summary style="cursor:pointer;font-size:13px;opacity:.8">조작법 보기</summary><div class="keys" id="introKeys">
       <kbd>W A S D</kbd><span>이동 (방향키 · 휴대폰은 조이스틱)</span>
       <kbd>드래그 · 휠</kbd><span>시점 돌리기 · 확대</span>
       <kbd>Space</kbd><span>던지기 · 챔질 · 누르고 있으면 감기</span>
       <kbd>G · 1~4</kbd><span>인사 · 감정 표현</span>
       <kbd>F · Q E</kbd><span>던지기(Space와 같음) · 시점 좌우로 돌리기</span>
       <kbd>B · M · Esc</kbd><span>가방 · 소리 켜기/끄기 · 창 닫기</span>
-    </div>
+    </div></details><!-- [V201] 조작법은 접어 두고 낚시터 안내에서 배운다 -->
     <button class="btn" id="enter" type="button">지도 열기</button>
     <button class="ghost exitGo" id="exitGo3" type="button" hidden style="margin-top:8px;font-size:12px">낚시GO로 돌아가기</button>
   </div>
@@ -2950,7 +2953,12 @@ const REEL_GAP=2*CAST_GAP;
 const FIGHT_LZ=3;// V138 랜딩 구간(m): 이 안에서는 고기가 덜 차고 나간다(클라이언트 파이팅만)
 // 챔질 창(입질이 보이는 시간, ms)과 통신·에기 여유: 서버는 입질 시각 + HOOK_WIN[낚시법] + HOOK_SLACK이 지나면 챔질을 받지 않는다
 const HOOK_WIN={lure:800,boat:1000,float:1000,pole:1000,surf:1600};
+// V200 루어 챔질은 화면에서 0.4초 더 기다려 준다(0.8 → 1.2초, 입문·연세 있는 유저) — 서버는 HOOK_WIN + HOOK_SLACK(4초)까지 받으므로 서버 변경 없음
+const LURE_EASE=400;
+// [V201] 처음 5마리와 설정 '챔질 여유'는 입질을 1.2초 더 보여 준다(서버는 HOOK_WIN+HOOK_SLACK 4초까지 받으므로 서버 변경 없음 · 점수 무관)
+function hookEase(){try{return((save&&save.count||0)<5||VXS.easyHook)?1.2:0;}catch(e){return 0;}}
 const HOOK_SLACK=4000;
+let WFIGHT=false;/* V200 */
 // 줄 터짐 한계: 물고기 무게가 채비 한계의 BREAK_R배를 넘으면 챔질 직후 바로 터진다(서버 /hook이 정하고 채비 손실도 서버가 뺀다)
 const BREAK_R=2.2;
 // 하루 기록 한도(직접 + 자동)와 정산 한 번 한도. 이용권 사용 중(최근 24시간)에는 24시간 내내 가장 빠른 자동 주기로 던져도 막히지 않게 올린다
@@ -4402,7 +4410,7 @@ function glShow(b){const k=b.dataset.gl,txt=GLOSS[k];if(!txt)return;const p=uiBo
   const r=b.getBoundingClientRect(),w=Math.min(300,innerWidth-24);p.style.width=w+'px';p.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2))+'px';const h=p.offsetHeight;p.style.top=(r.bottom+8+h<innerHeight-8?r.bottom+8:Math.max(8,r.top-8-h))+'px';}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.gl[data-gl]');const p=document.getElementById('gloss');if(b){e.preventDefault();e.stopPropagation();glShow(b);return;}if(p&&!p.hidden&&!e.target.closest('#gloss'))p.hidden=true;},true);
 function condCells(s,w,compact){if(!w)return'<p class="src">기상 자료 없음</p>';const sk=sky(w);const wd=windDeg(w);const dt=degToDir(wd);
-  const c=[];c.push(['풍속',(w.wind!=null?(+w.wind).toFixed(1)+' m/s':'-'),DIRKO[dt]+'풍'+(w.gust!=null?' · 돌풍(Open-Meteo) '+(+w.gust).toFixed(1):'')]);
+  const c=[];c.push(['풍속',(w.wind!=null?(+w.wind).toFixed(1)+' m/s':'-'),DIRKO[dt]+'풍'+(w.gust!=null&&!(w.wind!=null&&+w.wind<1&&+w.gust>=5)?' · 돌풍(Open-Meteo) '+(+w.gust).toFixed(1):'')]);/* V200 관측 풍속이 거의 무풍(1m/s 미만)인데 출처가 다른 돌풍 예보가 5m/s 이상이면(예: 0.1 vs 6.8) 모순처럼 보이므로 숨긴다 */
   if(s.w==='sea'){c.push(['파고',(w.wave!=null?(+w.wave).toFixed(1)+' m':'-'),(w.period?'주기 '+(+w.period).toFixed(1)+'초':'')+(w.outer?' · 먼바다 '+w.outer+'m':'')]);
     c.push(['수온',(w.sst!=null?(+w.sst).toFixed(1)+'°C':'-'),'기온 '+(w.air!=null?(+w.air).toFixed(1)+'°':'-')]);
     const t=w.tide||{};c.push(['물때',(t.phase||'-'),'만조 '+(t.high||'-')+' · 간조 '+(t.low||'-')]);}
@@ -4426,7 +4434,7 @@ addEventListener('resize',()=>{resizeMap();resizeWorld();layoutHUD();});
 let room=null,myPres={};const peers=new Map();let lastPresSent=0;
 async function initRoom(){try{if(!window.claude||!window.claude.use)return;room=await window.claude.use('room');if(!room)return;
   room.onPeers(ch=>{if(SRV)return;const cnt={};const seen=new Set();(ch.peers||[]).forEach(p=>{if(p.kind!=='viewer')return;const st=p.presence||{};if(st.s){const k=String(st.s).split(':')[0];cnt[k]=(cnt[k]||0)+1;}if(p.sameTab)return;seen.add(p.peer);onPeer(p.peer,st);});
-    peerCount=cnt;for(const id of [...peers.keys()])if(!seen.has(id))dropPeer(id);drawMap();updHere();});
+    peerCount=cnt;try{liveNDraw();}catch(e){}for(const id of [...peers.keys()])if(!seen.has(id))dropPeer(id);drawMap();updHere();});
   sendPres(true);}catch(e){room=null;}}
 const PKEYS=['s','n','c','x','z','ry','st','bx','bz','g','k','e','en','m','j','h','ti','pfd','gl','sh','pa','bg','lk'];/* v37 */
 function sendPres(force){if(SRV){wsSend(force);return;}if(!room)return;const now=performance.now();if(!force&&now-lastPresSent<160)return;lastPresSent=now;const patch={};PKEYS.forEach(k=>patch[k]=myPres[k]==null?null:myPres[k]);room.presence(patch).catch(()=>{});}
@@ -6804,7 +6812,7 @@ function landCatch(){evt('catch');SES.f++;if(SRV){srvLand();return;}state='resul
   try{showBegin({f:fish,cm:fsize,kg:fishKgNow,gold,evt:!!(v36Ev&&!v36Ev.srv&&!v36S().evt.ids.includes(v36Ev.id)),first,pb:rec&&!first,rel,spot:curTrip?cur.n+' 출항':cur.n});}catch(e){}bigGalCheer(fish,fsize,rel);/* v38 들어 보이기: 레벨 업·해금 창보다 먼저(그 창들은 연출 뒤로) */
   const xp=Math.round(titleXpK(V4().eq.title,RG.lv,rel)*offK*petBuf(V4().eq.pet,false).xp*xpK(fish,fsize,raw,rel,first,RG.lv,false,v38XpK()*(curTrip?bigXk(curTrip.id,fish,RG.lv):1)));/* V91 펫 *//* V147 빅게임 *//* v38 손맛 */const xL0=RG.lv;addXP(xp);const qAdv=clo?[]:missionEvent({me:curChk.G.rod.me,rel,kg:fishKgNow,newSpot,species:fish.n});if(!rel){let rp=pts;if(curTrip&&TS&&TS.owe>0){const d=Math.min(TS.owe,rp);TS.owe-=d;rp-=d;if(TS.owe===0)setTimeout(()=>toast('선비를 다 갚았습니다 · 이제 랭킹 포인트가 쌓입니다'),1600);}rankAdd(rp,fishKgNow,fish.n);}/* v32 #215: 로컬도 서버처럼 선비를 먼저 갚고 랭킹에 */;tripTally(curTrip,fish,fsize,rel,pts,null);if(rel&&!clo)relTip();
   $('#cardKick').textContent=(curTrip?cur.n+' 출항 '+curTrip.n:cur.n)+(rel?'에서 낚아 방생했습니다':'에서 낚았습니다');$('#cardName').textContent=fish.n;$('#cardSize').innerHTML=fsize.toFixed(1)+'<small>cm</small>';
-  $('#cardTags').innerHTML='<span class="tag">약 '+(fishKgNow<1?Math.round(fishKgNow*1000)+'g':fishKgNow.toFixed(1)+'kg')+'</span>'+(rel?'<span class="tag" style="color:#7cc4e8;border-color:#7cc4e8">'+(clo?'금어기 '+clo[0]+'.'+clo[1]+'~'+clo[2]+'.'+clo[3]:'금지체장 '+fish.min+'cm 이하')+' · 방생</span>':'<span class="tag">+'+pts+'P</span>'+(curTrip?'':'<span class="tag mbonus">직접 낚시 ×2.5(무료 자동 대비)</span>'))+(rec||first?'<span class="tag" style="color:#ff7a3d;border-color:#ff7a3d">'+(first?'어록 등록':'개인 최고')+'</span>':'')+'<span class="tag">누적 '+save.count+'마리</span><span class="tag">+'+xp+'XP'+xpTagTxt(fish,xL0)+'</span><span class="tag">'+sesTxt()+'</span>'+qTags(qAdv);if(offS)$('#cardTags').insertAdjacentHTML('afterbegin',offTagH());/* V159 */
+  $('#cardTags').innerHTML='<span class="tag">약 '+(fishKgNow<1?Math.round(fishKgNow*1000)+'g':fishKgNow.toFixed(1)+'kg')+'</span>'+(rel?'<span class="tag" style="color:#7cc4e8;border-color:#7cc4e8">'+(clo?'금어기 '+clo[0]+'.'+clo[1]+'~'+clo[2]+'.'+clo[3]:'금지체장 '+fish.min+'cm 이하')+' · 방생</span>':'<span class="tag">+'+pts+'P</span>'+(curTrip?'':'<span class="tag mbonus">직접 낚시 ×2.5(무료 자동 대비)</span>'))+(rec||first?'<span class="tag" style="color:#ff7a3d;border-color:#ff7a3d">'+(first?'어록 등록':'개인 최고')+'</span>':'')+'<span class="tag">누적 '+save.count+'마리</span><span class="tag">+'+xp+' 경험치'+xpTagTxt(fish,xL0)+'</span><span class="tag">'+sesTxt()+'</span>'+qTags(qAdv);if(offS)$('#cardTags').insertAdjacentHTML('afterbegin',offTagH());/* V159 */
   const w=W||{};$('#cardMeta').textContent='당시 기상 · 풍속 '+(w.wind!=null?(+w.wind).toFixed(1)+'m/s':'-')+(cur.w==='sea'?' · 파고 '+(w.wave!=null?(+w.wave).toFixed(1)+'m':'-')+(w.sst!=null&&w.sst!==''?' · 수온 '+w.sst+'°C':'')+((w.tide||{}).phase?' · '+w.tide.phase:''):' · 기온 '+(w.air!=null?w.air+'°C':'-'))+'. 크기는 게임 내 범위('+(curTrip?'선상':'연안')+') 안에서 정해집니다.'+(rel?(clo?' 지금은 법정 금어기('+closedTxt(fish)+(CLOSED_NOTE[fish.n]?', '+CLOSED_NOTE[fish.n]:'')+')라 놓아주었습니다.':' 법정 포획금지체장('+fish.min+'cm 이하)이라 놓아주었습니다.'):'')+(curTrip?' 선상: '+curTrip.n+' · 대여 장비 '+curTrip.rig.n+' · 수심 '+castD+'m.':' 채비: '+curChk.G.rod.n+' · '+curChk.G.line.n+(curChk.G.leader?' · '+curChk.G.leader.n:'')+' · '+curChk.G.term.n+' · 비거리 '+Math.round(castD)+'m.')+((FX[fish.n]||{}).bait?' 실제 낚시 미끼·채비: '+FX[fish.n].bait+'.':'');refreshWallet();
   drawFish($('#fishcv'),fish,fsize);goldCard(gold);try{v36EvLand(fish,fsize,pts,rel);}catch(e){}if(gold){goldFish($('#fishcv'),fish,fsize);goldLocal(fish,fsize,cur);}cardShow();chime();
   logMsg('<b>'+esc(save.nick)+'</b> · '+(gold?'<b class="gname">황금</b> ':'')+esc(fish.n)+' '+fsize.toFixed(1)+'cm'+(rel?' (방생)':''));myPres.k={f:fish.n,z:fsize,t:Date.now()};myPres.st='idle';delete myPres.bx;sendPres(true);bubble(player,fish.n+' '+fsize.toFixed(0)+'cm!');if(!curTrip)setTimeout(()=>dvWearL(curChk.G.rod.id,wearPt(curChk.G.rod,pts)),0);/* v35 오프라인 마모 */try{v38Land(fish,fishKgNow,fsize,rel);}catch(e){}/* v38 포만감·쿨러 */}
@@ -6814,7 +6822,9 @@ function fishEscaped(){const e=escPlan||{kind:'pull'};const n=fish?(fishGold?'�
 let cardDT=null;function cardShow(now){clearTimeout(cardDT);cardDT=null;if(!now&&!$('#world').hidden&&player){cardDT=setTimeout(()=>{cardDT=null;if(state==='result')cardShow(true);},SHW.on?SHOW.maxMs/(SHW.ts||1):1600);return;}/* ts: 시험용 시간 배율(기본 1) */// 고기 든 자세를 먼저 보여 주고(약 1.6초 · v38 들어 보이기는 3초) 카드를 띄운다 · 화면을 누르면 바로
   if(SHW.on)showEnd();showRow();try{v39CardSync();}catch(e){}
   const c=$('#card'),sh=c.querySelector('.sheet2');c.hidden=false;sh.scrollTop=0;try{$('#cardOk').focus({preventScroll:true});}catch(e){$('#cardOk').focus();}sh.scrollTop=0;}
-$('#cardOk').addEventListener('click',()=>{if(performance.now()-landAt<800)return;$('#card').hidden=true;resetLine();canvas.focus();});
+$('#cardOk').addEventListener('click',()=>{if(performance.now()-landAt<800)return;$('#card').hidden=true;resetLine();canvas.focus();guestNote();});
+/* V200 게스트 안내: 기록이 이 기기에만 저장된다는 것을 첫 고기 뒤 한 번(세션마다) 알려 준다 */
+let GNOTE=false;function guestNote(){if(SRV||!NET_API||authTok()||GNOTE)return;GNOTE=true;try{if(sessionStorage.getItem(KEY+'.gnote'))return;sessionStorage.setItem(KEY+'.gnote','1');}catch(e){}setTimeout(()=>toast('게스트로 플레이 중 · 기록은 이 기기(브라우저)에만 저장됩니다 · 낚시GO에 로그인하면 계정에 저장되고 랭킹·출석판을 쓸 수 있습니다',6000),300);}
 /* ---- v38 잡은 고기 들어 보이기(V38-C2): 정하기(SHOW) · 연출(기존 hold 자세·VX.HC 시점·cardShow 대기와 넘기기를 늘림) · 사진 저장 ---- */
 const SHOW_K=KEY+'.show',SHW={on:0,t:0,t0:0,sd:.55,w:0,o:null,cap:0,fov0:55,fs:0,fv:38,fr:null,png:null,aq:[],pt:0,sp:0,cnt:-1,el:null,v:null};
 function showAfter(f){SHW.aq.push(f);}function showAfterRun(){const q=SHW.aq.splice(0);q.forEach(f=>{try{f();}catch(e){}});}// 레벨 해금 창·전국 대물 알림은 연출이 끝난 뒤
@@ -7519,7 +7529,7 @@ function audioScene(){if(!ac||!cur)return;stopAudio();const w=W||{};const buf=ac
 
 /* ===== v22 임팩트: 물보라·파문·물고기 그림자·카메라 흔들림·진동·효과음 — 그리기·소리 전용(게임 규칙·판정·서버 값은 그대로) ===== */
 const VXK='fishinggo.meta.fx';
-const VXS=(()=>{const o={snd:true,vol:.7,amb:1,fx:1,vib:true,calm:false,gbxFast:false};try{const j=JSON.parse(localStorage.getItem(VXK)||'null');if(j&&typeof j==='object')for(const k in o)if(k in j){const v=j[k];if(typeof o[k]==='boolean')o[k]=v===true||v==='true'||v===1?true:v===false||v==='false'||v===0?false:o[k];else{const n=typeof v==='number'?v:typeof v==='string'&&v.trim()!==''?Number(v):NaN;if(isFinite(n))o[k]=Math.max(0,Math.min(1,n));}}}catch(e){}return o;})();/* v32 LC2 #258: 저장된 설정 형 검사("false" 문자열·NaN 음량) */
+const VXS=(()=>{const o={snd:true,vol:.7,amb:1,fx:1,vib:true,calm:false,gbxFast:false,easyHook:false};try{const j=JSON.parse(localStorage.getItem(VXK)||'null');if(j&&typeof j==='object')for(const k in o)if(k in j){const v=j[k];if(typeof o[k]==='boolean')o[k]=v===true||v==='true'||v===1?true:v===false||v==='false'||v===0?false:o[k];else{const n=typeof v==='number'?v:typeof v==='string'&&v.trim()!==''?Number(v):NaN;if(isFinite(n))o[k]=Math.max(0,Math.min(1,n));}}}catch(e){}return o;})();/* v32 LC2 #258: 저장된 설정 형 검사("false" 문자열·NaN 음량) */
 const RMQ=matchMedia('(prefers-reduced-motion: reduce)');
 function vxCalm(){return!!VXS.calm||RMQ.matches;}
 function vxSave(){try{localStorage.setItem(VXK,JSON.stringify(VXS));}catch(e){}if(acM&&ac)acM.gain.setTargetAtTime(sndGain(),ac.currentTime,.03);busSync();document.body.classList.toggle('vxcalm',vxCalm());}
@@ -7725,6 +7735,7 @@ function vxHelpHTML(){const sg=(k,al)=>v39Seg([true,false].map(v=>'<button type=
    [['amb','배경음','파도·바람·비 소리 크기'],['fx','효과음','입질·챔질 등 효과음 크기']].map(([k,t,al])=>{const v=Math.round((VXS[k]==null?1:+VXS[k])*100);return'<div class="v39row sl"><div class="l">'+t+'</div><div class="r"><input type="range" class="vxBus" data-bus="'+k+'" min="0" max="100" step="5" value="'+v+'" aria-label="'+al+'"'+(VXS.snd?'':' disabled')+'><span class="k num" id="vxBusT'+k+'">'+v+'%</span></div></div>';}).join('')+
    v39Row('진동',canV?sg('vib','진동'):'<span class="k">이 기기에서는 쓸 수 없습니다</span>')+
    v39Row('흔들림 줄이기',sg('calm','흔들림 줄이기'))+
+   v39Row('챔질 여유(입질을 더 오래 보여 줌)',sg('easyHook','챔질 여유'))+/* [V201] */
    v39Row('선물 상자 빠르게 열기',sg('gbxFast','선물 상자 빠르게 열기'))+/* V197 */
    '<div class="v39note">소리는 화면을 처음 누른 뒤부터 납니다. 진동은 입질·챔질·줄 터짐·황금 물고기 때 짧게 울립니다.'+(RMQ.matches?' 기기의 \'동작 줄이기\' 설정이 켜져 있어 화면 흔들림은 항상 꺼집니다.':'')+'</div></div>';}
 // C6 #180: 소리 켜기·끄기 — HUD 스피커 버튼·메뉴·M 키
@@ -7830,17 +7841,17 @@ let bitingCls=false;const PRES_SUB={wait:1,bite:1,snag:1};function update(dt){T+
   else if(state==='wait'){nib-=dt;waitT+=dt;
     if(meth==='boat'){const act=curTrip.rig.act;pBob.position.set(castTo.x,waveY(castTo.x,castTo.z,T)-.2,castTo.z);if(EG.on)egiPos();
       if(holding)player.pivot.rotation.x=1.0+Math.sin(T*(act==='jig'?9:4))*.18;
-      if(egiBite(SV?srvDue:planDue)){state='bite';SES.b++;const bx=biteUI()?.6:0;biteT=biteDur=bx+HOOK_WIN.boat/1000;tone(300,.15,.08,'triangle');}}
+      if(egiBite(SV?srvDue:planDue)){state='bite';SES.b++;const bx=biteUI()?.6:0;biteT=biteDur=bx+HOOK_WIN.boat/1000+hookEase();tone(300,.15,.08,'triangle');}}
     else if(meth==='lure'){const dx=p.x-castTo.x,dz=p.z-castTo.z,dd=Math.hypot(dx,dz);const tk=curChk.G.term.kind;let spd=tk==='metal'||tk==='minnow'?1.6:tk==='egi'?.6:1.0;
       if(biteLeft()==null&&(!SV||(srvC&&(srvC.done||srvC.used))))spd*=tk==='egi'?3:2;// v32 #213: 더 물 고기가 없으면(헛챔질 뒤 등) 빨리 감아 회수 · 서버의 입질 없음 캐스팅은 서버 회수 시간과 맞춰 그대로
       if(holding&&dd>0&&!(dd<3.3&&lureHold())){castTo.x+=dx/dd*spd*dt;castTo.z+=dz/dd*spd*dt;}
       pBob.position.set(castTo.x,waveY(castTo.x,castTo.z,T)-(holding?.15:.35),castTo.z);if(EG.on)egiPos();
-      if(egiBite(SV?srvDue:planDue)){state='bite';SES.b++;const bx=biteUI()?.6:0;biteT=biteDur=bx+HOOK_WIN.lure/1000;tone(300,.12,.08,'triangle');}
+      if(egiBite(SV?srvDue:planDue)){state='bite';SES.b++;const bx=biteUI()?.6:0;biteT=biteDur=bx+(HOOK_WIN.lure+LURE_EASE)/1000+hookEase();tone(300,.12,.08,'triangle');}
       else if(dd<3&&!EG.pend&&!lureHold()){const nb=SV?!(srvC&&srvC.used):!(plan&&plan.used);if(SV)srvLureEnd();resetLine();if(nb)nonCatch('none','입질 없이 거뒀습니다 — 다시 던져 보세요');else toast('채비를 거뒀습니다 · 다시 던지세요');}}
     else{castTo.x+=(drift.x*.05)*dt;castTo.z+=(drift.z*.05)*dt;if(!(curChk.G.rod.me==='pole'?openWater:isWater)(castTo.x,castTo.z)){castTo.x-=drift.x*.05*dt*2;castTo.z-=drift.z*.05*dt*2;}
       if(meth==='float'){if(nib<-1.4&&Math.random()<dt*.8){nib=.25;tone(720,.04,.02);}bobRide(dt,nib>0?.08*Math.sin(Math.PI*Math.min(1,(.25-nib)/.25)):0,0);}/* V48 찌가 너울을 탄다(기울기·살짝 까딱·톡 잠김은 부드럽게) */
       else pBob.position.set(castTo.x,waveY(castTo.x,castTo.z,T)-(meth==='surf'?.4:0),castTo.z);
-      if(SV?srvDue():planDue()){state='bite';SES.b++;const bx=biteUI()?.6:0;biteT=biteDur=bx+(HOOK_WIN[meth]||HOOK_WIN.float)/1000;tone(300,.2,.08,'triangle');if(meth==='surf'){[0,.12,.24].forEach(d=>tone(2600,.15,.04,'sine',d));}}}}
+      if(SV?srvDue():planDue()){state='bite';SES.b++;const bx=biteUI()?.6:0;biteT=biteDur=bx+((HOOK_WIN[meth]||HOOK_WIN.float)+(meth==='lure'?LURE_EASE:0))/1000+hookEase();tone(300,.2,.08,'triangle');if(meth==='surf'){[0,.12,.24].forEach(d=>tone(2600,.15,.04,'sine',d));}}}}
   if(!(meth==='float'&&(state==='wait'||state==='bite'))&&pBob&&(pBob.rotation.x||pBob.rotation.z)){const r=pBob.rotation,u=pBob.userData;r.x*=.8;r.z*=.8;u.tx=r.x;u.tz=r.z;if(Math.abs(r.x)+Math.abs(r.z)<.004){r.x=r.z=0;u.tx=u.tz=0;}}/* V48 찌 기울기는 다른 상태에서 서서히 0으로 */
   if(retrAt&&state==='wait'&&pressed&&performance.now()-retrAt>=RETR_MS){retrAt=0;resetLine();toast('채비를 거뒀습니다');}
   if(state==='wait'&&meth!=='lure'&&(SV?srvNoneDue():planNoneDue())){resetLine();nonCatch('none',meth==='boat'?'입질이 없습니다 — 채비를 올려 다시 내려 보세요':'입질이 없습니다 — 다시 던져 보세요');}if(state==='wait'&&!EG.pend&&(SV?srvSnagDue():Math.random()<snagRate()*dt)){evt('snag');state='snag';snagP=0;snagAt=performance.now();cutHold=0;retrAt=0;holding=autoOn||pressed;tone(180,.25,.08,'sawtooth');vib(120);$('#cutbtn').hidden=false;$('#gearbtn').hidden=true;logMsg('밑걸림 — 바닥이나 장애물에 채비가 걸렸습니다','sys');}
@@ -7912,7 +7923,7 @@ let lpIn=performance.now(),lpT=0,lpCov=false,lpCovT=0,lpSlow=false;['pointerdown
 function loop(){requestAnimationFrame(loop);if($('#world').hidden||!scene||!player){clock.getDelta();return;}if(window.__PAUSE){clock.getDelta();return;}const now=performance.now();
   if(now-lpCovT>250){lpCovT=now;lpCov=!!document.querySelector('.modal:not([hidden])');}
   const slow=lpCov||(autoOn&&now-lpIn>15000&&state!=='bite'&&state!=='fight');if(slow&&now-lpT<30)return;lpT=now;
-  const dt=Math.min(.1,clock.getDelta());update(dt);try{revTick(dt);}catch(e){}/* V143 돌발 연출 */try{twTick(dt);}catch(e){twReset();}if(linDirty)linScene(scene);if(!AVP.host)renderer.render(scene,camera);/* V-ADRENO: 3D 화면 2개 동시 그리기 방지 */if(slow){if(qM){qM.last=0;qM.ws=0;qM.dts=[];}}else qTick();lpSlow=slow;tutTick();}
+  const dt=Math.min(.1,clock.getDelta());update(dt);{const fw=state==='fight';if(fw!==WFIGHT){WFIGHT=fw;const wd=document.getElementById('world');if(wd)wd.classList.toggle('stfight',fw);}}/* V200 파이팅 중에는 조이스틱을 숨겨 캐릭터·줄이 가리지 않게 */try{revTick(dt);}catch(e){}/* V143 돌발 연출 */try{twTick(dt);}catch(e){twReset();}if(linDirty)linScene(scene);if(!AVP.host)renderer.render(scene,camera);/* V-ADRENO: 3D 화면 2개 동시 그리기 방지 */if(slow){if(qM){qM.last=0;qM.ws=0;qM.dts=[];}}else qTick();lpSlow=slow;tutTick();}
 loop();
 
 /* ===================== 성장(레벨·스킬)·미션·랭킹 ===================== */
@@ -8061,7 +8072,7 @@ function rigOK(m,own,term){const has=x=>!!(own[x.id]||x.price===0);const rods=GE
 function questOK(d,own,lv,term){if(!d||!d.me)return true;own=own||{};const mo=kstNow().mo;return d.me.some(m=>m==='boat'?BOAT_TRIPS.some(t=>(lv||1)>=(TRIP_LV[t.id]||1)&&t.m.includes(mo)):rigOK(m,own,term));}
 function rollDaily(nd){if(SRV){const p=srvDaily();if(p&&p.then)p.then(ok=>{if(!ok){dayNow='';return;}if(nd)toast('새 하루가 시작되었습니다 · 오늘의 퀘스트가 바뀌었습니다');if(!$('#rpg').hidden&&rpgTab==='miss')renderRPG();});return;}/* v29 S2: 실패하면 dayNow를 비워 1분 뒤 다시 */const d=dayKey();if(RG.day===d)return;RG.streak0=RG.streak||0;RG.streak=RG.last===dayKey(-1)?RG.streak+1:1;RG.last=d;const bonus=Math.min(7,RG.streak)*20,prevSt=RG.streak0;save.pt=(save.pt||0)+bonus;save.inv.term.t_jig3=Math.max(0,termLeft('t_jig3'))+10;
   RG.day=d;const pool=MPOOL.filter(q=>q.ev!=='recycle'&&questOK(q,save.inv.own,RG.lv,save.inv.term));/* V124 분리수거 퀘스트는 서버 모드만 */RG.miss=[];for(let i=0;i<3&&pool.length;i++){const j=Math.floor(Math.random()*pool.length);RG.miss.push({id:pool[j].id,p:0,done:false,sp:[]});pool.splice(j,1);}
-  persist();const rs=RG.streak===1&&prevSt>1;delete RG.streak0;setTimeout(()=>toast((nd?'새 하루 · ':'')+(rs?'하루를 건너뛰어 출석이 1일째부터 다시 시작됩니다 · ':'')+'출석 '+RG.streak+'일째 · +'+bonus+'P · 오늘의 퀘스트 3개 · 기본 지그헤드 10개 지급',rs?4200:0),400);}
+  persist();const rs=RG.streak===1&&prevSt>1;delete RG.streak0;setTimeout(()=>toast((nd?'새 하루 · ':'')+(rs?'하루를 건너뛰어 출석이 1일째부터 다시 시작됩니다 · ':'')+(NET_API&&!authTok()?'이 기기 출석 ':'출석 ')+RG.streak+'일째 · +'+bonus+'P · 오늘의 퀘스트 3개 · 기본 지그헤드 10개 지급',rs?4200:0),400);}
 // C6 #72: 출석 안내는 실제 지급식(하루 20P × 연속 일수, 7일째부터 매일 140P)에서 만든다
 function attTxt(){const n=Math.max(1,RG.streak||1),b=Math.min(7,n)*20;return'출석 <b class="num">'+n+'</b>일째 · 오늘 +'+b+'P · 연속 출석하면 하루 20P씩 늘어 7일째부터 매일 140P';}
 // v24 KST 자정: 1분마다 날짜를 보고 바뀌면 출석·퀘스트를 새로(지도를 연 뒤에만)
@@ -8079,7 +8090,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 function missionEvent(c){dayTick();let got=0;const adv=[];RG.miss.forEach(m=>{if(m.done)return;const d=MPOOL.find(x=>x.id===m.id);if(!d)return;let inc=0;
   if(d.ev==='catch'&&(!d.me||d.me.includes(c.me)))inc=1;if(d.ev==='release'&&c.rel)inc=1;if(d.ev==='newspot'&&c.newSpot)inc=1;if(d.ev==='kg1'&&c.kg>=1)inc=1;
   if(d.ev==='species'&&!m.sp.includes(c.species)){m.sp.push(c.species);inc=1;}
-  m.p=Math.min(d.goal,m.p+inc);if(inc)adv.push({n:d.n,p:m.p,goal:d.goal});if(m.p>=d.goal){m.done=true;got++;const mx=40+RG.lv*20;save.pt=(save.pt||0)+Q_PT;addXP(mx);setTimeout(()=>toast('퀘스트 완료 · '+d.n+' · +'+Q_PT+'P +'+mx+'XP'),1800);}});
+  m.p=Math.min(d.goal,m.p+inc);if(inc)adv.push({n:d.n,p:m.p,goal:d.goal});if(m.p>=d.goal){m.done=true;got++;const mx=40+RG.lv*20;save.pt=(save.pt||0)+Q_PT;addXP(mx);setTimeout(()=>toast('퀘스트 완료 · '+d.n+' · +'+Q_PT+'P +'+mx+' 경험치'),1800);}});
   if(got&&RG.miss.length===3&&RG.miss.every(m=>m.done)&&RG.qb!==dayKey()){RG.qb=dayKey();save.pt=(save.pt||0)+Q_BONUS;setTimeout(()=>toast('오늘의 퀘스트 3개 모두 완료 · 보너스 +'+Q_BONUS+'P'),4400);}
   persist();refreshWallet();questBadge();if(got)setTimeout(()=>upsell('quest'),7000);return adv;}
 // C6 #153: 낚은 고기 카드에 퀘스트 진행(또는 미반영), 퀘스트 버튼에 n/3
@@ -8127,7 +8138,7 @@ async function renderRPG(){renderLv();const T3=[['me','성장·스킬'],['goal',
     const mine=rkP!=='all'&&save.rk[rkP]&&save.rk[rkP].k===K[rkP]?save.rk[rkP]:{pt:0,kg:0,f:'',c:0};
     let myLine='<div class="k" style="margin-top:8px">나: '+esc((+mine.pt||0).toLocaleString('ko-KR'))+'P · '+esc(String(+mine.c||0))+'마리 · 최대어 '+(+mine.kg?esc(String(mine.f||''))+' '+esc(String(+mine.kg))+'kg':'-')+'</div>';
     const seq=++rkSeqN,P0=rkP,M0=rkM;let list=await loadRank();const el=$('#rkList');if(!el||seq!==rkSeqN||rkP!==P0||rkM!==M0||rpgTab!=='rank')return;/* v32 LC2 #235: 늦게 온 앞선 응답은 버림 */let srvMine,srvCut=null,srvStaff=false,srvN=50;if(SRV){if(list){srvMine=list.mine;srvCut=list.cut;srvN=list.n||50;srvStaff=list.staff;list=list.rows;}else myLine='<div class="k" style="margin-top:8px">내 기록: 불러오지 못함</div>';}if(SRV&&list){const m=srvMine,srvRankCut=srvCut;/* v31 S4 #159: 서버가 준 내 순위 · 50위 밖이면 50위까지 남은 값 */const rkOf=m&&+m.rank>0?'<b>'+(+m.rank).toLocaleString('ko-KR')+'위</b> · ':'';const gap=m&&+m.rank>srvN&&srvRankCut!=null?(rkM==='pt'?' · '+srvN+'위까지 '+Math.max(1,Math.ceil(+srvRankCut-(+m.pt||0))).toLocaleString('ko-KR')+'P':' · '+srvN+'위까지 '+Math.max(.01,+(+srvRankCut-(+m.kg||0)).toFixed(2))+'kg'):'';myLine='<div class="k" style="margin-top:8px">나: '+(m?rkOf+esc((+m.pt||0).toLocaleString('ko-KR'))+'P · '+esc(String(+m.cnt||0))+'마리 · 최대어 '+(+m.kg?esc(String(m.fish||''))+' '+esc(String(+m.kg))+'kg':'-')+gap:'이 기간 기록 없음')+'</div>';if(rkM==='big')myLine='<div class="k" style="margin-top:8px">나: '+(m&&+m.kg?rkOf+esc(String(m.fish||''))+' '+esc(String(+m.kg))+'kg'+gap:'이 기간 빅게임 기록 없음 · 빅게임 선상(Lv.25)에서 낚으면 올라가요')+'</div>';/* V164 */if(srvStaff)myLine='<div class="k" style="margin-top:8px">운영(마스터) 계정은 랭킹에 오르지 않습니다</div>';}/* V96 */
-    if(!list){el.innerHTML='<div class="k">'+(SRV?'랭킹을 불러오지 못했습니다 · 잠시 뒤 다시 열어 보세요':(NET_API?'서버에 연결되지 않아 랭킹을 볼 수 없습니다 · 낚시GO에 로그인했는지 확인해 주세요':'공유 랭킹은 claude.ai 링크에 로그인한 상태에서 집계됩니다. 낚시GO에 넣으면 계정 기준으로 집계합니다.'))+'</div>'+myLine;return;}
+    if(!list){el.innerHTML='<div class="k">'+(SRV?'랭킹을 불러오지 못했습니다 · 잠시 뒤 다시 열어 보세요':(NET_API?(authTok()?'서버에 연결되지 않아 랭킹을 볼 수 없습니다 · 잠시 뒤 다시 열어 보세요':'랭킹은 낚시GO 로그인 회원 기록으로 집계합니다 · 지금은 게스트라 기록이 이 기기에만 저장됩니다'/* V200 게스트에게 "서버 연결 안 됨"으로 오해되지 않게 */):'랭킹은 낚시GO 로그인 회원 기록으로 집계합니다'/* [V201] 옛 미리보기 문구 정리 */))+'</div>'+myLine;return;}
     const liOf=(r,i)=>'<li class="'+(r.id===ruid?'me':'')+'">'+(SRV&&rkP==='m'&&rkM==='pt'&&i<10?'<span class="num rkn rkb" style="--rb:'+rkCol(i+1)[0]+';--rf:'+rkCol(i+1)[1]+'" title="월간 랭킹 '+(i+1)+'위 · 이름표 배지">'+(i+1)+'</span>':'<span class="num rkn">'+(i+1)+'</span>')+'<span class="rknm">'+esc(r.n||'낚시꾼')+(r.ti?'<span class="v4ttl">'+esc(titleName(r.ti,r.tn||(r.id==='__me'?undefined:'')))+'</span>':'')+' <span class="k">Lv.'+esc(String(r.lv|0||1))+'</span>'+(r.id===ruid?' (나)':'')+'</span><b class="num">'+(rkM==='pt'?esc((+r[rkP+'pt']||0).toLocaleString('ko-KR'))+'P':esc(String(+r[rkP+'kg']||0))+'kg <span class="k">'+esc(r[rkP+'f']||'')+'</span>')+'</b></li>';const more=()=>list.length>rkShow?'<button type="button" class="ghost rkmore" id="rkMore">더 보기 · '+(rkShow+1)+'~'+Math.min(list.length,rkShow+50)+'위</button>':'';/* V122 50명씩 */el.innerHTML=(list.length?'<ol class="rk" id="rkOl">'+list.slice(0,rkShow).map(liOf).join('')+'</ol>'+more():'<div class="k">아직 이 기간 기록이 없습니다. 첫 기록을 남겨 보세요.</div>')+'<div class="rkme">'+myLine+'</div>';const wire=()=>{const b=$('#rkMore');if(b)b.onclick=()=>{const ol=$('#rkOl');if(!ol)return;ol.insertAdjacentHTML('beforeend',list.slice(rkShow,rkShow+50).map((r,k)=>liOf(r,rkShow+k)).join(''));rkShow+=50;b.remove();ol.insertAdjacentHTML('afterend',more());wire();};};wire();}}
 $('#rpgClose').addEventListener('click',()=>{$('#rpg').hidden=true;});$('#rpgBody').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-capt]');if(b)openCapt();});
 document.querySelectorAll('.lvchip').forEach(b=>b.addEventListener('click',()=>openChar()));/* V98 캐릭터 창 */
@@ -8220,7 +8231,7 @@ function navBack(){if(window.GiftBox&&GiftBox.isOpen()){GiftBox.close();return t
 let evTab='inv',evBusy=false;/* V165 이벤트 창을 열면 친구 초대가 먼저 */
 const rigShort=id=>{const x=GBY[id];return x?String(x.n).replace(/\s*\d+개입$/,'').replace(/ 세트 \d+$/,'').split(' ').slice(0,2).join(' '):id;};
 function evBadge(){const on=invDot()||!!(ATT2&&ATT2.on&&ATT2.c<ATT2.n)||!!(XS&&XS.held>0)||!!(XA&&XA.canClaim);document.querySelectorAll('.evbtn').forEach(b=>{let i=b.querySelector('.rd');if(on&&!i){i=document.createElement('span');i.className='rd';b.appendChild(i);}else if(!on&&i)i.remove();});}
-function openEvt(tab){if(!SRV){toast('낚시GO에 로그인해 서버에 연결된 뒤 쓸 수 있습니다');return;}if(inWorld()&&BUSY_ST[state]){toast(busyMsg());return;}evTab=tab||evTab;if(evTab==='inv')invLoad();if(!ATT2)srvDaily().then(()=>{if(!$('#evtM').hidden)renderEvt();});renderEvt();$('#evtM').hidden=false;}
+function openEvt(tab){if(!SRV){toast(NET_API&&!authTok()?'출석판·이벤트는 낚시GO 로그인 회원용입니다 · 게스트는 이 기기에서 하루 출석 포인트만 받습니다':'낚시GO에 로그인해 서버에 연결된 뒤 쓸 수 있습니다',4200);return;}/* V200 게스트 출석 +P 토스트와 어긋나지 않게 */if(inWorld()&&BUSY_ST[state]){toast(busyMsg());return;}evTab=tab||evTab;if(evTab==='inv')invLoad();if(!ATT2)srvDaily().then(()=>{if(!$('#evtM').hidden)renderEvt();});renderEvt();$('#evtM').hidden=false;}
 function closeEvt(){$('#evtM').hidden=true;}
 function attIco(w){try{if(w.cosm||w.pro)return v44Svg('star','atsv');if(w.t){const x=GBY[w.t];if(x)return itemArt(catOf(w.t),x);}}catch(e){}return v44Svg('coin','atsv');}/* V99 칭호=별 · 채비=그 채비 그림 · 포인트=동전 */
 function attCellTxt(w){return(w.pt?fmtN(w.pt)+'P':'')+(w.t?(w.pt?' + ':'')+rigShort(w.t)+' '+w.n:'')+(w.cosm?' + 칭호 출석왕':'')+(w.pro?' + PRO 하루':'');}
@@ -8360,7 +8371,7 @@ function questHTML(){if(SRV&&RG.day!==dayKey()){setTimeout(dayTick,0);return'<di
   const nd=RG.miss.filter(m=>m.done).length,bon=RG.qb===dayKey();
   /* V39-UI: 줄 = 제목(15px) · 진행 막대 · 진행 n/goal · +XP / 오른쪽 = 보상 P(무상) · 상태 · 교체(작은 아이콘 버튼) */
   return(SRV?attCardHTML():'')+'<div class="sumbox"><div>'+attTxt()+'</div></div>'+RG.miss.map(m=>{const d=MPOOL.find(x=>x.id===m.id)||{n:m.id,goal:1};const pc=Math.min(100,Math.round(m.p/d.goal*100));
-    return'<div class="item qitem'+(m.done?' on':'')+'" data-q="'+esc(m.id)+'"><div><b class="qt">'+esc(d.n)+'</b><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+d.goal+'" aria-valuenow="'+m.p+'"><i style="width:'+pc+'%"></i></div><div class="spec qs">진행 <span class="num">'+m.p+'/'+d.goal+'</span> · +'+(40+RG.lv*20)+'XP<span class="v39sr"> · 일일 퀘스트 보상 '+Q_PT+'P</span></div></div><div class="act2 qr"><span class="qp"><b>+'+Q_PT+'P</b><span class="qd'+(m.done?'':' go')+'">'+(m.done?'완료':'진행 중')+'</span></span>'+(!m.done&&!m.p&&RG.rr!==dayKey()?'<button class="qrr" type="button" data-qrr="'+esc(m.id)+'" aria-label="퀘스트 교체 · '+esc(d.n)+'" title="교체"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/></svg><span class="v39sr">교체</span></button>':'')+'</div></div>';}).join('')+'<p class="src">'+(RG.rr===dayKey()?'오늘 무료 교체를 썼습니다':'아직 시작하지 않은 퀘스트 1개를 하루 한 번 무료로 바꿀 수 있습니다')+'</p>'+
+    return'<div class="item qitem'+(m.done?' on':'')+'" data-q="'+esc(m.id)+'"><div><b class="qt">'+esc(d.n)+'</b><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+d.goal+'" aria-valuenow="'+m.p+'"><i style="width:'+pc+'%"></i></div><div class="spec qs">진행 <span class="num">'+m.p+'/'+d.goal+'</span> · +'+(40+RG.lv*20)+' 경험치<span class="v39sr"> · 일일 퀘스트 보상 '+Q_PT+'P</span></div></div><div class="act2 qr"><span class="qp"><b>+'+Q_PT+'P</b><span class="qd'+(m.done?'':' go')+'">'+(m.done?'완료':'진행 중')+'</span></span>'+(!m.done&&!m.p&&RG.rr!==dayKey()?'<button class="qrr" type="button" data-qrr="'+esc(m.id)+'" aria-label="퀘스트 교체 · '+esc(d.n)+'" title="교체"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/></svg><span class="v39sr">교체</span></button>':'')+'</div></div>';}).join('')+'<p class="src">'+(RG.rr===dayKey()?'오늘 무료 교체를 썼습니다':'아직 시작하지 않은 퀘스트 1개를 하루 한 번 무료로 바꿀 수 있습니다')+'</p>'+
    '<div class="item qitem bonus'+(bon?' on':'')+'" id="qBonus"><div><b class="qt">3개 모두 완료 보너스</b><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="'+nd+'"><i style="width:'+Math.round(nd/3*100)+'%"></i></div><div class="spec qs">완료 <span class="num">'+nd+'/3</span><span class="v39sr"> · 3개 모두 완료 보너스 +'+Q_BONUS+'P</span></div></div><div class="act2 qr"><span class="qp"><b>+'+Q_BONUS+'P</b><span class="qd'+(bon?'':' go')+'">'+(bon?'받음':'진행 중')+'</span></span></div></div>'+
    captGoalHTML()+'<p class="src">'+(TOPUP_ON?'게임 포인트는 환불·양도·현금 교환이 불가합니다.':'게임 포인트는 게임 안에서만 쓰는 재화로 현금·상품권이나 다른 재화로 바꿀 수 없고, 회원끼리 직접 주고받는 기능은 없습니다. 선장 몫은 게임 규칙에 따라 지급되는 게임 내 보상입니다. 포인트·배·계정을 현금으로 사고팔거나 그런 거래를 중개하면 포인트 회수와 이용 제한 대상이 됩니다.')+'</p><p class="src">퀘스트는 매일 자정(한국 시각)에 바뀝니다. 금어기 어종과 자동 낚시 조과는 퀘스트에 들어가지 않습니다.</p>';}
 function openQuests(){shopClose();if(!$('#bag').hidden)bagSet(false);openRPG('miss');}
@@ -8614,7 +8625,7 @@ function setAuto(on,move){if(on===autoOn)return;
   autoOn=on;autoT=0;autoHold=0;autoBeat=0;holding=false;$('#autobtn').classList.toggle('on',on);
   if(on){try{const T=save.eq&&GBY[save.eq.term],sp=curAutoSpot()||cur;if(T&&(T.ti|0)>=3&&sp){const v=autoRateH(sp),k=autoK(autoNow().mode||(autoNow().sub?'sub':'free'));if(v&&v.costH>0.5&&v.costH>=v.pts*k*.6){const key='fishinggo.meta.bw.'+T.id;let seen=false;try{seen=!!localStorage.getItem(key);localStorage.setItem(key,'1');}catch(e){}if(!seen)setTimeout(()=>toast('알림 · '+T.tier+' 채비는 자동 낚시에서 비용이 커요(시간당 약 '+fmtN(Math.round(v.costH/10)*10||Math.round(v.costH))+'P) · 자동에는 낮은 등급 채비를 권해요',5200),1500);}}}catch(e){}/* V76 */evt('auto_on');if(SRV)srvAutoSet(true);else{const a=save.auto;const R=a.on&&a.spot?settleLocal(true,'reon'):null;autoStart(a,Date.now());a.spot=cur.id;persist();if(R&&R.n)logMsg('자동 정산 · '+R.n+'마리 · +'+fmtN(R.pts)+'P','sys');}
     toast('자동 낚시를 켰습니다 · '+modeLong(autoNow()));autoNotify();}
-  else{if(SRV)srvAutoSet(false);else{const R=settleLocal(false,'off');if(save.auto&&save.auto.on){autoStop(save.auto,Date.now());persist();}toast(R&&R.n?'자동 낚시를 껐습니다 · 정산 '+R.n+'마리 · +'+fmtN(R.pts)+'P · +'+fmtN(R.xp)+'XP':'자동 낚시를 껐습니다');}autoNotify();}
+  else{if(SRV)srvAutoSet(false);else{const R=settleLocal(false,'off');if(save.auto&&save.auto.on){autoStop(save.auto,Date.now());persist();}toast(R&&R.n?'자동 낚시를 껐습니다 · 정산 '+R.n+'마리 · +'+fmtN(R.pts)+'P · +'+fmtN(R.xp)+' 경험치':'자동 낚시를 껐습니다');}autoNotify();}
   renderAutoBtn();}
 function renderAutoBtn(){const A=autoNow();const b=$('#autobtn');if(!b)return;const t=autoOn?'자동 ON · '+autoChipTxt(A):'자동';if(b.textContent!==t)b.textContent=t;b.title=autoOn?modeLong(A):'자동 낚시';
   const c=$('#autochip');if(c&&curTrip&&SRV){if(c.hidden)c.hidden=false;const ct=BOATAUTO?'선상':'선상 자동';c.classList.toggle('off',!BOATAUTO);c.classList.remove('full');if(c.dataset.t!==ct){c.dataset.t=ct;c.innerHTML=AUTO_SVG+'<b class="v44an">자동</b><em class="v44ao">'+(BOATAUTO?'ON':'OFF')+'</em><span>'+esc(BOATAUTO?'선상':'선상')+'</span>';c.setAttribute('aria-label',BOATAUTO?'선상 자동 낚시 켜짐 · 끄기':'선상 자동 낚시 켜기(PRO 멤버십)');}}else if(c){if(c.hidden)c.hidden=false;const away=!autoOn&&SRV&&SA&&SA.on&&SA.spot&&cur&&SA.spot!==cur.id;/* V73 다른 낚시터에서 자동 중 */c.classList.toggle('off',!autoOn&&!away);const ct=(away?'다른 곳':autoOn?autoChipTxt(A):'자동')+(A.x2&&isApp()&&!A.pass&&A.adsLeftToday>0?' · 2배':'');if(c.dataset.t!==ct){c.dataset.t=ct;c.innerHTML=AUTO_SVG+'<b class="v44an">자동</b><em class="v44ao">'+(autoOn||away?'ON':'OFF')+'</em><span>'+esc(autoOn||away?ct:ct.replace(/^자동( · )?/,''))+'</span>';/* V44-UI 둥근 자동 버튼 */c.classList.toggle('full',!!(autoOn&&A.full));c.setAttribute('aria-label',autoOn?'자동 낚시 켜짐 · 자세히 보기':away?'다른 낚시터에서 자동 낚시 중 · 자세히 보기':'자동 낚시 켜기');}}
@@ -8722,7 +8733,7 @@ function autoRest(){return 3;}// 자동 낚시 채비 정리 3초(2026-11-05)
 let autoVisT=0;function autoVisNote(){const n=performance.now();if(n-autoVisT<60e3)return;autoVisT=n;const m=Math.max(1,Math.ceil((300e3-autoBeat)/60e3));toast('[자동] 화면의 고기는 연출입니다 · 포인트와 쿨러 고기는 5분마다 한꺼번에 들어옵니다 · 다음 정산 약 '+m+'분 뒤',4200);}
 /* 자동 정산 알림: 포인트가 들어온 걸 바로 보이게 · V58: 무엇을 낚았는지(어종·마릿수·가장 큰 고기)도 */function autoGainNote(n,pts,tally,best){const fish=Object.entries(tally||{}).sort((a,b)=>(b[1].n||0)-(a[1].n||0)).slice(0,3).map(([k,v])=>k+' '+(v.n||0)+'마리').join(' · ');const big=best&&best.n&&best.cm?' · 가장 큰 고기 '+best.n+' '+(Math.round(best.cm*10)/10)+'cm':'';toast('자동 낚시로 낚았습니다 · '+(fish||fmtN(n)+'마리')+big+' · +'+fmtN(pts)+'P',5200);try{const w=$('#wallet');if(w){w.classList.remove('ptpop');void w.offsetWidth;w.classList.add('ptpop');}}catch(e){}}
 const tallyTxt=t=>{const e=Object.entries(t||{}).sort((a,b)=>b[1].n-a[1].n).slice(0,4);return e.length?' ('+e.map(([k,v])=>esc(k)+' '+v.n).join(', ')+')':'';};
-function autoTick(dt,rdt){if(!autoOn){AQ_R=[];A_NEXT=0;return;}if(autoRT()&&!document.hidden&&!adBusy){if(!A_NEXT)A_NEXT=performance.now()+2000;if(performance.now()>=A_NEXT){A_NEXT=performance.now()+20e3;autoBeat=0;srvSettle(true,'tick');}}/* V97 한 번 던짐마다 */else if((autoBeat+=rdt)>(SRV&&cur&&SA&&SA.spot===cur.id&&!document.hidden?120e3:300e3)&&!(SRV&&adBusy)){/* V58: 자동 낚시 중인 낚시터를 보고 있으면 2분마다 조과를 보여 줌(그 밖에는 5분) */autoBeat=0;if(SRV)srvSettle(true,'tick');else{const R=settleLocal(true,'tick');if(R&&R.n){logMsg('자동 낚시 · '+R.n+'마리'+tallyTxt(R.tally)+' · +'+fmtN(R.pts)+'P · +'+fmtN(R.xp)+'XP','sys');autoGainNote(R.n,R.pts,R.tally,null);}}}/* 5분마다 확인(정산) → 어망 시간도 그때부터 다시 */
+function autoTick(dt,rdt){if(!autoOn){AQ_R=[];A_NEXT=0;return;}if(autoRT()&&!document.hidden&&!adBusy){if(!A_NEXT)A_NEXT=performance.now()+2000;if(performance.now()>=A_NEXT){A_NEXT=performance.now()+20e3;autoBeat=0;srvSettle(true,'tick');}}/* V97 한 번 던짐마다 */else if((autoBeat+=rdt)>(SRV&&cur&&SA&&SA.spot===cur.id&&!document.hidden?120e3:300e3)&&!(SRV&&adBusy)){/* V58: 자동 낚시 중인 낚시터를 보고 있으면 2분마다 조과를 보여 줌(그 밖에는 5분) */autoBeat=0;if(SRV)srvSettle(true,'tick');else{const R=settleLocal(true,'tick');if(R&&R.n){logMsg('자동 낚시 · '+R.n+'마리'+tallyTxt(R.tally)+' · +'+fmtN(R.pts)+'P · +'+fmtN(R.xp)+' 경험치','sys');autoGainNote(R.n,R.pts,R.tally,null);}}}/* 5분마다 확인(정산) → 어망 시간도 그때부터 다시 */
   if(W&&!curTrip&&status(cur,W)==='b'){autoWxMoveC();return;}/* V140 멈추지 않고 가까운 안전한 포인트로 */
   autoT+=dt;
   if(state==='idle'){if(autoT>autoRest()&&!nearWater()){autoT=0;}/* v43: 물가 끝이 아니면 화면 속 던지기만 쉬고 자동 낚시는 그대로(수확은 시간으로 정산) */
@@ -8744,7 +8755,7 @@ function showAwayPopup(s,R){if(v36Ret(s,R))return;/* v36 돌아왔을 때 연출
   else if(R.reason==='gear')h+='<div class="k">채비가 맞지 않거나 다 떨어져 자동 낚시가 진행되지 않았습니다</div>';
   else if(R.reason==='broke'){}/* v35: 아래 dvAwayHTML */
   else{if(R.full)h+='<div class="fullnote">'+(A.mode==='sub'?'어망이 가득 찼습니다 · 마지막 확인 뒤 '+(R.capH||A.capH)+'시간까지만 쌓였습니다':'오늘 자동 낚시 '+(R.capH||A.capH)+'시간을 다 써서 멈췄습니다 · 내일 0시(한국 시간)에 다시 채워집니다')+(R.overMs>=60e3?' · 그 뒤 '+fmtMs(R.overMs)+'은 쌓이지 않았습니다':'')+'</div>';
-    h+='<div style="font-size:18px;margin:6px 0"><b class="num">'+(R.n||0)+'</b>마리 · <b class="num">+'+fmtN(R.pts)+'P</b> · <b class="num">+'+fmtN(R.xp)+'XP</b></div>';
+    h+='<div style="font-size:18px;margin:6px 0"><b class="num">'+(R.n||0)+'</b>마리 · <b class="num">+'+fmtN(R.pts)+'P</b> · <b class="num">+'+fmtN(R.xp)+' 경험치</b></div>';
     const SG=R.segs||{};const ord=['pass','sub','ad','free'].filter(k=>SG[k]&&SG[k].ms>0);
     if(ord.length)h+='<div id="awaySegs">'+ord.map(k=>'<div class="segrow" data-seg="'+k+'"><span>'+MODE_TXT[k]+'</span><span class="num">'+fmtMs(SG[k].ms)+' · '+SG[k].n+'마리 · +'+fmtN(SG[k].pts)+'P</span></div>').join('')+'</div>';
     h+='<div class="k">채비 손실 '+(R.lost||0)+'개'+(R.rels?' · 방생(금지체장·금어기) '+R.rels+'마리':'')+(R.lvUp>0?' · <b style="color:#ff7a3d">레벨 업 +'+R.lvUp+' (Lv.'+RG.lv+')</b>':'')+'</div>';
@@ -9214,7 +9225,7 @@ function unlSave(a){UNL_MEM[unlKey()]=a;try{localStorage.setItem(unlKey(),JSON.s
 function unlockCheck(){clearTimeout(unlT);unlT=setTimeout(unlockRun,80);}
 function unlockRun(){if(NET_API&&authTok()&&!SRV&&!netDone)return[];const S=unlockKeys(),B=unlBase();if(!B){unlSave(S);return[];}const had=new Set(B);const nw=S.filter(k=>!had.has(k));if(!nw.length)return[];
   unlSave(B.concat(nw));unlQ=unlQ.concat(nw);unlockPop();return nw;}
-function unlockPop(){clearTimeout(unlWait);if(!unlQ.length)return;if(BUSY_ST[state]){unlWait=setTimeout(unlockPop,1500);return;}
+function unlockPop(){clearTimeout(unlWait);if(!unlQ.length)return;if(BUSY_ST[state]||!$('#card').hidden||state==='result'){unlWait=setTimeout(unlockPop,1200);return;}/* V200 잡은 고기 카드가 열려 있으면(또는 곧 열리면) 닫힌 뒤에 — 기다리는 동안 목록은 unlQ에 쌓아 둔다 */
   const ks=unlQ;unlQ=[];const CO=['rod','line','leader','term'];
   const items=ks.filter(k=>GBY[k]).map(k=>GBY[k]).sort((a,b)=>CO.indexOf(catOf(a.id))-CO.indexOf(catOf(b.id))||(b.ti||0)-(a.ti||0));
   const trips=ks.filter(k=>k.indexOf('trip:')===0).map(k=>BOAT_TRIPS.find(t=>'trip:'+t.id===k)).filter(Boolean);
@@ -9240,7 +9251,7 @@ function unlockHTML(){const dn=dexN(),rows={};const add=(L,d,e)=>{const k=L+'|'+
   const chips=r=>'<div class="unlchips">'+r.es.map(e=>e.trip?'<span class="tchip">선상 · '+esc(e.trip.n)+'</span>':'<button type="button" class="mini" data-ujump="'+e.cat+'|'+e.x.id+'">'+esc(e.x.n)+(owned(e.cat,e.x)&&e.cat!=='term'?' · 보유':'')+'</button>').join('')+'</div>';
   let h='<div class="unlhead"><h3>다음 해금</h3>';
   if(nx){h+='<div><b>'+(nx.d?'Lv.'+nx.L+' + 어록 '+nx.d+'종':'Lv.'+nx.L)+'</b> · '+esc(sumTxt(nx))+'</div><span class="ulk">'+bars(nx)+'</span>'+chips(nx);
-    if(RG.lv<nx.L)h+='<div class="k" style="margin-top:4px">레벨은 물고기를 잡을 때(크기·난이도·첫 어종)와 퀘스트로 오릅니다 · 다음 레벨까지 '+Math.max(0,xpNeed(RG.lv)-RG.xp).toLocaleString('ko-KR')+' XP'+(nx.L>RG.lv+1?' · Lv.'+nx.L+'까지 '+xpTo(nx.L).toLocaleString('ko-KR')+' XP':'')+'</div>';
+    if(RG.lv<nx.L)h+='<div class="k" style="margin-top:4px">레벨은 물고기를 잡을 때(크기·난이도·첫 어종)와 퀘스트로 오릅니다 · 다음 레벨까지 '+Math.max(0,xpNeed(RG.lv)-RG.xp).toLocaleString('ko-KR')+' 경험치'+(nx.L>RG.lv+1?' · Lv.'+nx.L+'까지 '+xpTo(nx.L).toLocaleString('ko-KR')+' 경험치':'')+'</div>';
     else if(nx.d)h+='<div class="k" style="margin-top:4px">어록은 새 어종을 처음 잡으면 늘어납니다(여러 낚시터·낚시법·철)</div>';}
   else h+='<div>모든 장비가 해금되었습니다</div>';
   h+='</div><div class="k" style="margin:0 0 6px">해금 단계 · '+unlockRuleTxt()+' · 이미 가진 장비는 잠겨도 그대로 쓸 수 있습니다</div>';
@@ -9278,7 +9289,7 @@ function boatAutoPlay(dt){const P=BA_P;P.t+=dt;const f=fishBy(P.x.n);
   if(P.ph===0){if(state!=='wait'){P.ph=0;if(state==='idle'){boatAutoCastVis();}return;}P.ph=1;P.t=0;bubble(player,'입질!');try{vxSfx('splash',.5);}catch(e){}}
   if(P.ph===1){holding=true;if(pBob)pBob.scale.setScalar(.4+.08*Math.sin(P.t*30));if(P.t>3.4){P.ph=2;P.t=0;
       state='result';landAt=performance.now();if(pBob)pBob.visible=false;if(pLine)pLine.l.visible=false;holding=false;player.pivot.rotation.x=1.0;
-      if(f){avFish(player,f,P.x.cm,!!P.x.rel,false);const cm=(Math.round(P.x.cm*10)/10).toFixed(1);bubble(player,f.n+' '+cm+'cm');toast('선상 자동 · '+f.n+' '+cm+'cm'+(P.x.rel?' · 방생':' · +'+fmtN(P.x.pts|0)+'P · +'+fmtN(P.x.xp|0)+'XP'),2600);logMsg('선상 자동 · <b>'+esc(f.n)+'</b> '+cm+'cm'+(P.x.rel?' (방생)':' · +'+fmtN(P.x.pts|0)+'P'),'sys');try{if(TS){TS.n++;TS.pts+=P.x.pts|0;}}catch(e){}}
+      if(f){avFish(player,f,P.x.cm,!!P.x.rel,false);const cm=(Math.round(P.x.cm*10)/10).toFixed(1);bubble(player,f.n+' '+cm+'cm');toast('선상 자동 · '+f.n+' '+cm+'cm'+(P.x.rel?' · 방생':' · +'+fmtN(P.x.pts|0)+'P · +'+fmtN(P.x.xp|0)+' 경험치'),2600);logMsg('선상 자동 · <b>'+esc(f.n)+'</b> '+cm+'cm'+(P.x.rel?' (방생)':' · +'+fmtN(P.x.pts|0)+'P'),'sys');try{if(TS){TS.n++;TS.pts+=P.x.pts|0;}}catch(e){}}
       myPres.st='show';sendPres(true);}}
   else if(P.ph===2&&P.t>3){BA_P=null;resetLine();BA_T=0;}}
 function boatAutoTick(dt){if(!BOATAUTO||!curTrip||!player){BA_T=0;BA_SET=0;BA_P=null;BA_Q=[];BA_NEXT=0;return;}BA_T+=dt;
@@ -9375,7 +9386,7 @@ async function net(path,body,o){o=o||{};if(!NET_API)return{s:0,j:null};const pos
   try{v38Sync(path,s,j);}catch(e){}/* v38 포만감·쿨러·손맛·배고픈 정산 */
   try{rcSync(path,s,j);}catch(e){}/* V124 해양쓰레기 */try{bioSync(path,j);}catch(e){}/* V153 밑걸림 생물 */
   try{if(j&&j.trialOffer)setTimeout(()=>trialShow(j.trialOffer),1800);}catch(e){}
-  try{const M=s===200&&j&&/^(auto|auto-settle|trip|trip-end|trip-auto|trip-auto-settle)$/.test(path)?(j.missions||(j.settle&&j.settle.missions)||(j.boatAuto&&j.boatAuto.missions)||[]):[];M.forEach((m,i)=>setTimeout(()=>toast(m.bonus?'오늘의 퀘스트 3개 모두 완료 · 보너스 +'+m.pt+'P':'퀘스트 완료(자동 낚시) · '+m.n+' · +'+m.pt+'P +'+m.xp+'XP'),2400+i*2600));if(M.length){try{questBadge();}catch(e){}}}catch(e){}/* V85 자동 조과로 끝난 오늘의 퀘스트 안내 *//* V82 PRO 3일 체험 제안(서버가 정한 때만) */
+  try{const M=s===200&&j&&/^(auto|auto-settle|trip|trip-end|trip-auto|trip-auto-settle)$/.test(path)?(j.missions||(j.settle&&j.settle.missions)||(j.boatAuto&&j.boatAuto.missions)||[]):[];M.forEach((m,i)=>setTimeout(()=>toast(m.bonus?'오늘의 퀘스트 3개 모두 완료 · 보너스 +'+m.pt+'P':'퀘스트 완료(자동 낚시) · '+m.n+' · +'+m.pt+'P +'+m.xp+' 경험치'),2400+i*2600));if(M.length){try{questBadge();}catch(e){}}}catch(e){}/* V85 자동 조과로 끝난 오늘의 퀘스트 안내 *//* V82 PRO 3일 체험 제안(서버가 정한 때만) */
   try{const S=s===200&&j?(j.settle||(path==='auto-settle'?j:null)):null;if(S&&S.landLost)setTimeout(()=>toast('자동 낚시 · 대물 '+S.landLost+'마리를 놓쳤습니다 · 자리 높이에 맞는 뜰채와 무게를 견디는 립그립이 있으면 지킬 수 있습니다',4200),3200);}catch(e){}/* V109 */
   try{v45Sync(path,s,j);}catch(e){}/* v45 시험 기간 끝·인원 다 참 → 화면 전체 안내 */
   return{s,j,to:s===0&&to};}
@@ -9513,7 +9524,10 @@ function migOffer(local){const b=$('#netBanner');if(!b||!SRV)return;try{if(local
     say('예전 기록을 가져오지 못했습니다 · '+esc(why)+(fixed?'':'<button type="button" id="migGo">다시 시도</button>')+'<button type="button" id="migX">닫기</button>');};
   run(0);}
 // 지도: 포인트별 접속 인원(공개 API)
-async function srvPresence(){if(!SRV||$('#map').hidden||document.hidden)return;/* V193 화면이 꺼져 있으면 확인하지 않음(다시 보이면 바로 한 번) */const r=await net('presence');if(r.s===200&&r.j&&r.j.counts){peerCount=r.j.counts;autoCount=r.j.auto&&typeof r.j.auto==='object'?r.j.auto:{};drawMap();}}
+async function srvPresence(){if(!SRV||$('#map').hidden||document.hidden)return;/* V193 화면이 꺼져 있으면 확인하지 않음(다시 보이면 바로 한 번) */const r=await net('presence');if(r.s===200&&r.j&&r.j.counts){peerCount=r.j.counts;autoCount=r.j.auto&&typeof r.j.auto==='object'?r.j.auto:{};drawMap();liveNDraw();}}
+/* [V201] 지도에 '지금 N명 낚시 중'(실제 방 접속자 합 · 0이면 숨김). 게스트도 공개 /presence로 1분마다(지도가 보일 때만) */
+function liveNDraw(){const el=$('#liveN');if(!el)return;let n=0,a=0;for(const k in peerCount)n+=Math.max(0,peerCount[k]|0);for(const k in autoCount)a+=Math.max(0,autoCount[k]|0);const show=n>0;if(el.hidden===show)el.hidden=!show;if(show){const s='지금 '+n+'명 낚시 중'+(a>0?' · 자동 '+a+'명':'');el.title='지금 낚시터에 들어와 있는 사람 '+n+'명'+(a>0?' · 자동 낚시 '+a+'명':'');if(el.textContent!==s)el.textContent=s;}}
+let PUBT=0;async function pubPresence(){if(SRV||!NET_API||$('#map').hidden||document.hidden)return;PUBT=Date.now();try{const r=await net('presence');if(r.s===200&&r.j&&r.j.counts&&!SRV){peerCount=r.j.counts;autoCount=r.j.auto&&typeof r.j.auto==='object'?r.j.auto:{};drawMap();liveNDraw();}}catch(e){}}
 
 /* ---- 오류·이용 통계 (서버 모드에서만 전송) ---- */
 const EVQ={},ERRQ=[];function evt(k){EVQ[k]=(EVQ[k]||0)+1;try{v36Evt(k);}catch(e){}/* v36 안내 퀘스트(오프라인 표시) */}
@@ -9618,7 +9632,7 @@ function srvLand(){const c=srvC,b=c&&c.h;
     landRun(b.land,fish,fishKgNow).then(R=>{c.landR=R;c.landing=false;if(srvC!==c||c.dead||state!=='landing')return;if(!R.ok){srvLandLost(c,b,R);return;}srvLand();});return;}
   state='result';landAt=performance.now();pBob.visible=false;pLine.l.visible=false;if(!$('#fight').hidden){$('#fight').hidden=true;layoutHUD();}holding=false;player.pivot.rotation.x=1.0;myPres.st='idle';delete myPres.bx;
   const f=fish,cm=fsize,kg=fishKgNow;const gold=fishGold&&!autoOn&&!!(c&&c.hooked);fishGold=false;avFish(player,f,cm,(f.min!=null&&cm<=f.min)||!!closedRange(f,0,cur),gold);
-  if(autoOn||!c||!b||!c.hooked){const x=AQ_CUR;AQ_CUR=null;if(autoOn&&x){const cmT=(Math.round(x.cm*10)/10).toFixed(1);bubble(player,f.n+' '+cmT+'cm');toast('자동 낚시 · '+f.n+' '+cmT+'cm'+(x.rel?' · 방생':' · +'+fmtN(x.pts|0)+'P · +'+fmtN(x.xp|0)+'XP'),2600);logMsg('자동 낚시 · <b>'+esc(f.n)+'</b> '+cmT+'cm'+(x.rel?' (방생)':' · +'+fmtN(x.pts|0)+'P'),'sys');}else{autoVisNote();bubble(player,'자동 낚시 중');}sendPres(true);return;}/* V97 실제로 낚은 고기 그대로 알림 */
+  if(autoOn||!c||!b||!c.hooked){const x=AQ_CUR;AQ_CUR=null;if(autoOn&&x){const cmT=(Math.round(x.cm*10)/10).toFixed(1);bubble(player,f.n+' '+cmT+'cm');toast('자동 낚시 · '+f.n+' '+cmT+'cm'+(x.rel?' · 방생':' · +'+fmtN(x.pts|0)+'P · +'+fmtN(x.xp|0)+' 경험치'),2600);logMsg('자동 낚시 · <b>'+esc(f.n)+'</b> '+cmT+'cm'+(x.rel?' (방생)':' · +'+fmtN(x.pts|0)+'P'),'sys');}else{autoVisNote();bubble(player,'자동 낚시 중');}sendPres(true);return;}/* V97 실제로 낚은 고기 그대로 알림 */
   c.done=true;// 이 입질은 /catch가 마무리
   const old=save.dex[f.n];const first=!old||!old.n;const best0=old?old.best||0:0;const spot=cur,trip=curTrip,chk=curChk,cd=castD,w=W||{};const cnt0=save.count||0,score0=save.score||0;
   $('#cardKick').textContent=(trip?spot.n+' 출항 '+trip.n:spot.n)+'에서 낚았습니다';$('#cardName').textContent=f.n;$('#cardSize').innerHTML=cm.toFixed(1)+'<small>cm</small>';
@@ -9627,12 +9641,12 @@ function srvLand(){const c=srvC,b=c&&c.h;
   try{showBegin({f,cm,kg,gold,evt:!!(v36Ev&&v36Ev.srv),first,best0,rel:(f.min!=null&&cm<=f.min)||!!closedRange(f,0,spot)||bioRel(f),spot:trip?spot.n+' 출항':spot.n});}catch(e){}bigGalCheer(f,cm,(f.min!=null&&cm<=f.min)||!!closedRange(f,0,spot)||bioRel(f));setTimeout(()=>{try{invPing();}catch(e){}},4000);/* V165 *//* v38: 서버가 나중에 방생으로 정하면 showSrv가 멈춤 */
   const ug=()=>{if(gold)goldUncard(f,cm);};$('#cardMeta').textContent=meta('');drawFish($('#fishcv'),f,cm);goldCard(gold,false);if(gold)goldFish($('#fishcv'),f,cm);cardShow();chime();
   srvCatchPending=true;const wait=Math.max(0,c.hookAt+b.minMs-600-performance.now());
-  const done=j=>{srvCatchPending=false;if(j.lost){landApply(j);ug();try{showStop();}catch(e){}$('#cardKick').textContent=spot.n+'에서 '+(j.lost===2?'손에서 미끄러졌습니다':'끌어올리다 놓쳤습니다');tags('<span class="tag" style="color:var(--bad);border-color:var(--bad)">놓침 · 포인트 없음</span><span class="tag">+'+(j.xp||0)+'XP'+(j.lost===2?'':' (절반)')+'</span>');$('#cardMeta').textContent=j.lost===3?'높은 자리에서 큰 고기를 끌어올리다 놓쳤습니다 · 자리 높이보다 긴 뜰채와 무게를 견디는 립그립을 장착하면 놓치지 않습니다(상점 → 뜰채·립그립).':'뜰채·립그립이 있으면 덜 놓칩니다(상점 → 뜰채·립그립).';SES.f=Math.max(0,(SES.f||0)-1);nonCatch('lost',(j.lost===2?'손에서 미끄러졌습니다':'끌어올리다 놓쳤습니다')+' — '+f.n+' '+cm.toFixed(1)+'cm');return;}/* V109 서버가 놓친 것으로 판정(쉬운 모드 대물 포함) *//* V109 서버가 놓친 것으로 판정 */
+  const done=j=>{srvCatchPending=false;if(j.lost){landApply(j);ug();try{showStop();}catch(e){}$('#cardKick').textContent=spot.n+'에서 '+(j.lost===2?'손에서 미끄러졌습니다':'끌어올리다 놓쳤습니다');tags('<span class="tag" style="color:var(--bad);border-color:var(--bad)">놓침 · 포인트 없음</span><span class="tag">+'+(j.xp||0)+' 경험치'+(j.lost===2?'':' (절반)')+'</span>');$('#cardMeta').textContent=j.lost===3?'높은 자리에서 큰 고기를 끌어올리다 놓쳤습니다 · 자리 높이보다 긴 뜰채와 무게를 견디는 립그립을 장착하면 놓치지 않습니다(상점 → 뜰채·립그립).':'뜰채·립그립이 있으면 덜 놓칩니다(상점 → 뜰채·립그립).';SES.f=Math.max(0,(SES.f||0)-1);nonCatch('lost',(j.lost===2?'손에서 미끄러졌습니다':'끌어올리다 놓쳤습니다')+' — '+f.n+' '+cm.toFixed(1)+'cm');return;}/* V109 서버가 놓친 것으로 판정(쉬운 모드 대물 포함) *//* V109 서버가 놓친 것으로 판정 */
     try{if(j.landHard)setTimeout(()=>{const t=$('#cardTags');if(t)t.insertAdjacentHTML('beforeend','<span class="tag" style="color:#1f9e6e;border-color:#1f9e6e">손맛 모드 경험치 +'+Math.round((LAND_HARD_XP-1)*100)+'%</span>');},0);if(j.landDur)Object.assign(save.dur,j.landDur);if(j.landGift&&j.inv){save.inv=j.inv;if(j.eq)save.eq=j.eq;landGiftNote();}}catch(e){}
     const rel=!!j.released,clo=j.closed;const rec=!rel&&cm>best0;const qb0={};(RG.miss||[]).forEach(m=>qb0[m.id]=m.p);
     save.pt=j.pt;setWal(j.wallet);applyRPG(j.rpg);const qAdv=j.daily?null:qAdvDiff(qb0);questBadge();if(j.dex)save.dex[f.n]=j.dex;save.count=(save.count||0)+1;save.spots[spot.id]=(save.spots[spot.id]||0)+1;save.score=(save.score||0)+(j.pts||0);refreshWallet();renderLv();
     $('#cardKick').textContent=(trip?spot.n+' 출항 '+trip.n:spot.n)+(rel?'에서 낚아 방생했습니다':'에서 낚았습니다');
-    $('#cardTags').innerHTML='<span class="tag">약 '+kgTxt(j.kg!=null?j.kg:kg)+'</span>'+(rel?'<span class="tag" style="color:#7cc4e8;border-color:#7cc4e8">'+(clo?'금어기 '+clo[0]+'.'+clo[1]+'~'+clo[2]+'.'+clo[3]:bioRel(f)?BIO_TAG[f.tag].n/* V153 */:'금지체장 '+f.min+'cm 이하')+' · 방생</span>':'<span class="tag">+'+j.pts+'P</span>'+(trip?'':'<span class="tag mbonus">직접 낚시 ×2.5(무료 자동 대비)</span>')+(trip&&j.rankPt!=null&&j.rankPt<j.pts?'<span class="tag">랭킹 +'+j.rankPt+' · 선비 상환 '+(j.pts-j.rankPt)+'</span>':''))+(rec||first?'<span class="tag" style="color:#ff7a3d;border-color:#ff7a3d">'+(first?'어록 등록':'개인 최고')+'</span>':'')+'<span class="tag">누적 '+save.count+'마리</span><span class="tag">+'+j.xp+'XP'+xpTagTxt(f,RG.lv-(j.levelUps||0))+'</span>'+(j.pet&&(j.pet.pt||j.pet.xp)?'<span class="tag" style="color:#1f9e6e;border-color:#1f9e6e">펫 보너스 +'+(j.pet.pt||0)+'P · +'+(j.pet.xp||0)+'XP</span>':'')+qTags(qAdv);/* V91 */
+    $('#cardTags').innerHTML='<span class="tag">약 '+kgTxt(j.kg!=null?j.kg:kg)+'</span>'+(rel?'<span class="tag" style="color:#7cc4e8;border-color:#7cc4e8">'+(clo?'금어기 '+clo[0]+'.'+clo[1]+'~'+clo[2]+'.'+clo[3]:bioRel(f)?BIO_TAG[f.tag].n/* V153 */:'금지체장 '+f.min+'cm 이하')+' · 방생</span>':'<span class="tag">+'+j.pts+'P</span>'+(trip?'':'<span class="tag mbonus">직접 낚시 ×2.5(무료 자동 대비)</span>')+(trip&&j.rankPt!=null&&j.rankPt<j.pts?'<span class="tag">랭킹 +'+j.rankPt+' · 선비 상환 '+(j.pts-j.rankPt)+'</span>':''))+(rec||first?'<span class="tag" style="color:#ff7a3d;border-color:#ff7a3d">'+(first?'어록 등록':'개인 최고')+'</span>':'')+'<span class="tag">누적 '+save.count+'마리</span><span class="tag">+'+j.xp+' 경험치'+xpTagTxt(f,RG.lv-(j.levelUps||0))+'</span>'+(j.pet&&(j.pet.pt||j.pet.xp)?'<span class="tag" style="color:#1f9e6e;border-color:#1f9e6e">펫 보너스 +'+(j.pet.pt||0)+'P · +'+(j.pet.xp||0)+' 경험치</span>':'')+qTags(qAdv);/* V91 */
     try{showSrv(j,f,cm);}catch(e){}tripTally(trip,f,cm,rel,j.pts,j);if(rel&&!clo&&!bioRel(f))relTip();try{bioCard(f,rel);}catch(e){}/* V153 생물 표식 안내 */
     if(j.gold){goldServer(j.gold);if(j.dex)save.dex[f.n]=j.dex;if(j.gf){GF=gfNorm(j.gf);setTimeout(()=>toast('황금 물고기를 가방에 넣었어요 · 식당 옆 매입소에서 팔 수 있어요(보관 기한 없음)',3800),2600);}}if(gold&&!j.gold)$('#cardTags').insertAdjacentHTML('beforeend','<span class="tag">황금 판정 미확인</span>');if(j.offs&&!rel)$('#cardTags').insertAdjacentHTML('afterbegin',offTagH());/* V159 비시즌 조과 */
     if(rel)$('#cardMeta').textContent=meta(!clo&&bioRel(f)?' '+BIO_TAG[f.tag].rel+(f.tip?' · '+f.tip:'')+'.':clo?' 지금은 법정 금어기('+closedTxt(f)+(CLOSED_NOTE[f.n]?', '+CLOSED_NOTE[f.n]:'')+')라 놓아주었습니다.':' 법정 포획금지체장('+f.min+'cm 이하)이라 놓아주었습니다.');
@@ -9640,7 +9654,7 @@ function srvLand(){const c=srvC,b=c&&c.h;
     if(j.levelUps>0){const l1=RG.lv,l0=l1-j.levelUps;setTimeout(()=>lvNote(l0,l1),900);}
     try{if(j.dex&&j.dex.n===1){const f0=FISH.find(x=>x.n===j.fish);if(f0&&dexOK(f0))setTimeout(()=>toast('도감 등록 · '+f0.n+' · '+dexBonTxt(f0)+dexZoneTxt(f0)),2600);}}catch(e){}/* V98 도감 능력치 */
     if(j.daily){dayNow=dayKey();if(j.daily.jig!=null)save.inv.term.t_jig3=j.daily.jig;toast('새 하루 · 출석 '+j.daily.streak+'일째 · +'+j.daily.bonus+'P · 오늘의 퀘스트가 바뀌었습니다');}// v29 S2: 서버가 /catch에서 날짜를 넘김
-    (j.missions||[]).forEach((m,i)=>setTimeout(()=>toast(m.bonus?'오늘의 퀘스트 3개 모두 완료 · 보너스 +'+m.pt+'P':'퀘스트 완료 · '+m.n+' · +'+m.pt+'P +'+m.xp+'XP'),2000+i*2600));
+    (j.missions||[]).forEach((m,i)=>setTimeout(()=>toast(m.bonus?'오늘의 퀘스트 3개 모두 완료 · 보너스 +'+m.pt+'P':'퀘스트 완료 · '+m.n+' · +'+m.pt+'P +'+m.xp+' 경험치'),2000+i*2600));
     if((j.missions||[]).length)setTimeout(()=>upsell('quest'),2600+(j.missions.length)*2600);
     logMsg('<b>'+esc(save.nick)+'</b> · '+(j.gold?'<b class="gname">황금</b> ':'')+esc(f.n)+' '+cm.toFixed(1)+'cm'+(rel?' (방생)':''));};
   // 응답을 못 받았으면(시간 초과·서버 오류) "기록 확인 중" → 한 번 더 보내고, 그래도 모르면 프로필로 확인(이미 기록됐으면 두 번째는 403)
@@ -9710,9 +9724,9 @@ function srvAutoSet(on){const spot=cur&&cur.id;srvAutoQ=srvAutoQ.then(async()=>{
     if(r.s===0||r.s>=500){const p=await srvReconcile();if(p&&p.auto&&p.auto.on){renderAutoBtn();return;}}
     autoOn=false;$('#autobtn').classList.remove('on');renderAutoBtn();toast(errMsg(r));return;}
   const pt0=save.pt,spot0=SA&&SA.spot;const r=await net('auto-settle',{});
-  if(r.s===200&&r.j&&r.j.settled){setSA(r.j.auto);const big=awayBig(r.j);srvApplySettle(r.j,big);await srvRefresh();if(big)showAwayPopup(SPOTS.find(x=>x.id===spot0),awayR(r.j));else toast(r.j.n>0?'자동 낚시를 껐습니다 · 정산 '+r.j.n+'마리 · +'+fmtN(r.j.pts)+'P · +'+fmtN(r.j.xp)+'XP':'자동 낚시를 껐습니다');return;}
+  if(r.s===200&&r.j&&r.j.settled){setSA(r.j.auto);const big=awayBig(r.j);srvApplySettle(r.j,big);await srvRefresh();if(big)showAwayPopup(SPOTS.find(x=>x.id===spot0),awayR(r.j));else toast(r.j.n>0?'자동 낚시를 껐습니다 · 정산 '+r.j.n+'마리 · +'+fmtN(r.j.pts)+'P · +'+fmtN(r.j.xp)+' 경험치':'자동 낚시를 껐습니다');return;}
   if(r.s===0||r.s>=500){const p=await srvReconcile();if(p&&p.auto&&!p.auto.on){const d=(p.pt||0)-(pt0||0);if(d>0)toast('자동 정산 · +'+fmtN(d)+'P (연결이 느려 다시 확인했습니다)');return;}}
-  const r2=await net('auto',{on:false});if(r2.s===200&&r2.j){setSA(r2.j.auto);const S=r2.j.settle;if(S&&S.settled){const big=awayBig(S);srvApplySettle(r2.j,big);if(big)showAwayPopup(SPOTS.find(x=>x.id===spot0),awayR(S));else if(S.n>0)toast('자동 정산 · '+S.n+'마리 · +'+fmtN(S.pts)+'P · +'+fmtN(S.xp)+'XP');}}else if(r2.s===0||r2.s>=500)toast('연결이 끊겨 자동 낚시를 끄지 못했습니다 · 연결되면 다시 정산합니다');renderAutoBtn();}).catch(()=>{});}// v29 S2: 서버 /auto off도 먼저 정산한다
+  const r2=await net('auto',{on:false});if(r2.s===200&&r2.j){setSA(r2.j.auto);const S=r2.j.settle;if(S&&S.settled){const big=awayBig(S);srvApplySettle(r2.j,big);if(big)showAwayPopup(SPOTS.find(x=>x.id===spot0),awayR(S));else if(S.n>0)toast('자동 정산 · '+S.n+'마리 · +'+fmtN(S.pts)+'P · +'+fmtN(S.xp)+' 경험치');}}else if(r2.s===0||r2.s>=500)toast('연결이 끊겨 자동 낚시를 끄지 못했습니다 · 연결되면 다시 정산합니다');renderAutoBtn();}).catch(()=>{});}// v29 S2: 서버 /auto off도 먼저 정산한다
 // C6 #173: 1분 넘게 쌓였거나 한도·사유가 있으면 끌 때도 자리비움 창(구간·한도·2배)을 보여 준다
 function awayBig(j){return !!j&&((j.away||0)>=60e3||(j.elapsed||0)>=60e3||!!j.capped||!!j.full||!!j.reason);}
 function awayR(j){return Object.assign({},j,{best:j.best?{n:j.best.n,sz:j.best.cm,kg:j.best.kg}:null,capH:j.auto&&j.auto.capH});}
@@ -9725,7 +9739,7 @@ function srvSettle(keep,why){srvAutoQ=srvAutoQ.then(async()=>{const spotId=SA&&S
   const quick=why==='return'&&keep&&Math.max(+j.away||0,+j.elapsed||0)<600e3;
   srvApplySettle(j,why!=='tick'&&!quick);await srvRefresh();if(!(SA&&SA.on)&&autoOn){autoOn=false;$('#autobtn').classList.remove('on');}renderAutoBtn();
   if(why==='tick'&&autoRT()){const nx=j.next&&j.now?Math.max(4e3,j.next-j.now+600):((j.cyc||50)*1000);A_NEXT=performance.now()+nx;const F=Array.isArray(j.fish)?j.fish:[];if(F.length>3){autoGainNote(j.n,j.pts,j.tally,j.best);AQ_R.push(F[F.length-1]);}else AQ_R.push(...F);return;}/* V97 한 마리씩 화면으로 */
-  if(why==='tick'||quick){if(j.n){logMsg('자동 낚시 · '+j.n+'마리'+tallyTxt(j.tally)+(j.best&&j.best.n&&j.best.cm?' · 최대 '+esc(j.best.n)+' '+(Math.round(j.best.cm*10)/10)+'cm':'')+' · +'+fmtN(j.pts)+'P · +'+fmtN(j.xp)+'XP','sys');if(why==='tick')autoGainNote(j.n,j.pts,j.tally,j.best);if(quick)toast('자리를 비운 동안 자동 낚시 · '+j.n+'마리 · +'+fmtN(j.pts)+'P');}return;}
+  if(why==='tick'||quick){if(j.n){logMsg('자동 낚시 · '+j.n+'마리'+tallyTxt(j.tally)+(j.best&&j.best.n&&j.best.cm?' · 최대 '+esc(j.best.n)+' '+(Math.round(j.best.cm*10)/10)+'cm':'')+' · +'+fmtN(j.pts)+'P · +'+fmtN(j.xp)+' 경험치','sys');if(why==='tick')autoGainNote(j.n,j.pts,j.tally,j.best);if(quick)toast('자리를 비운 동안 자동 낚시 · '+j.n+'마리 · +'+fmtN(j.pts)+'P');}return;}
   const s=SPOTS.find(x=>x.id===spotId);showAwayPopup(s,awayR(j));}).catch(()=>{});return srvAutoQ;}
 function srvVis(){if(document.hidden){flushLog(true);return;}tokCheck();ppRun();if(SA&&SA.on&&!adBusy)srvSettle(true,'return');}// C6 #35: 접속·복귀 정산은 자동 낚시를 끄지 않는다(끄기는 직접 눌렀을 때만)// v29 S2: 광고를 보는 중(앱 광고 창이 닫히며 돌아옴)에는 정산하지 않음
 
@@ -10224,7 +10238,7 @@ duBoot();
 /* ===== V156 새 버전 안내 — 서버 /health의 ui(배포된 화면 판)가 이 화면(CLIENT_UI)보다 높으면 '새 버전이 나왔어요' 창.
    켤 때 + 화면으로 돌아올 때(10분에 한 번). 고기와 겨루는 중이면 끝난 뒤. 같은 판은 이 탭에서 한 번만 묻는다
    (새로 고침했는데 아직 캐시가 옛 화면이면 다시 묻지 않음 — 무한 반복 방지). 주소에 ?v=판을 붙여 캐시를 피한다 */
-const CLIENT_UI=199;
+const CLIENT_UI=200;
 const UPD={at:0,busy:false};
 function updAsked(v){try{return+(sessionStorage.getItem('fishinggo.meta.uiAsk')||0)>=v;}catch(e){return false;}}
 function updMark(v){try{sessionStorage.setItem('fishinggo.meta.uiAsk',String(v));}catch(e){}}
@@ -10309,7 +10323,7 @@ function revCatch(v){if(!v||!REV[v.k])return;const R=REV[v.k];if(v.first)toast(R
 /* 다른 낚시터 알림 */
 function revAlLog(){let o={};try{o=JSON.parse(localStorage.getItem('fishinggo.meta.revAlLog')||'{}')||{};}catch(e){}const d=dayKey();if(o.d!==d)o={d,n:0,last:0,ids:[]};if(!Array.isArray(o.ids))o.ids=[];return o;}
 function revAlSave(o){try{o.ids=o.ids.slice(-40);localStorage.setItem('fishinggo.meta.revAlLog',JSON.stringify(o));}catch(e){}}
-function revAlertCheck(){clearTimeout(RVS.pend);const pf=revPref();if(pf==='off'||RVS.al||RVS.here)return;/* 이미 돌발 현장이면 다른 곳 알림 안 함 */const o=revAlLog(),t=revT(),now=Date.now();if(o.n>=REV_ALERT_DAY||now-(o.last||0)<REV_ALERT_GAP)return;
+function revAlertCheck(){clearTimeout(RVS.pend);const pf=revPref();if(pf==='off'||RVS.al||RVS.here)return;if((tutI>=0||!$('#tut').hidden)||!((save&&save.count)>0)){RVS.pend=setTimeout(revAlertCheck,20000);return;}/* V200 처음 안내 중이거나 아직 한 마리도 못 낚은 새 유저에게는 다른 곳 돌발 알림을 미룬다(튜토리얼을 덮지 않게) *//* 이미 돌발 현장이면 다른 곳 알림 안 함 */const o=revAlLog(),t=revT(),now=Date.now();if(o.n>=REV_ALERT_DAY||now-(o.last||0)<REV_ALERT_GAP)return;
   const me=cur||sel,z=me?(()=>{try{return zoneOf(me);}catch(e){return'';}})():'';
   const C=revLive().filter(e=>REV[e.k].alert&&!(inWorld()&&e.spot===cur.id)&&!o.ids.includes(e.id)&&e.until-t>=REV_ALERT_MIN&&t>=e.start+REV_DELAY).map(e=>({e,s:SPOTS.find(x=>x.id===e.spot)})).filter(x=>x.s&&(pf!=='zone'||!z||zoneOf(x.s)===z));
   if(!C.length)return;if((inWorld()&&BUSY_ST[state])||(typeof CUPA!=='undefined'&&CUPA.on)||document.hidden){RVS.pend=setTimeout(revAlertCheck,5000);return;}/* 고기와 겨루는 중이면 끝난 뒤에 */
@@ -10652,7 +10666,7 @@ function qLearnLoad(){if(QSET!=='auto'||!renderer||qLearned)return;qLearned=true
 function qLearnSave(){if(QSET!=='auto'||!renderer)return;try{localStorage.setItem(QLK,JSON.stringify({lv:QAUTO,down:QH.down,gpu:qGpu(),t:Date.now()}));}catch(e){}}
 // C5 #115: 자동 화질 전환은 바로 하지 않고 한가할 때(대기·결과 화면, 누르고 있지 않을 때)나 다음 입장 때 적용 — 챔질·파이팅 중 멈칫 없음
 function qCalm(){return(state==='idle'||state==='result')&&!pressed&&!holding;}
-function qApplyPend(entry){if(!qPend||(!entry&&!qCalm()))return false;const P=qPend;qPend=null;QAUTO=P.to;QH.init=false;applyQ(true);qLearnSave();if(!entry||P.up)toast(P.up?'화면이 여유 있어 화질을 '+QNM[P.to]+'으로 올렸습니다':'화면이 느려 화질을 '+QNM[P.to]+'으로 낮췄습니다 · 도움말에서 바꿀 수 있습니다');qM={t0:performance.now()+1500,last:0,dts:[],ws:0,slow:0,good:0};return true;}
+function qApplyPend(entry){if(!qPend||(!entry&&!qCalm()))return false;const P=qPend;qPend=null;QAUTO=P.to;QH.init=false;applyQ(true);qLearnSave();if((!entry||P.up)&&(P.up||(save&&save.count)>0))toast(P.up?'화면이 여유 있어 화질을 '+QNM[P.to]+'으로 올렸어요':'부드럽게 움직이도록 화질을 '+QNM[P.to]+'으로 자동 맞췄어요 · 설정에서 바꿀 수 있어요')/* [V201] "화면이 느려"가 고장처럼 들림(7/10) · 첫 고기 전엔 조용히 */;qM={t0:performance.now()+1500,last:0,dts:[],ws:0,slow:0,good:0};return true;}
 function qStart(){qM=QSET==='auto'?{t0:performance.now()+2500,last:0,dts:[],ws:0,slow:0,good:0}:null;}
 function qTick(){if(qPend){qApplyPend(false);return;}if(!qM)return;const now=performance.now();if(now<qM.t0||document.hidden){qM.last=now;qM.ws=0;return;}if(!qM.ws)qM.ws=now;const dt=now-(qM.last||now);qM.last=now;if(dt>0&&dt<1500)qM.dts.push(dt);// 1.5초 넘는 한 프레임(탭 전환·로딩)은 버림
   if(now-qM.ws<(qM.up?3000:2500)||qM.dts.length<8)return;const a=qM.dts.sort((x,y)=>x-y),med=a[a.length>>1],fps=1000/med;qM.dts=[];qM.ws=now;qM.lastFps=fps;window.__qfps=fps;
@@ -11712,7 +11726,7 @@ function srvLandLost(c,b,R){const f=fish,cm=fsize,kg=fishKgNow,spot=cur;state='r
   const wait=Math.max(0,c.hookAt+b.minMs-600-performance.now());
   const send=n=>net('catch',{n:c.n,land:{a:R.a,b:R.b}}).then(r=>{if(r.j&&r.j.nextCastMs!=null)srvWaitTo(r.j.nextCastMs);
     if(r.s===429&&r.j&&r.j.error==='TOO_FAST'&&n<2){setTimeout(()=>send(n+1),1600);return;}if((r.s===0||r.s>=500||(r.s===409&&r.j&&r.j.error==='CONFLICT'))&&n<2){setTimeout(()=>send(n+1),1200);return;}
-    if(r.s===200&&r.j&&r.j.ok){landApply(r.j);if(r.j.lost)tags('<span class="tag">+'+fmtN(r.j.xp||0)+'XP'+(r.j.lost===1?' (절반)':'')+'</span>');else{$('#cardKick').textContent=spot.n+'에서 낚았습니다';$('#cardTags').innerHTML='<span class="tag">약 '+kgTxt(kg)+'</span><span class="tag">+'+fmtN(r.j.pts||0)+'P · 서버 판정으로 잡았습니다</span>';if(r.j.dex)save.dex[f.n]=r.j.dex;save.count=(save.count||0)+1;}return;}
+    if(r.s===200&&r.j&&r.j.ok){landApply(r.j);if(r.j.lost)tags('<span class="tag">+'+fmtN(r.j.xp||0)+' 경험치'+(r.j.lost===1?' (절반)':'')+'</span>');else{$('#cardKick').textContent=spot.n+'에서 낚았습니다';$('#cardTags').innerHTML='<span class="tag">약 '+kgTxt(kg)+'</span><span class="tag">+'+fmtN(r.j.pts||0)+'P · 서버 판정으로 잡았습니다</span>';if(r.j.dex)save.dex[f.n]=r.j.dex;save.count=(save.count||0)+1;}return;}
     tags('<span class="tag">'+esc(errMsg(r))+'</span>');if(r.s===0||r.s>=500)srvReconcile();});
   setTimeout(()=>send(0),wait);sendPres(true);}
 
@@ -11825,7 +11839,7 @@ function twGot(j){if(SRV){const l0=RG.lv;if(j.pt!=null)save.pt=j.pt;if(j.wallet)
     if(j.item&&typeof j.dur==='number')save.dur[j.item]=j.dur;if(j.notice)save.netSeen=1;
     if(isObj(j.dex)){const fresh=[];for(const k in j.dex){if(!isObj(j.dex[k]))continue;const o=save.dex[k];if(!o||!(+o.n>0))fresh.push(k);save.dex[k]=j.dex[k];}/* V103 투망 조과도 어록에 바로(재접속 없이) */if(fresh.length){const nm=k=>{const y=(j.fish||[]).find(f=>f.n===k&&f.nm&&f.nm!==k);return y?k+'('+y.nm+')':k;};setTimeout(()=>toast('어록 새로 등록 · '+fresh.map(nm).join(', '),3600),1800);}}
     if(j.daily){dayNow=dayKey();if(j.daily.jig!=null)save.inv.term.t_jig3=j.daily.jig;setTimeout(()=>toast('새 하루 · 출석 '+j.daily.streak+'일째 · +'+j.daily.bonus+'P · 오늘의 퀘스트가 바뀌었습니다'),3200);}
-    (j.missions||[]).forEach((m,i)=>setTimeout(()=>toast(m.bonus?'오늘의 퀘스트 3개 모두 완료 · 보너스 +'+m.pt+'P':'퀘스트 완료 · '+m.n+' · +'+m.pt+'P +'+m.xp+'XP'),3600+i*2600));}
+    (j.missions||[]).forEach((m,i)=>setTimeout(()=>toast(m.bonus?'오늘의 퀘스트 3개 모두 완료 · 보너스 +'+m.pt+'P':'퀘스트 완료 · '+m.n+' · +'+m.pt+'P +'+m.xp+' 경험치'),3600+i*2600));}
   
 }
 function twFail(){const r=TW.err;twReset();myPres.st='idle';delete myPres.bx;sendPres(true);toast(twErrMsg(r),3400);if(SRV&&r&&(r.s>=500||r.s===0))srvReconcile();dvUI();}
@@ -11852,7 +11866,7 @@ function twCard(j){const x=GBY[j.item]||TW.x||{},rows=j.fish||[],s=TW.s||cur||{}
     '<div class="twq"><span class="twgrade g'+(TW.gi||0)+'">'+esc(TW.grade||'')+'</span><span class="k">던지기 '+Math.round((j.q!=null?j.q:TW.q)*100)+'%</span></div>';
   h+=rows.length?'<ul class="twlist">'+rows.map((f,i)=>'<li'+(f.rel?' class="rel"':'')+'><canvas width="96" height="48" data-twf="'+i+'" aria-hidden="true"></canvas><span class="twn"><b>'+esc(f.nm||f.n)+'</b><span class="num">'+(+f.cm).toFixed(1)+'cm</span>'+(()=>{const cl=!f.rel&&twCooled(j,f,TWU),dx=f.nm&&f.nm!==f.n;return dx||cl?'<span class="twtags">'+(dx?'<span class="twdex">어록 '+esc(f.n)+'</span>':'')+(cl?'<span class="twdex">쿨러</span>':'')+'</span>':'';})()+'</span><span class="twp">'+(f.rel?(f.closed?'금어기 · 방생':'금지체장 미달 · 방생'):'+'+fmtN(f.pts)+'P')+'</span></li>').join('')+'</ul>'
     :'<p class="k" style="margin:10px 0">고기가 들지 않았습니다 · 자리를 바꾸거나 다시 던져 보세요</p>';
-  h+='<div class="twtot"><b class="num">+'+fmtN(j.pts||0)+'P</b> · <b class="num">+'+fmtN(j.xp||0)+'XP</b>'+(j.rels?' <span class="k">· 방생 '+j.rels+'마리</span>':'')+'</div>';
+  h+='<div class="twtot"><b class="num">+'+fmtN(j.pts||0)+'P</b> · <b class="num">+'+fmtN(j.xp||0)+' 경험치</b>'+(j.rels?' <span class="k">· 방생 '+j.rels+'마리</span>':'')+'</div>';
   if(j.capped==='day')h+='<div class="warnline">오늘 기록 한도에 닿아 나머지는 놓아주었습니다</div>';
   const rep=(j.repairs||[]).length>0;if(j.tear)h+='<div class="'+(rep?'warnline':'badline')+'">'+(s.t==='갯바위'?'그물이 바위에 걸려 찢어졌습니다':'그물이 찢어졌습니다')+(rep?' · 자동 수리했습니다':' · 수리해야 다시 던질 수 있습니다')+'</div>';
   (j.repairs||[]).forEach(r=>h+='<div class="k">자동 수리 · '+esc((GBY[r.item]||{}).n||'투망')+' −'+fmtN(r.cost)+'P</div>');if(j.repairSkip)h+='<div class="warnline">포인트가 부족해 자동 수리를 못 했습니다</div>';
@@ -11963,7 +11977,7 @@ function v36Ret(s,R){if(!R||R.__ret||R.slow||R.reason)return false;const ms=Math
   const bf=Array.isArray(R.byFish)&&R.byFish.length?R.byFish:Object.entries(R.tally||{}).map(([n,v])=>({n,c:v.n,best:v.max})).sort((a,b)=>b.c-a.c||b.best-a.best).slice(0,6);
   const nd=Array.isArray(R.newDex)?R.newDex:(R.fresh||[]),l1=R.lvTo!=null?+R.lvTo:RG.lv,l0=R.lvFrom!=null?+R.lvFrom:Math.max(1,RG.lv-(R.lvUp|0));R.__ret=1;
   const el=uiBox('v36ret','v36ret','');el.setAttribute('role','dialog');el.setAttribute('aria-label','자리를 비운 동안 조과');
-  el.innerHTML='<div class="v36ret-in"><p class="v36k">다시 오셨네요</p><h2>'+(s?esc(s.n)+'에서 ':'')+'<span class="num">'+fmtMs(ms)+'</span> 동안</h2><div class="v36par"></div><div class="v36still" hidden></div><div class="v36tot"><span><b class="num" data-to="'+(R.n|0)+'">0</b>마리</span><span><b class="num" data-to="'+(R.pts|0)+'">0</b>P</span><span><b class="num" data-to="'+(R.xp|0)+'">0</b>XP</span></div><div class="v36ex">'+
+  el.innerHTML='<div class="v36ret-in"><p class="v36k">다시 오셨네요</p><h2>'+(s?esc(s.n)+'에서 ':'')+'<span class="num">'+fmtMs(ms)+'</span> 동안</h2><div class="v36par"></div><div class="v36still" hidden></div><div class="v36tot"><span><b class="num" data-to="'+(R.n|0)+'">0</b>마리</span><span><b class="num" data-to="'+(R.pts|0)+'">0</b>P</span><span><b class="num" data-to="'+(R.xp|0)+'">0</b> 경험치</span></div><div class="v36ex">'+
     (l1>l0?'<b class="v36lv">레벨 업! Lv.'+l0+' → Lv.'+l1+'</b>':'')+(nd.length?'<span class="v36nd">새 어종 '+nd.length+'종 · '+nd.slice(0,4).map(esc).join(', ')+(nd.length>4?' 외':'')+'</span>':'')+'</div><p class="v36skip">눌러서 넘기기</p></div>';
   const par=el.querySelector('.v36par');bf.forEach((x,i)=>{const f=FISH.find(z=>z.n===x.n);const d=document.createElement('div');d.className='v36fish';d.style.animationDelay=(i*.14)+'s';
     const cv=document.createElement('canvas');cv.width=144;cv.height=72;try{if(f)drawFish(cv,f,+x.best||f.cm[0]);}catch(e){}d.appendChild(cv);const t=document.createElement('span');t.textContent=x.n+' ×'+(x.c|0);d.appendChild(t);par.appendChild(d);});
@@ -12017,7 +12031,7 @@ function v36MapHTML(){const N=v36Now(),X=v36Next(),G=v36Goal(),U=v36Unl();let ev
   /* V39-UI: 지도 아래 한 줄 띠 = [전국 대물(진행 중 · 다음)] [다음 목표(받기) · 없으면 다음 해금] */
   if(N)ev='<button type="button" class="v36row v36ev v39seg" data-v36="ev" title="'+esc(EVENT_TXT)+'"><i class="v36dot ev"></i><span class="v39st"><small>전국 대물 · '+v36HM(N.until)+'까지</small><span>'+esc(N.spotN)+' '+esc(N.fish)+'</span><em class="v39sr">'+esc(N.msg)+' · '+esc(EVENT_TXT)+'</em></span></button>';
   else if(X&&X.at)ev='<button type="button" class="v36row v39seg" data-v36="ev"><i class="v36dot ev0"></i><span class="v39st"><small>다음 전국 대물 '+v36HM(X.at)+'</small><span>'+esc(X.spotN)+' '+esc(X.fish)+'</span></span></button>';
-  if(G)g='<div class="v36row v39seg'+(G.claim?' v36claim':'')+'"><button type="button" class="v36txt" data-v36="goal"'+(U?' title="'+esc(U.t)+'"':'')+'><i class="v36dot g"></i><span class="v39st"><small>+'+fmtN(G.pt)+'P</small><span>'+esc(G.txt)+'</span></span></button>'+(G.claim?v36ClaimBtn():'')+'</div>';
+  if(G)g='<div class="v36row v39seg'+(G.claim?' v36claim':'')+'"><button type="button" class="v36txt" data-v36="goal"'+(U?' title="'+esc(U.t)+'"':'')+'><i class="v36dot g"></i><span class="v39st"><small>+'+fmtN(G.pt)+'P</small><span>'+esc(G.txt)+'</span></span></button>'+(G.claim?v36ClaimBtn():v44GoBtn(G))+'</div>';/* V200 지도 띠에도 '가기'(첫 캐스팅 → 낚시터로) */
   else if(U)g='<button type="button" class="v36row v39seg" data-v36="unl">'+V36_LOCK+'<span class="v39st"><span>'+esc(U.t)+'</span></span></button>';
   return ev||g?'<div class="v39strip">'+ev+g+'</div>':'';}
 function v36HudHTML(){let h='';const N=v36Now();
@@ -12558,8 +12572,8 @@ function bioCard(f,rel){if(!f||!f.tag||!BIO_TAG[f.tag])return;const g=BIO_TAG[f.
 function bioSync(path,j){const b=j&&j.bio;if(!b||!b.n)return;const f=FISH.find(x=>x.n===b.n);if(!f)return;
   if(b.dex)save.dex[f.n]=b.dex;if(b.pt!=null){save.pt=b.pt;if(b.wallet)setWal(b.wallet);refreshWallet();}if(b.rpg){try{applyRPG(b.rpg);renderLv();}catch(e){}}
   const g=BIO_TAG[f.tag]||null,cmT=(+b.cm||0).toFixed(1);
-  setTimeout(()=>{bioNote(f,(g&&g.rel?'걸려 올라왔어요 · ':'건져 올렸어요 · ')+f.n+' '+cmT+'cm',(g&&g.rel?g.rel:'+'+fmtN(b.pts|0)+'P · +'+fmtN(b.xp|0)+'XP')+(f.tip?' · '+f.tip:''),f.tag==='haz');if(f.tag==='haz')try{tone(300,.12,.05);}catch(x){}},500);
-  (b.missions||[]).forEach((m,i)=>setTimeout(()=>toast(m.bonus?'오늘의 퀘스트 3개 모두 완료 · 보너스 +'+m.pt+'P':'퀘스트 완료 · '+m.n+' · +'+m.pt+'P +'+m.xp+'XP'),2400+i*2600));if(b.ups>0){const l1=RG.lv,l0=l1-b.ups;setTimeout(()=>lvNote(l0,l1),900);}
+  setTimeout(()=>{bioNote(f,(g&&g.rel?'걸려 올라왔어요 · ':'건져 올렸어요 · ')+f.n+' '+cmT+'cm',(g&&g.rel?g.rel:'+'+fmtN(b.pts|0)+'P · +'+fmtN(b.xp|0)+' 경험치')+(f.tip?' · '+f.tip:''),f.tag==='haz');if(f.tag==='haz')try{tone(300,.12,.05);}catch(x){}},500);
+  (b.missions||[]).forEach((m,i)=>setTimeout(()=>toast(m.bonus?'오늘의 퀘스트 3개 모두 완료 · 보너스 +'+m.pt+'P':'퀘스트 완료 · '+m.n+' · +'+m.pt+'P +'+m.xp+' 경험치'),2400+i*2600));if(b.ups>0){const l1=RG.lv,l0=l1-b.ups;setTimeout(()=>lvNote(l0,l1),900);}
   logMsg('<b>'+esc(save.nick)+'</b> · 밑걸림에 '+esc(f.n)+' '+cmT+'cm'+(b.rel?' (놓아줌)':''));if(b.dex&&b.dex.n===1)setTimeout(()=>toast('도감 등록 · '+f.n),5200);}
 function rcNote(id,a,b){const e=uiBox('rcNote','rcnote','');e.innerHTML=rcIc(id,34)+'<div><b>'+esc(a)+'</b><small>'+esc(b)+'</small></div>';e.hidden=false;e.classList.remove('out');clearTimeout(RCY.nt);RCY.nt=setTimeout(()=>{e.classList.add('out');setTimeout(()=>{e.hidden=true;},260);},3600);}
 // 자리: 카페 왼쪽(정면 -z에서 볼 때 +x 쪽) · 뒤 선을 카페와 맞춤 · 발판이 없으면 조금씩 옮겨 보고 그래도 없으면 짓지 않는다
@@ -12655,7 +12669,7 @@ function rcRender(res){const m=uiBox('rcM','modal','');m.hidden=false;m.onclick=
 async function rcSend(body){if(RCY.busy)return;clearTimeout(RCY.tm);RCY.lock=false;RCY.busy=true;let r;try{r=await net('recycle',Object.assign({spot:cur&&cur.id},body));}finally{RCY.busy=false;}RCY.q=[];RCY.picks=[];
   if(!(r&&r.s===200&&r.j)){if(r&&r.j&&r.j.trash)TRS=r.j.trash;toast((r&&r.j&&r.j.message)||errMsg(r),3400);rcRender();return;}const j=r.j;TRS=j.trash||TRS;save.pt=j.pt;if(j.wallet)setWal(j.wallet);refreshWallet();if(j.rpg){try{applyRPG(j.rpg);}catch(e){try{RG.miss=j.rpg.miss||RG.miss;}catch(x){}}try{questBadge();}catch(e){}}
   const res='<div class="rcres"><b>+'+fmtN(j.pts)+'P</b> · '+j.n+'개'+(j.quick?' 한 번에 버림':' · 바르게 '+j.okN+'/'+j.n)+(j.evt?' · '+esc(j.evt)+' ×'+(j.evtK||2):'')+'<small>오늘 바다에서 쓰레기 '+j.n+'개를 치웠어요 · 고마워요!</small></div>';
-  rcRender(res);try{tone(880,.12,.05);}catch(e){}(j.missions||[]).forEach((x,i)=>setTimeout(()=>toast(x.bonus?'오늘의 퀘스트 3개 모두 완료 · 보너스 +'+x.pt+'P':'퀘스트 완료 · '+x.n+' · +'+x.pt+'P +'+x.xp+'XP'),1200+i*2400));
+  rcRender(res);try{tone(880,.12,.05);}catch(e){}(j.missions||[]).forEach((x,i)=>setTimeout(()=>toast(x.bonus?'오늘의 퀘스트 3개 모두 완료 · 보너스 +'+x.pt+'P':'퀘스트 완료 · '+x.n+' · +'+x.pt+'P +'+x.xp+' 경험치'),1200+i*2400));
   (j.unlock||[]).forEach((n,i)=>setTimeout(()=>toast(n>=1000?'바르게 분리 1,000개 · 바다 지킴이 장갑이 열렸어요(꾸미기)':n>=500?'바르게 분리 500개 · 칭호 ‘바다 청소왕’이 열렸어요':'바르게 분리 100개 · 칭호 ‘바다 지킴이’가 열렸어요',4200),600+i*4400));rcBoard(true);}
 async function rcBoard(force){if(!force&&RCY.board&&Date.now()-RCY.board.at<120e3)return;const r=await net('recyclers');if(r&&r.s===200&&r.j){RCY.board=Object.assign(r.j,{at:Date.now()});const m=$('#rcM');if(m&&!m.hidden&&!RCY.q.length)rcRender(m.querySelector('.rcres')?m.querySelector('.rcres').outerHTML:'');}}
 /* ===== V48 f3: 가게 주인 — 가게마다 정해진 모습(바다 식당: 두건 + 흰 앞치마 · 민물: 턱수염 + 갈색 앞치마 · 카페: 포니테일 + 초록 앞치마). 이름표·PEERS·OCC에는 넣지 않는다 ===== */
@@ -13029,7 +13043,7 @@ setInterval(()=>{if(SRV)return;const c=save.cooler;if(!c||!c.items||!c.items.len
 setInterval(()=>{try{v38Hud(false);}catch(e){}},1000);
 let deepSpot=null;
 resizeMap();stamp();
-loadSharedSnapshot();setTimeout(wxSrvLoad,300);/* V178 */initRoom();initRank();renderLv();bootExtras();
+loadSharedSnapshot();setTimeout(wxSrvLoad,300);/* V178 */setTimeout(pubPresence,1500);setInterval(()=>{if(Date.now()-PUBT>=60e3)pubPresence();},5e3);/* [V201] 1분에 한 번 · 지도로 돌아오면 오래된 수를 바로 갱신 */initRoom();initRank();renderLv();bootExtras();
 /* ===================== v38-UI: 상태 바 · 하단 독 · 왼쪽 추적기 (V38-UI) =====================
    추적기(#trk)는 월파 띠(#wpBan) · 처음 안내(#tut) · v36 줄(#v36hud: 전국 대물 · 항구 게시판 · 목표/다음 해금)을 한 목록으로 묶는다.
    보이는 줄은 3개까지, 나머지는 ‘더보기’. 머리를 누르면 접힘(이 기기에 기억). 알림(#toast)이 상태 바 아래에 뜨면 그 아래로 비켜 준다. */
@@ -13044,9 +13058,10 @@ function trkPlace(toastIn){const T=$('#trk');if(!T||T.hidden||$('#world').hidden
   const mh=Math.max(96,Math.round(lim-y))+'px';if(T.style.maxHeight!==mh)T.style.maxHeight=mh;const B=$('#trkBody');if(B)B.classList.toggle('ovf',B.scrollHeight>B.clientHeight+2);}
 function trkSync(){const T=$('#trk');if(!T)return;const R=trkRows(),n=R.length,show=!$('#world').hidden&&!!cur&&n>0;if(T.hidden===show)T.hidden=!show;if(!show)return;
   const MAX=innerWidth<=600&&innerHeight>500?2:3/* V39-UI: 휴대폰 세로는 2줄까지(장면을 가리지 않게) */,tu=!!($('#tut')&&!$('#tut').hidden),min=TKU.min&&!tu,sh=tu&&innerHeight<=500;let ri=0;const tpN=R.filter(e=>e.id==='v39tip').length;R.forEach(e=>{const i=e.id==='v39tip'?-1:ri++;e.classList.toggle('trkx',sh?e.id!=='tut'&&e.id!=='wpBan':(tu&&MAX===2&&!TKU.more&&e.id==='v39tip')||(!TKU.more&&i>=MAX));});/* V48-UI rp2: 휴대폰 세로에서 처음 안내가 떠 있는 동안 한 번 안내 카드는 접어 둠(소식에 남아 있음) — 안내 버튼이 잘리지 않게 *//* V39-UI: 처음 한 번 안내 카드는 줄 수에 넣지 않음 *//* V38-verify: 가로 휴대폰(높이 500 이하)에서 처음 안내가 떠 있으면 안내(·월파)만 — 안내 버튼이 잘리지 않게 */
+  const nb=!((save&&save.count)>0);if(nb&&!TKU.more&&!sh){const pick=R.find(e=>e.id==='tut')||R.find(e=>e.id!=='v39tip'&&e.id!=='wpBan')||R[0];R.forEach(e=>{if(e.id!=='wpBan')e.classList.toggle('trkx',e!==pick);});}/* [V201] 첫 고기 전에는 카드 하나만(월파 경고는 그대로) — 테스터 10/10 "카드가 겹친다" */
   T.classList.toggle('min',min);T.classList.toggle('hastut',tu);const N=$('#trkN');if(N.textContent!==String(n))N.textContent=n;
   const hd=$('#trkHd');hd.setAttribute('aria-expanded',String(!min));hd.setAttribute('aria-label','퀘스트 · 알림 '+n+'개 · '+(min?'펼치기':'접기'));
-  const mo=$('#trkMore'),more=n-tpN>MAX&&!min&&!sh;if(mo.hidden===more)mo.hidden=!more;if(more){const t=TKU.more?'접기':'더보기 +'+(n-tpN-MAX);if(mo.textContent!==t)mo.textContent=t;mo.setAttribute('aria-expanded',String(TKU.more));}
+  const nbV=nb&&!sh,nbH=nbV?R.filter(e=>e.classList.contains('trkx')).length:0,mo=$('#trkMore'),more=(nbV?(TKU.more?n>1:nbH>0):n-tpN>MAX)&&!min&&!sh;if(mo.hidden===more)mo.hidden=!more;if(more){const t=TKU.more?'접기':'더보기 +'+(nbV?nbH:n-tpN-MAX);if(mo.textContent!==t)mo.textContent=t;mo.setAttribute('aria-expanded',String(TKU.more));}
   trkPlace();}
 // 하단 독: 받을 보상이 있으면 빨간 점(퀘스트 = 안내·레벨 목표, 어록 = 지역 어록 완성) · 빨간 점이 있는 퀘스트는 목표 탭으로 바로
 function dockSync(){try{const G=v36Goal(),c=!!(G&&G.claim);['#wquestbtn','#questbtn'].forEach(q=>{const b=$(q);if(b)b.classList.toggle('rdot',c&&G.kind!=='region');});['#wdexbtn','#dexbtn'].forEach(q=>{const b=$(q);if(b)b.classList.toggle('rdot',c&&G.kind==='region');});}catch(e){}}
@@ -13174,7 +13189,7 @@ function v39CardSync(){const T=$('#cardTags'),B=$('#cardBadges'),G=$('#cardBig')
     else if(/^퀘스트 /.test(s)&&s!=='퀘스트 미반영')q++;
     t.classList.toggle('v39sr',pro);}
   if(B.innerHTML!==bd)B.innerHTML=bd;
-  const g=(p!=null?'<div class="pt"><b>+'+p+'<small>P</small></b>'+(pm?'<em>'+esc(pm)+'</em>':'')+'</div>':'')+(x!=null?'<div class="xp"><b>+'+x+'<small>XP</small></b>'+(xm?'<em>'+esc(xm)+'</em>':'')+'</div>':'')+(p==null&&x==null&&wait?'<div class="wait">'+esc(wait)+'</div>':'');
+  const g=(p!=null?'<div class="pt"><b>+'+p+'<small>P</small></b>'+(pm?'<em>'+esc(pm)+'</em>':'')+'</div>':'')+(x!=null?'<div class="xp"><b>+'+x+'<small>경험치</small></b>'+(xm?'<em>'+esc(xm)+'</em>':'')+'</div>':'')+(p==null&&x==null&&wait?'<div class="wait">'+esc(wait)+'</div>':'');
   if(G.innerHTML!==g)G.innerHTML=g;const S=$('#cardMoreS');if(S){const st=[kg,q?'퀘스트 '+q+'개 진행':''].filter(Boolean).join(' · ');if(S.textContent!==st)S.textContent=st;}
   const cm=$('#cardMore');if(cm&&cm.classList.contains('open')!==!!V39.dis.card)v39DisSet(cm,!!V39.dis.card);}
 try{new MutationObserver(()=>{try{v39CardSync();}catch(e){}}).observe($('#cardTags'),{childList:true,subtree:true,characterData:true});}catch(e){}
@@ -13262,6 +13277,7 @@ const V44_IC={
   gift:'<rect x="6" y="13" width="20" height="14" rx="2.5" fill="#ff5a6e"'+V44_O+'/><rect x="4.5" y="9.5" width="23" height="5.5" rx="2" fill="#ff8090"'+V44_O+'/><path d="M14 9.5h4V27h-4z" fill="#ffd43c"'+V44_O+' stroke-width="1.3"/><path d="M16 9.5c-2.5-4.5-7-4.2-6-1.4.6 1.6 3.6 1.4 6 1.4zm0 0c2.5-4.5 7-4.2 6-1.4-.6 1.6-3.6 1.4-6 1.4z" fill="#ffd43c"'+V44_O+' stroke-width="1.3"/>',
   gear:'<path d="M16 3.5l2.2.4.7 3 2 1.1 2.9-1 1.6 1.6-1 2.9 1.1 2 3 .7.4 2.2-.4 2.2-3 .7-1.1 2 1 2.9-1.6 1.6-2.9-1-2 1.1-.7 3-2.2.4-2.2-.4-.7-3-2-1.1-2.9 1-1.6-1.6 1-2.9-1.1-2-3-.7L3.5 16l.4-2.2 3-.7 1.1-2-1-2.9 1.6-1.6 2.9 1 2-1.1.7-3z" fill="#8fa3b3"'+V44_O+'/><circle cx="16" cy="16" r="4.6" fill="#fff"'+V44_O+'/>',
   contact:'<path d="M5 7.5a4 4 0 0 1 4-4h14a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-7.5L10 27v-5.5H9a4 4 0 0 1-4-4z" fill="#ff7a8a"'+V44_O+'/><path d="M16 8v6.6" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="18.2" r="1.8" fill="#fff"/>',/* V126 협업·오류 제보 */
+  friends:'<circle cx="20.5" cy="10.5" r="4.6" fill="#8fd0a6"'+V44_O+'/><path d="M12.5 26.5a8 8 0 0 1 16 0z" fill="#8fd0a6"'+V44_O+'/><circle cx="11.5" cy="12" r="5" fill="#ffb35c"'+V44_O+'/><path d="M3 27.5a8.5 8.5 0 0 1 17 0z" fill="#ffb35c"'+V44_O+'/>',/* [V201] 친구 초대 */
   duel:'<path d="M5.5 27.5L24.5 6" stroke="#4a3216" stroke-width="2.4" stroke-linecap="round"/><path d="M26.5 27.5L7.5 6" stroke="#4a3216" stroke-width="2.4" stroke-linecap="round"/><path d="M24.5 6c1.8 2.4 2 4.8.6 7.2M7.5 6c-1.8 2.4-2 4.8-.6 7.2" fill="none" stroke="#8fc4e6" stroke-width="1.3" stroke-linecap="round"/><circle cx="9.2" cy="23.6" r="2.6" fill="#ff8a3d"'+V44_O+' stroke-width="1.3"/><circle cx="22.8" cy="23.6" r="2.6" fill="#5cc0f2"'+V44_O+' stroke-width="1.3"/><circle cx="16" cy="16.2" r="6.6" fill="#ff5a4e"'+V44_O+'/><text x="16" y="18.9" text-anchor="middle" font-size="7.4" font-weight="900" fill="#fff" font-family="Arial,sans-serif">VS</text>',/* V123 대결 */
   notice:'<path d="M5 12.5h4.5l9-6v19l-9-6H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z" fill="#ffc93c"'+V44_O+'/><path d="M9.5 19.5l1.8 6.5h3.6l-1.6-5.6" fill="#ff8a3d"'+V44_O+' stroke-width="1.4"/><path d="M22.5 11.5c2 2.6 2 6.4 0 9M25.5 8.5c3.6 4.4 3.6 10.6 0 15" fill="none" stroke="#4aa8e8" stroke-width="2" stroke-linecap="round"/>',/* V148 공지 */
   ev:'<path d="M3.5 18.5c3.6-6 10.6-7.5 16-3l5.2-3.6v12.2l-5.2-3.6c-5.4 4.5-12.4 3-16-2z" fill="#ffb02e"'+V44_O+'/><circle cx="9.6" cy="17.4" r="1.4" fill="#4a3216"/><path d="M14.4 15.6c.9 1.4.9 3.6 0 5" fill="none" stroke="#4a3216" stroke-width="1.3" stroke-linecap="round"/><path d="M8.5 10.5l1.8-4.5 2.6 3 2.6-3 1.8 4.5z" fill="#ffe14d"'+V44_O+' stroke-width="1.3"/>',
@@ -13282,6 +13298,7 @@ function mmenuBuild(){const m=$('#mmenu');m.innerHTML='';const add=(k,ic,t,fn,do
   if(SRV)add('duel','duel','대결',()=>{if(window.__du)window.__du.open();});
   {const e=q('ev');if(e&&!e.hidden)add('ev','ev','전국 대물',()=>v36EvOpen());}
   add('event','star','이벤트',()=>openEvt());
+  add('invite','friends','친구 초대',()=>{if(!SRV){toast('친구 초대는 낚시GO에 로그인한 뒤 쓸 수 있어요 · 이벤트 창의 초대 탭에서 내 초대 링크를 보냅니다',4200);return;}openEvt('inv');});/* [V201] 같이 할 사람을 부르는 길(테스터 7/10 "혼자") */
   add('gift','gift','선물',()=>{try{localStorage.setItem('fishinggo.meta.v44gift',v44Month());}catch(x){}openRPG('draw');},v44GiftNew());
   add('tank','tank','어항',()=>openTank());
   if(SRV)add('coupon','coin','쿠폰 입력',()=>openCoupon());
@@ -13339,11 +13356,13 @@ function v44Q(){const w=$('#world');const n=$('#v44q');
   const A={wshopbtn:op('#shop'),wquestbtn:rp&&rpgTab!=='rank',wdexbtn:op('#dex'),shopbtn:op('#shop'),questbtn:rp&&rpgTab!=='rank',rankbtn:rp&&rpgTab==='rank',dexbtn:op('#dex'),tankbtn:tk};
   for(const id in A){const b=document.getElementById(id);if(b&&b.classList.contains('v44on')!==!!A[id])b.classList.toggle('v44on',!!A[id]);}}
 // 안내 퀘스트 큰 줄의 ‘가기’(할 일이 있는 곳으로 바로)
-function v44GoLbl(id){return{buy:'상점 열기',auto:'자동 낚시 켜기',harvest:'자동 낚시 보기',dex5:'어록 보기',zone2:'지도 열기',tank:'어항 열기'}[id]||'';}
+// V200 첫 캐스팅·첫 고기: 지도에서는 고른 낚시터(없으면 마지막·해운대 방파제)로 들어가고, 낚시터에서는 던지는 법을 알려 준다
+function tutGoFish(){if(inWorld()){toast('물가 끝까지 걸어간 뒤 던지기 버튼을 누르고 있다가 떼세요 · 입질(툭)이 오면 바로 눌러 챔질',5000);return;}const s=(sel&&SPOTS.includes(sel)?sel:null)||SPOTS.find(x=>x.id===lastSpotId)||SPOTS.find(x=>x.id==='s8')||SPOTS[0];if(s)enterSpot(s);}
+function v44GoLbl(id){if(id==='cast'||id==='catch')return inWorld()?'던지는 법':'낚시터로 가기';/* V200 첫 캐스팅·첫 고기도 바로 가기 */return{buy:'상점 열기',auto:'자동 낚시 켜기',harvest:'자동 낚시 보기',dex5:'어록 보기',zone2:'지도 열기',tank:'어항 열기'}[id]||'';}
 function v44GoBtn(G){if(!G||G.claim||G.kind!=='tut')return'';const t=TUTQ[G.arg-1],l=t&&v44GoLbl(t.id);if(!l)return'';
   return'<button type="button" class="mini buy v44go" data-v44go="'+t.id+'" aria-label="가기 · '+esc(l)+'" title="'+esc(l)+'">가기'+V44_ARR+'</button>';}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-v44go]');if(b){const k=b.dataset.v44go;try{hudClose();}catch(x){}
-    if(k==='buy')openShop('rod');else if(k==='auto'){if(curTrip&&SRV)boatAutoToggle();/* V80 */else if(!autoOn)setAuto(true);else openAutoInfo();}else if(k==='harvest')openAutoInfo();else if(k==='dex5')openDex();else if(k==='tank')openTank();else if(k==='zone2')$('#back').click();return;}
+    if(k==='buy')openShop('rod');else if(k==='auto'){if(curTrip&&SRV)boatAutoToggle();/* V80 */else if(!autoOn)setAuto(true);else openAutoInfo();}else if(k==='harvest')openAutoInfo();else if(k==='dex5')openDex();else if(k==='tank')openTank();else if(k==='zone2')$('#back').click();else if(k==='cast'||k==='catch')tutGoFish();return;}
   const t=e.target.closest&&e.target.closest('[data-v44th]');if(t)v44Theme(t.dataset.v44th);});
 /* ===================== V148 공지사항: 메뉴 바로 가기 맨 앞 '공지' — 업데이트 로그 · 변경 · 이벤트 · 공구 · 점검
    GET /notices(60초 캐시, 10분마다 다시) · 마지막 목록은 이 기기에 저장(서버 연결이 안 되면 그것을 보여 줌)
@@ -13497,6 +13516,10 @@ Object.defineProperties(window.__meta,Object.getOwnPropertyDescriptors({/* V74 *
 Object.defineProperties(window.__meta,Object.getOwnPropertyDescriptors({/* V73 */autoDetach,autoAttach,backSpotTarget,backSpotRender,goMap,get lastSpotId(){return lastSpotId;},get SA(){return SA;}}));
 Object.defineProperties(window.__meta,Object.getOwnPropertyDescriptors({/* V72 */get BOATD(){return BOATD;},get BOATAUTO(){return BOATAUTO;},boatAutoToggle,srvTrip,tripFinish,get SRV_TRIP(){return SRV_TRIP;},/* V79 */boatDayTake,boatDayHTML,openBoat,trialShow/* V82 */,petItem,petBuild,petSync,petDrop,petNameMe,petNameSave,petSecHTML,petSVG,avpPet,get PETGC(){return PETGC;},/* V90 */boatAutoSettleNow/* V84 */,get BA_Q(){return BA_Q;},get AQ_R(){return AQ_R;},get AQ_CUR(){return AQ_CUR;},get A_NEXT(){return A_NEXT;},set A_NEXT(v){A_NEXT=v;},autoRT,setAuto,get BA_P(){return BA_P;},get BA_NEXT(){return BA_NEXT;},get OCCK(){return OCCK;}/* V87 */,ocPlans,ocGo,get ocSel(){return ocSel;},set ocSel(v){ocSel=v;}/* V89 */}));
 Object.defineProperties(window.__meta,Object.getOwnPropertyDescriptors({/* V44-UI */v44Theme,v44MP,v44Q,v44GoBtn,v44Svg,V44_IC}));
+/* V200 처음 온 사람은 이름을 캐릭터 만들기에서 한 번만 정한다(소개 창 이름 칸 숨김 · 값은 그대로라 기존 흐름 유지) */
+try{const e=$('#spotN');if(e)e.textContent=SPOTS.length;}catch(e){}/* V200 소개 창 낚시터 수는 실제 목록 수 */
+function introNickVis(){try{const hide=!!lookNeed();$('#nick').style.display=hide?'none':'';const l=document.querySelector('label[for="nick"]');if(l)l.style.display=hide?'none':'';}catch(e){}}
+introNickVis();setTimeout(introNickVis,1500);try{if(typeof netReady!=='undefined'&&netReady&&netReady.then)netReady.then(introNickVis,()=>{});}catch(e){}/* 로그인 응답 뒤 한 번 더 */
 })();
 </script>
 
