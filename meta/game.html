@@ -9526,7 +9526,7 @@ function migOffer(local){const b=$('#netBanner');if(!b||!SRV)return;try{if(local
 // 지도: 포인트별 접속 인원(공개 API)
 async function srvPresence(){if(!SRV||$('#map').hidden||document.hidden)return;/* V193 화면이 꺼져 있으면 확인하지 않음(다시 보이면 바로 한 번) */const r=await net('presence');if(r.s===200&&r.j&&r.j.counts){peerCount=r.j.counts;autoCount=r.j.auto&&typeof r.j.auto==='object'?r.j.auto:{};drawMap();liveNDraw();}}
 /* [V201] 지도에 '지금 N명 낚시 중'(실제 방 접속자 합 · 0이면 숨김). 게스트도 공개 /presence로 1분마다(지도가 보일 때만) */
-function liveNDraw(){const el=$('#liveN');if(!el)return;let n=0,a=0;for(const k in peerCount)n+=Math.max(0,peerCount[k]|0);for(const k in autoCount)a+=Math.max(0,autoCount[k]|0);const show=n>0;if(el.hidden===show)el.hidden=!show;if(show){const s='지금 '+n+'명 낚시 중'+(a>0?' · 자동 '+a+'명':'');el.title='지금 낚시터에 들어와 있는 사람 '+n+'명'+(a>0?' · 자동 낚시 '+a+'명':'');if(el.textContent!==s)el.textContent=s;}}
+function liveNDraw(){const el=$('#liveN');if(!el)return;if(!el.hidden)el.hidden=true;return;/* V202 운영자 요청: 지도 '지금 N명 낚시 중·자동 N명' 표시 숨김(접속 수 집계는 지도 마커용으로 그대로) */let n=0,a=0;for(const k in peerCount)n+=Math.max(0,peerCount[k]|0);for(const k in autoCount)a+=Math.max(0,autoCount[k]|0);const show=n>0;if(el.hidden===show)el.hidden=!show;if(show){const s='지금 '+n+'명 낚시 중'+(a>0?' · 자동 '+a+'명':'');el.title='지금 낚시터에 들어와 있는 사람 '+n+'명'+(a>0?' · 자동 낚시 '+a+'명':'');if(el.textContent!==s)el.textContent=s;}}
 let PUBT=0;async function pubPresence(){if(SRV||!NET_API||$('#map').hidden||document.hidden)return;PUBT=Date.now();try{const r=await net('presence');if(r.s===200&&r.j&&r.j.counts&&!SRV){peerCount=r.j.counts;autoCount=r.j.auto&&typeof r.j.auto==='object'?r.j.auto:{};drawMap();liveNDraw();}}catch(e){}}
 
 /* ---- 오류·이용 통계 (서버 모드에서만 전송) ---- */
@@ -13177,7 +13177,7 @@ function v39Tip(key,text){const t=String(text||'');if(!t)return;const i=t.indexO
 function v39CardSync(){const T=$('#cardTags'),B=$('#cardBadges'),G=$('#cardBig');if(!T||!B||!G)return;let bd='',p=null,x=null,xm='',pm='',q=0,wait='',kg='';
   for(const t of T.querySelectorAll('.tag')){const s=t.textContent.trim();let pro=false,m;
     if((m=/^\+([\d,]+)P$/.exec(s))){p=m[1];pro=true;}
-    else if((m=/^\+([\d,]+)XP(?: · (.+))?$/.exec(s))){x=m[1];xm=m[2]||'';pro=true;}
+    else if((m=/^\+([\d,]+) ?(?:XP|경험치)(?: · (.+)| (\(.+\)))?$/.exec(s))){x=m[1];xm=m[2]||m[3]||'';pro=true;}/* V202 태그 글자가 'XP'→'경험치'로 바뀐 뒤 큰 숫자 칸에 경험치가 안 나오던 것 */
     else if(s==='어록 등록'){bd+='<span class="b-dex">'+esc(s)+'</span>';pro=true;}
     else if(s==='개인 최고'){bd+='<span class="b-pb">'+esc(s)+'</span>';pro=true;}
     else if(/ · 방생$/.test(s)){bd+='<span class="b-rel">'+esc(s)+'</span>';pro=true;}
