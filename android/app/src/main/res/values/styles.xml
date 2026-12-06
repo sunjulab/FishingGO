@@ -2,7 +2,11 @@
 <resources>
 
     <!-- Base application theme. -->
-    <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
+    <!-- ✅ NO-TITLEBAR (2026-12-06): 기기에 따라(갤럭시 A23 제보) 시작 화면 뒤 테마가 이 기본 테마로 돌아가면 검은 '낚시GO' 제목 줄(ActionBar)이 웹 화면 위를 덮어
+         게임 상단 버튼이 가려졌다 → 기본 테마도 제목 줄 없는 테마로 -->
+    <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
         <!-- Customize your theme here. -->
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
@@ -25,5 +29,7 @@
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
+        <!-- ✅ NO-TITLEBAR: 시작 화면이 끝나면 제목 줄 없는 테마로 -->
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>

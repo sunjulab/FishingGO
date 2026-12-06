@@ -1,0 +1,696 @@
+[1/5] node_modules check...
+  node_modules OK
+[2/5] Vite (esbuild) build...
+
+> fishing-go@1.0.317 build:esbuild
+> node build-esbuild.mjs
+
+🚀 esbuild 빌드 시작 (API: https://fishing-go-backend.onrender.com )
+▶ JS 번들링...
+✅ JS: index-8d3794ee.js (4.16 MB)
+▶ CSS 복사...
+✅ CSS: index-d4039692.css (13.3 KB)
+✅ Public 복사 완료
+✅ index.html → index-8d3794ee.js
+✅ 고정 경로 10개 index.html 사본 생성 (딥링크 200 응답)
+
+🎉 빌드 성공! (v1.0.317)
+   JS : dist/assets/index-8d3794ee.js  (4.16 MB)
+   CSS: dist/assets/index-d4039692.css
+   HTML: dist/index.html
+✅ version.json 생성 완료
+  Build OK
+[3/5] cap sync android...
+√ Copying web assets from dist to android\app\src\main\assets\public in 355.06ms
+√ Creating capacitor.config.json in android\app\src\main\assets in 1.01ms
+[info] Found 1 Cordova plugin for android:
+       cordova-plugin-purchase@13.16.0
+√ copy android in 433.52ms
+√ Updating Android plugins in 16.43ms
+[info] Found 11 Capacitor plugins for android:
+       @capacitor-community/admob@8.0.0
+       @capacitor/app-launcher@8.0.1
+       @capacitor/camera@8.2.0
+       @capacitor/clipboard@8.0.1
+       @capacitor/device@8.0.2
+       @capacitor/geolocation@8.2.0
+       @capacitor/network@8.0.1
+       @capacitor/preferences@8.0.1
+       @capacitor/push-notifications@8.1.1
+       @capacitor/share@8.0.1
+       @capawesome/capacitor-app-update@8.0.3
+[info] Found 1 Cordova plugin for android:
+       cordova-plugin-purchase@13.16.0
+√ update android in 309.08ms
+[info] Sync finished in 1.085s
+  Sync OK
+[4/5] Gradle bundleRelease...
+Starting a Gradle Daemon, 3 busy and 1 incompatible Daemons could not be reused, use --status for details
+
+> Configure project :app
+WARNING: The option setting 'android.overridePathCheck=true' is experimental.
+The current default is 'false'.
+WARNING: Using flatDir should be avoided because it doesn't support any meta-data formats.
+
+> Configure project :capacitor-cordova-android-plugins
+WARNING: Using flatDir should be avoided because it doesn't support any meta-data formats.
+
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:extractReleaseVersionControlInfo UP-TO-DATE
+> Task :app:mergeReleaseShaders UP-TO-DATE
+> Task :app:compileReleaseShaders NO-SOURCE
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :capacitor-android:preBuild UP-TO-DATE
+> Task :capacitor-android:preReleaseBuild UP-TO-DATE
+> Task :capacitor-android:mergeReleaseShaders UP-TO-DATE
+> Task :capacitor-android:compileReleaseShaders NO-SOURCE
+> Task :capacitor-android:generateReleaseAssets UP-TO-DATE
+> Task :capacitor-android:mergeReleaseAssets UP-TO-DATE
+> Task :capacitor-app-launcher:preBuild UP-TO-DATE
+> Task :capacitor-app-launcher:preReleaseBuild UP-TO-DATE
+> Task :capacitor-app-launcher:mergeReleaseShaders UP-TO-DATE
+> Task :capacitor-app-launcher:compileReleaseShaders NO-SOURCE
+> Task :capacitor-app-launcher:generateReleaseAssets UP-TO-DATE
+> Task :capacitor-app-launcher:mergeReleaseAssets UP-TO-DATE
+> Task :capacitor-camera:preBuild UP-TO-DATE
+> Task :capacitor-camera:preReleaseBuild UP-TO-DATE
+> Task :capacitor-camera:mergeReleaseShaders UP-TO-DATE
+> Task :capacitor-camera:compileReleaseShaders NO-SOURCE
+> Task :capacitor-camera:generateReleaseAssets UP-TO-DATE
+> Task :capacitor-camera:mergeReleaseAssets UP-TO-DATE
+> Task :capacitor-clipboard:preBuild UP-TO-DATE
+> Task :capacitor-clipboard:preReleaseBuild UP-TO-DATE
+> Task :capacitor-clipboard:mergeReleaseShaders UP-TO-DATE
+> Task :capacitor-clipboard:compileReleaseShaders NO-SOURCE
+> Task :capacitor-clipboard:generateReleaseAssets UP-TO-DATE
+> Task :capacitor-clipboard:mergeReleaseAssets UP-TO-DATE
+> Task :capacitor-community-admob:preBuild UP-TO-DATE
+> Task :capacitor-community-admob:preReleaseBuild UP-TO-DATE
+> Task :capacitor-community-admob:mergeReleaseShaders UP-TO-DATE
+> Task :capacitor-community-admob:compileReleaseShaders NO-SOURCE
+> Task :capacitor-community-admob:generateReleaseAssets UP-TO-DATE
+> Task :capacitor-community-admob:mergeReleaseAssets UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:preBuild UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:preReleaseBuild UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:mergeReleaseShaders
+> Task :capacitor-cordova-android-plugins:compileReleaseShaders NO-SOURCE
+> Task :capacitor-cordova-android-plugins:generateReleaseAssets UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:mergeReleaseAssets
+> Task :capacitor-device:preBuild UP-TO-DATE
+> Task :capacitor-device:preReleaseBuild UP-TO-DATE
+> Task :capacitor-device:mergeReleaseShaders UP-TO-DATE
+> Task :capacitor-device:compileReleaseShaders NO-SOURCE
+> Task :capacitor-device:generateReleaseAssets UP-TO-DATE
+> Task :capacitor-device:mergeReleaseAssets UP-TO-DATE
+> Task :capacitor-geolocation:preBuild UP-TO-DATE
+> Task :capacitor-geolocation:preReleaseBuild UP-TO-DATE
+> Task :capacitor-geolocation:mergeReleaseShaders UP-TO-DATE
+> Task :capacitor-geolocation:compileReleaseShaders NO-SOURCE
+> Task :capacitor-geolocation:generateReleaseAssets UP-TO-DATE
+> Task :capacitor-geolocation:mergeReleaseAssets UP-TO-DATE
+> Task :capacitor-network:preBuild UP-TO-DATE
+> Task :capacitor-network:preReleaseBuild UP-TO-DATE
+> Task :capacitor-network:mergeReleaseShaders UP-TO-DATE
+> Task :capacitor-network:compileReleaseShaders NO-SOURCE
+> Task :capacitor-network:generateReleaseAssets UP-TO-DATE
+> Task :capacitor-network:mergeReleaseAssets UP-TO-DATE
+> Task :capacitor-preferences:preBuild UP-TO-DATE
+> Task :capacitor-preferences:preReleaseBuild UP-TO-DATE
+> Task :capacitor-preferences:mergeReleaseShaders UP-TO-DATE
+> Task :capacitor-preferences:compileReleaseShaders NO-SOURCE
+> Task :capacitor-preferences:generateReleaseAssets UP-TO-DATE
+> Task :capacitor-preferences:mergeReleaseAssets UP-TO-DATE
+> Task :capacitor-push-notifications:preBuild UP-TO-DATE
+> Task :capacitor-push-notifications:preReleaseBuild UP-TO-DATE
+> Task :capacitor-push-notifications:mergeReleaseShaders UP-TO-DATE
+> Task :capacitor-push-notifications:compileReleaseShaders NO-SOURCE
+> Task :capacitor-push-notifications:generateReleaseAssets UP-TO-DATE
+> Task :capacitor-push-notifications:mergeReleaseAssets UP-TO-DATE
+> Task :capacitor-share:preBuild UP-TO-DATE
+> Task :capacitor-share:preReleaseBuild UP-TO-DATE
+> Task :capacitor-share:mergeReleaseShaders UP-TO-DATE
+> Task :capacitor-share:compileReleaseShaders NO-SOURCE
+> Task :capacitor-share:generateReleaseAssets UP-TO-DATE
+> Task :capacitor-share:mergeReleaseAssets UP-TO-DATE
+> Task :capawesome-capacitor-app-update:preBuild UP-TO-DATE
+> Task :capawesome-capacitor-app-update:preReleaseBuild UP-TO-DATE
+> Task :capawesome-capacitor-app-update:mergeReleaseShaders UP-TO-DATE
+> Task :capawesome-capacitor-app-update:compileReleaseShaders NO-SOURCE
+> Task :capawesome-capacitor-app-update:generateReleaseAssets UP-TO-DATE
+> Task :capawesome-capacitor-app-update:mergeReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseAssets
+> Task :capacitor-android:generateReleaseResValues UP-TO-DATE
+> Task :capacitor-android:generateReleaseResources UP-TO-DATE
+> Task :capacitor-android:packageReleaseResources UP-TO-DATE
+> Task :capacitor-android:processReleaseNavigationResources UP-TO-DATE
+> Task :capacitor-android:parseReleaseLocalResources UP-TO-DATE
+> Task :capacitor-android:generateReleaseRFile UP-TO-DATE
+> Task :capacitor-android:javaPreCompileRelease UP-TO-DATE
+> Task :capacitor-android:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :capacitor-android:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :capacitor-community-admob:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :capacitor-community-admob:generateReleaseResValues UP-TO-DATE
+> Task :capacitor-community-admob:generateReleaseResources UP-TO-DATE
+> Task :capacitor-community-admob:packageReleaseResources UP-TO-DATE
+> Task :capacitor-community-admob:processReleaseNavigationResources UP-TO-DATE
+> Task :capacitor-community-admob:parseReleaseLocalResources UP-TO-DATE
+> Task :capacitor-community-admob:generateReleaseRFile UP-TO-DATE
+> Task :capacitor-community-admob:compileReleaseKotlin UP-TO-DATE
+> Task :capacitor-community-admob:javaPreCompileRelease UP-TO-DATE
+> Task :capacitor-community-admob:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :capacitor-community-admob:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :capacitor-community-admob:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-app-launcher:generateReleaseResValues UP-TO-DATE
+> Task :capacitor-app-launcher:generateReleaseResources UP-TO-DATE
+> Task :capacitor-app-launcher:packageReleaseResources UP-TO-DATE
+> Task :capacitor-app-launcher:processReleaseNavigationResources UP-TO-DATE
+> Task :capacitor-app-launcher:parseReleaseLocalResources UP-TO-DATE
+> Task :capacitor-app-launcher:generateReleaseRFile UP-TO-DATE
+> Task :capacitor-app-launcher:javaPreCompileRelease UP-TO-DATE
+> Task :capacitor-app-launcher:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :capacitor-app-launcher:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :capacitor-app-launcher:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-camera:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :capacitor-camera:generateReleaseResValues UP-TO-DATE
+> Task :capacitor-camera:generateReleaseResources UP-TO-DATE
+> Task :capacitor-camera:packageReleaseResources UP-TO-DATE
+> Task :capacitor-camera:processReleaseNavigationResources UP-TO-DATE
+> Task :capacitor-camera:parseReleaseLocalResources UP-TO-DATE
+> Task :capacitor-camera:generateReleaseRFile UP-TO-DATE
+> Task :capacitor-camera:compileReleaseKotlin UP-TO-DATE
+> Task :capacitor-camera:javaPreCompileRelease UP-TO-DATE
+> Task :capacitor-camera:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :capacitor-camera:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :capacitor-camera:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-clipboard:generateReleaseResValues UP-TO-DATE
+> Task :capacitor-clipboard:generateReleaseResources UP-TO-DATE
+> Task :capacitor-clipboard:packageReleaseResources UP-TO-DATE
+> Task :capacitor-clipboard:processReleaseNavigationResources UP-TO-DATE
+> Task :capacitor-clipboard:parseReleaseLocalResources UP-TO-DATE
+> Task :capacitor-clipboard:generateReleaseRFile UP-TO-DATE
+> Task :capacitor-clipboard:javaPreCompileRelease UP-TO-DATE
+> Task :capacitor-clipboard:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :capacitor-clipboard:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :capacitor-clipboard:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-device:generateReleaseResValues UP-TO-DATE
+> Task :capacitor-device:generateReleaseResources UP-TO-DATE
+> Task :capacitor-device:packageReleaseResources UP-TO-DATE
+> Task :capacitor-device:processReleaseNavigationResources UP-TO-DATE
+> Task :capacitor-device:parseReleaseLocalResources UP-TO-DATE
+> Task :capacitor-device:generateReleaseRFile UP-TO-DATE
+> Task :capacitor-device:javaPreCompileRelease UP-TO-DATE
+> Task :capacitor-device:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :capacitor-device:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :capacitor-device:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-geolocation:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :capacitor-geolocation:generateReleaseResValues UP-TO-DATE
+> Task :capacitor-geolocation:generateReleaseResources UP-TO-DATE
+> Task :capacitor-geolocation:packageReleaseResources UP-TO-DATE
+> Task :capacitor-geolocation:processReleaseNavigationResources UP-TO-DATE
+> Task :capacitor-geolocation:parseReleaseLocalResources UP-TO-DATE
+> Task :capacitor-geolocation:generateReleaseRFile UP-TO-DATE
+> Task :capacitor-geolocation:compileReleaseKotlin UP-TO-DATE
+> Task :capacitor-geolocation:javaPreCompileRelease UP-TO-DATE
+> Task :capacitor-geolocation:compileReleaseJavaWithJavac NO-SOURCE
+> Task :capacitor-geolocation:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :capacitor-geolocation:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-network:generateReleaseResValues UP-TO-DATE
+> Task :capacitor-network:generateReleaseResources UP-TO-DATE
+> Task :capacitor-network:packageReleaseResources UP-TO-DATE
+> Task :capacitor-network:processReleaseNavigationResources UP-TO-DATE
+> Task :capacitor-network:parseReleaseLocalResources UP-TO-DATE
+> Task :capacitor-network:generateReleaseRFile UP-TO-DATE
+> Task :capacitor-network:javaPreCompileRelease UP-TO-DATE
+> Task :capacitor-network:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :capacitor-network:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :capacitor-network:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-preferences:generateReleaseResValues UP-TO-DATE
+> Task :capacitor-preferences:generateReleaseResources UP-TO-DATE
+> Task :capacitor-preferences:packageReleaseResources UP-TO-DATE
+> Task :capacitor-preferences:processReleaseNavigationResources UP-TO-DATE
+> Task :capacitor-preferences:parseReleaseLocalResources UP-TO-DATE
+> Task :capacitor-preferences:generateReleaseRFile UP-TO-DATE
+> Task :capacitor-preferences:javaPreCompileRelease UP-TO-DATE
+> Task :capacitor-preferences:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :capacitor-preferences:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :capacitor-preferences:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-push-notifications:generateReleaseResValues UP-TO-DATE
+> Task :capacitor-push-notifications:generateReleaseResources UP-TO-DATE
+> Task :capacitor-push-notifications:packageReleaseResources UP-TO-DATE
+> Task :capacitor-push-notifications:processReleaseNavigationResources UP-TO-DATE
+> Task :capacitor-push-notifications:parseReleaseLocalResources UP-TO-DATE
+> Task :capacitor-push-notifications:generateReleaseRFile UP-TO-DATE
+> Task :capacitor-push-notifications:javaPreCompileRelease UP-TO-DATE
+> Task :capacitor-push-notifications:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :capacitor-push-notifications:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :capacitor-push-notifications:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-share:generateReleaseResValues UP-TO-DATE
+> Task :capacitor-share:generateReleaseResources UP-TO-DATE
+> Task :capacitor-share:packageReleaseResources UP-TO-DATE
+> Task :capacitor-share:processReleaseNavigationResources UP-TO-DATE
+> Task :capacitor-share:parseReleaseLocalResources UP-TO-DATE
+> Task :capacitor-share:generateReleaseRFile UP-TO-DATE
+> Task :capacitor-share:javaPreCompileRelease UP-TO-DATE
+> Task :capacitor-share:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :capacitor-share:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :capacitor-share:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :capawesome-capacitor-app-update:generateReleaseResValues UP-TO-DATE
+> Task :capawesome-capacitor-app-update:generateReleaseResources UP-TO-DATE
+> Task :capawesome-capacitor-app-update:packageReleaseResources UP-TO-DATE
+> Task :capawesome-capacitor-app-update:processReleaseNavigationResources UP-TO-DATE
+> Task :capawesome-capacitor-app-update:parseReleaseLocalResources UP-TO-DATE
+> Task :capawesome-capacitor-app-update:generateReleaseRFile UP-TO-DATE
+> Task :capawesome-capacitor-app-update:javaPreCompileRelease UP-TO-DATE
+> Task :capawesome-capacitor-app-update:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :capawesome-capacitor-app-update:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :capawesome-capacitor-app-update:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-android:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :capacitor-android:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:generateReleaseResValues
+> Task :capacitor-cordova-android-plugins:generateReleaseResources
+> Task :capacitor-cordova-android-plugins:packageReleaseResources
+> Task :capacitor-cordova-android-plugins:processReleaseNavigationResources
+> Task :capacitor-cordova-android-plugins:javaPreCompileRelease
+> Task :capacitor-cordova-android-plugins:parseReleaseLocalResources
+> Task :app:buildKotlinToolingMetadata UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:generateReleaseRFile
+> Task :app:checkReleaseDuplicateClasses UP-TO-DATE
+
+> Task :capacitor-cordova-android-plugins:compileReleaseJavaWithJavac
+Note: C:\Users\palin\Desktop\낚시GO\android\capacitor-cordova-android-plugins\src\main\java\cc\fovea\PurchasePlugin.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :capacitor-cordova-android-plugins:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :capacitor-android:writeReleaseAarMetadata UP-TO-DATE
+> Task :capacitor-app-launcher:writeReleaseAarMetadata UP-TO-DATE
+> Task :capacitor-camera:writeReleaseAarMetadata UP-TO-DATE
+> Task :capacitor-clipboard:writeReleaseAarMetadata UP-TO-DATE
+> Task :capacitor-community-admob:writeReleaseAarMetadata UP-TO-DATE
+> Task :capacitor-device:writeReleaseAarMetadata UP-TO-DATE
+> Task :capacitor-geolocation:writeReleaseAarMetadata UP-TO-DATE
+> Task :capacitor-network:writeReleaseAarMetadata UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:writeReleaseAarMetadata
+> Task :capacitor-preferences:writeReleaseAarMetadata UP-TO-DATE
+> Task :capacitor-push-notifications:writeReleaseAarMetadata UP-TO-DATE
+> Task :capacitor-share:writeReleaseAarMetadata UP-TO-DATE
+> Task :capawesome-capacitor-app-update:writeReleaseAarMetadata UP-TO-DATE
+> Task :app:checkReleaseAarMetadata UP-TO-DATE
+> Task :app:processReleaseNavigationResources
+> Task :app:compileReleaseNavigationResources UP-TO-DATE
+> Task :app:generateReleaseResValues UP-TO-DATE
+> Task :app:processReleaseGoogleServices UP-TO-DATE
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:generateReleaseResources
+> Task :app:packageReleaseResources
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease UP-TO-DATE
+> Task :capacitor-android:extractDeepLinksRelease UP-TO-DATE
+> Task :capacitor-android:processReleaseManifest UP-TO-DATE
+> Task :capacitor-app-launcher:extractDeepLinksRelease UP-TO-DATE
+> Task :capacitor-app-launcher:processReleaseManifest UP-TO-DATE
+> Task :capacitor-camera:extractDeepLinksRelease UP-TO-DATE
+> Task :capacitor-camera:processReleaseManifest UP-TO-DATE
+> Task :capacitor-clipboard:extractDeepLinksRelease UP-TO-DATE
+> Task :capacitor-clipboard:processReleaseManifest UP-TO-DATE
+> Task :capacitor-community-admob:extractDeepLinksRelease UP-TO-DATE
+> Task :app:parseReleaseLocalResources
+> Task :capacitor-community-admob:processReleaseManifest UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:extractDeepLinksRelease
+> Task :capacitor-device:extractDeepLinksRelease UP-TO-DATE
+> Task :capacitor-device:processReleaseManifest UP-TO-DATE
+> Task :capacitor-geolocation:extractDeepLinksRelease UP-TO-DATE
+> Task :capacitor-geolocation:processReleaseManifest UP-TO-DATE
+> Task :capacitor-network:extractDeepLinksRelease UP-TO-DATE
+> Task :capacitor-network:processReleaseManifest UP-TO-DATE
+> Task :capacitor-preferences:extractDeepLinksRelease UP-TO-DATE
+> Task :capacitor-preferences:processReleaseManifest UP-TO-DATE
+> Task :capacitor-push-notifications:extractDeepLinksRelease UP-TO-DATE
+> Task :capacitor-push-notifications:processReleaseManifest UP-TO-DATE
+> Task :capacitor-share:extractDeepLinksRelease UP-TO-DATE
+> Task :capacitor-share:processReleaseManifest UP-TO-DATE
+> Task :capawesome-capacitor-app-update:extractDeepLinksRelease UP-TO-DATE
+> Task :capawesome-capacitor-app-update:processReleaseManifest UP-TO-DATE
+> Task :capacitor-app-launcher:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :capacitor-camera:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :capacitor-clipboard:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :capacitor-community-admob:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:processReleaseManifest
+> Task :capacitor-cordova-android-plugins:bundleLibCompileToJarRelease
+> Task :app:mergeReleaseResources
+
+> Task :app:processReleaseMainManifest
+C:\Users\palin\Desktop\낚시GO\android\app\src\main\AndroidManifest.xml:97:5-96 Warning:
+	uses-permission#android.permission.READ_MEDIA_IMAGES was tagged at AndroidManifest.xml:97 to remove other declarations but no other declaration present
+C:\Users\palin\Desktop\낚시GO\android\app\src\main\AndroidManifest.xml:98:5-95 Warning:
+	uses-permission#android.permission.READ_MEDIA_VIDEO was tagged at AndroidManifest.xml:98 to remove other declarations but no other declaration present
+
+> Task :app:processReleaseManifest
+> Task :capacitor-device:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :capacitor-geolocation:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :capacitor-network:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :capacitor-preferences:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :capacitor-push-notifications:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :capacitor-share:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :capawesome-capacitor-app-update:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :app:javaPreCompileRelease UP-TO-DATE
+> Task :capacitor-android:prepareReleaseArtProfile UP-TO-DATE
+> Task :capacitor-app-launcher:prepareReleaseArtProfile UP-TO-DATE
+> Task :capacitor-camera:prepareReleaseArtProfile UP-TO-DATE
+> Task :capacitor-clipboard:prepareReleaseArtProfile UP-TO-DATE
+> Task :capacitor-community-admob:prepareReleaseArtProfile UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:prepareReleaseArtProfile UP-TO-DATE
+> Task :capacitor-device:prepareReleaseArtProfile UP-TO-DATE
+> Task :capacitor-geolocation:prepareReleaseArtProfile UP-TO-DATE
+> Task :capacitor-network:prepareReleaseArtProfile UP-TO-DATE
+> Task :capacitor-preferences:prepareReleaseArtProfile UP-TO-DATE
+> Task :capacitor-push-notifications:prepareReleaseArtProfile UP-TO-DATE
+> Task :capacitor-share:prepareReleaseArtProfile UP-TO-DATE
+> Task :capawesome-capacitor-app-update:prepareReleaseArtProfile UP-TO-DATE
+> Task :app:mergeReleaseArtProfile UP-TO-DATE
+> Task :capacitor-android:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :capacitor-app-launcher:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :capacitor-camera:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :capacitor-clipboard:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :capacitor-community-admob:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :capacitor-device:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :capacitor-geolocation:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:bundleLibRuntimeToJarRelease
+> Task :capacitor-network:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :capacitor-preferences:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :capacitor-push-notifications:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :capacitor-share:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :capawesome-capacitor-app-update:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :app:extractProguardFiles UP-TO-DATE
+> Task :capacitor-android:processReleaseJavaRes NO-SOURCE
+> Task :capacitor-app-launcher:processReleaseJavaRes NO-SOURCE
+> Task :capacitor-camera:processReleaseJavaRes UP-TO-DATE
+> Task :capacitor-clipboard:processReleaseJavaRes NO-SOURCE
+> Task :capacitor-community-admob:processReleaseJavaRes UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:processReleaseJavaRes NO-SOURCE
+> Task :capacitor-device:processReleaseJavaRes NO-SOURCE
+> Task :capacitor-geolocation:processReleaseJavaRes UP-TO-DATE
+> Task :capacitor-network:processReleaseJavaRes NO-SOURCE
+> Task :capacitor-preferences:processReleaseJavaRes NO-SOURCE
+> Task :capacitor-push-notifications:processReleaseJavaRes NO-SOURCE
+> Task :capacitor-share:processReleaseJavaRes NO-SOURCE
+> Task :capawesome-capacitor-app-update:processReleaseJavaRes NO-SOURCE
+> Task :app:mergeReleaseStartupProfile UP-TO-DATE
+> Task :app:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :capacitor-android:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :capacitor-android:mergeReleaseNativeLibs NO-SOURCE
+> Task :capacitor-android:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :capacitor-app-launcher:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :capacitor-app-launcher:mergeReleaseNativeLibs NO-SOURCE
+> Task :capacitor-app-launcher:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :capacitor-camera:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :capacitor-camera:mergeReleaseNativeLibs NO-SOURCE
+> Task :capacitor-camera:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :capacitor-clipboard:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :capacitor-clipboard:mergeReleaseNativeLibs NO-SOURCE
+> Task :capacitor-clipboard:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :capacitor-community-admob:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :capacitor-community-admob:mergeReleaseNativeLibs NO-SOURCE
+> Task :capacitor-community-admob:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:mergeReleaseJniLibFolders
+> Task :capacitor-cordova-android-plugins:mergeReleaseNativeLibs NO-SOURCE
+> Task :capacitor-device:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :capacitor-device:mergeReleaseNativeLibs NO-SOURCE
+> Task :capacitor-cordova-android-plugins:copyReleaseJniLibsProjectOnly
+> Task :capacitor-device:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :capacitor-geolocation:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :capacitor-geolocation:mergeReleaseNativeLibs NO-SOURCE
+> Task :app:processReleaseManifestForPackage
+> Task :capacitor-geolocation:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :capacitor-network:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :capacitor-network:mergeReleaseNativeLibs NO-SOURCE
+> Task :capacitor-network:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :capacitor-preferences:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :capacitor-preferences:mergeReleaseNativeLibs NO-SOURCE
+> Task :capacitor-preferences:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :capacitor-push-notifications:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :capacitor-push-notifications:mergeReleaseNativeLibs NO-SOURCE
+> Task :capacitor-push-notifications:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :capacitor-share:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :capacitor-share:mergeReleaseNativeLibs NO-SOURCE
+> Task :capacitor-share:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :capawesome-capacitor-app-update:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :capawesome-capacitor-app-update:mergeReleaseNativeLibs NO-SOURCE
+> Task :capawesome-capacitor-app-update:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :app:mergeReleaseNativeLibs UP-TO-DATE
+> Task :app:stripReleaseDebugSymbols UP-TO-DATE
+> Task :app:writeReleaseAppMetadata UP-TO-DATE
+> Task :app:collectReleaseDependencies UP-TO-DATE
+> Task :app:configureReleaseDependencies UP-TO-DATE
+> Task :app:extractReleaseNativeSymbolTables UP-TO-DATE
+> Task :capacitor-android:createFullJarRelease UP-TO-DATE
+> Task :capacitor-android:extractProguardFiles UP-TO-DATE
+> Task :capacitor-android:generateReleaseLintModel UP-TO-DATE
+> Task :capacitor-android:prepareLintJarForPublish UP-TO-DATE
+> Task :capacitor-app-launcher:createFullJarRelease UP-TO-DATE
+> Task :capacitor-app-launcher:extractProguardFiles UP-TO-DATE
+> Task :capacitor-app-launcher:generateReleaseLintModel UP-TO-DATE
+> Task :capacitor-app-launcher:prepareLintJarForPublish UP-TO-DATE
+> Task :capacitor-camera:createFullJarRelease UP-TO-DATE
+> Task :capacitor-camera:extractProguardFiles UP-TO-DATE
+> Task :capacitor-camera:generateReleaseLintModel UP-TO-DATE
+> Task :capacitor-camera:prepareLintJarForPublish UP-TO-DATE
+> Task :capacitor-clipboard:createFullJarRelease UP-TO-DATE
+> Task :capacitor-clipboard:extractProguardFiles UP-TO-DATE
+> Task :capacitor-clipboard:generateReleaseLintModel UP-TO-DATE
+> Task :capacitor-clipboard:prepareLintJarForPublish UP-TO-DATE
+> Task :capacitor-community-admob:createFullJarRelease UP-TO-DATE
+> Task :capacitor-community-admob:extractProguardFiles UP-TO-DATE
+> Task :capacitor-community-admob:generateReleaseLintModel UP-TO-DATE
+> Task :capacitor-community-admob:prepareLintJarForPublish UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:createFullJarRelease
+> Task :capacitor-cordova-android-plugins:extractProguardFiles
+> Task :capacitor-cordova-android-plugins:generateReleaseLintModel
+> Task :capacitor-cordova-android-plugins:prepareLintJarForPublish UP-TO-DATE
+> Task :capacitor-device:createFullJarRelease UP-TO-DATE
+> Task :capacitor-device:extractProguardFiles UP-TO-DATE
+> Task :capacitor-device:generateReleaseLintModel UP-TO-DATE
+> Task :capacitor-device:prepareLintJarForPublish UP-TO-DATE
+> Task :capacitor-geolocation:createFullJarRelease UP-TO-DATE
+> Task :capacitor-geolocation:extractProguardFiles UP-TO-DATE
+> Task :capacitor-geolocation:generateReleaseLintModel UP-TO-DATE
+> Task :capacitor-geolocation:prepareLintJarForPublish UP-TO-DATE
+> Task :capacitor-network:createFullJarRelease UP-TO-DATE
+> Task :capacitor-network:extractProguardFiles UP-TO-DATE
+> Task :capacitor-network:generateReleaseLintModel UP-TO-DATE
+> Task :capacitor-network:prepareLintJarForPublish UP-TO-DATE
+> Task :capacitor-preferences:createFullJarRelease UP-TO-DATE
+> Task :capacitor-preferences:extractProguardFiles UP-TO-DATE
+> Task :capacitor-preferences:generateReleaseLintModel UP-TO-DATE
+> Task :capacitor-preferences:prepareLintJarForPublish UP-TO-DATE
+> Task :capacitor-push-notifications:createFullJarRelease UP-TO-DATE
+> Task :capacitor-push-notifications:extractProguardFiles UP-TO-DATE
+> Task :app:processReleaseResources
+> Task :capacitor-push-notifications:generateReleaseLintModel UP-TO-DATE
+> Task :capacitor-push-notifications:prepareLintJarForPublish UP-TO-DATE
+> Task :capacitor-share:createFullJarRelease UP-TO-DATE
+> Task :capacitor-share:extractProguardFiles UP-TO-DATE
+> Task :capacitor-share:generateReleaseLintModel UP-TO-DATE
+> Task :capacitor-share:prepareLintJarForPublish UP-TO-DATE
+> Task :capawesome-capacitor-app-update:createFullJarRelease UP-TO-DATE
+> Task :capawesome-capacitor-app-update:extractProguardFiles UP-TO-DATE
+> Task :capawesome-capacitor-app-update:generateReleaseLintModel UP-TO-DATE
+> Task :capawesome-capacitor-app-update:prepareLintJarForPublish UP-TO-DATE
+> Task :capacitor-community-admob:checkReleaseAarMetadata UP-TO-DATE
+> Task :capacitor-community-admob:stripReleaseDebugSymbols NO-SOURCE
+> Task :capacitor-community-admob:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :capacitor-community-admob:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :capacitor-community-admob:extractReleaseAnnotations UP-TO-DATE
+> Task :capacitor-community-admob:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-community-admob:mergeReleaseJavaResource UP-TO-DATE
+> Task :capacitor-community-admob:syncReleaseLibJars UP-TO-DATE
+> Task :capacitor-community-admob:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :capacitor-app-launcher:checkReleaseAarMetadata UP-TO-DATE
+> Task :capacitor-app-launcher:stripReleaseDebugSymbols NO-SOURCE
+> Task :capacitor-app-launcher:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :capacitor-app-launcher:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :capacitor-app-launcher:extractReleaseAnnotations UP-TO-DATE
+> Task :capacitor-app-launcher:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-app-launcher:mergeReleaseJavaResource UP-TO-DATE
+> Task :capacitor-app-launcher:syncReleaseLibJars UP-TO-DATE
+> Task :capacitor-app-launcher:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :capacitor-camera:checkReleaseAarMetadata UP-TO-DATE
+> Task :capacitor-camera:stripReleaseDebugSymbols NO-SOURCE
+> Task :capacitor-camera:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :capacitor-camera:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :capacitor-camera:extractReleaseAnnotations UP-TO-DATE
+> Task :capacitor-camera:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-camera:mergeReleaseJavaResource UP-TO-DATE
+> Task :capacitor-camera:syncReleaseLibJars UP-TO-DATE
+> Task :capacitor-camera:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :capacitor-clipboard:checkReleaseAarMetadata UP-TO-DATE
+> Task :capacitor-clipboard:stripReleaseDebugSymbols NO-SOURCE
+> Task :capacitor-clipboard:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :capacitor-clipboard:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :capacitor-clipboard:extractReleaseAnnotations UP-TO-DATE
+> Task :capacitor-clipboard:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-clipboard:mergeReleaseJavaResource UP-TO-DATE
+> Task :capacitor-clipboard:syncReleaseLibJars UP-TO-DATE
+> Task :capacitor-clipboard:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :capacitor-device:checkReleaseAarMetadata UP-TO-DATE
+> Task :capacitor-device:stripReleaseDebugSymbols NO-SOURCE
+> Task :capacitor-device:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :capacitor-device:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :capacitor-device:extractReleaseAnnotations UP-TO-DATE
+> Task :capacitor-device:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-device:mergeReleaseJavaResource UP-TO-DATE
+> Task :capacitor-device:syncReleaseLibJars UP-TO-DATE
+> Task :capacitor-device:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :capacitor-geolocation:checkReleaseAarMetadata UP-TO-DATE
+> Task :capacitor-geolocation:stripReleaseDebugSymbols NO-SOURCE
+> Task :capacitor-geolocation:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :capacitor-geolocation:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :capacitor-geolocation:extractReleaseAnnotations UP-TO-DATE
+> Task :capacitor-geolocation:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-geolocation:mergeReleaseJavaResource UP-TO-DATE
+> Task :capacitor-geolocation:syncReleaseLibJars UP-TO-DATE
+> Task :capacitor-geolocation:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :capacitor-network:checkReleaseAarMetadata UP-TO-DATE
+> Task :capacitor-network:stripReleaseDebugSymbols NO-SOURCE
+> Task :capacitor-network:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :capacitor-network:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :capacitor-network:extractReleaseAnnotations UP-TO-DATE
+> Task :capacitor-network:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-network:mergeReleaseJavaResource UP-TO-DATE
+> Task :capacitor-network:syncReleaseLibJars UP-TO-DATE
+> Task :capacitor-network:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :capacitor-preferences:checkReleaseAarMetadata UP-TO-DATE
+> Task :capacitor-preferences:stripReleaseDebugSymbols NO-SOURCE
+> Task :capacitor-preferences:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :capacitor-preferences:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :capacitor-preferences:extractReleaseAnnotations UP-TO-DATE
+> Task :capacitor-preferences:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-preferences:mergeReleaseJavaResource UP-TO-DATE
+> Task :capacitor-preferences:syncReleaseLibJars UP-TO-DATE
+> Task :capacitor-preferences:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :capacitor-push-notifications:checkReleaseAarMetadata UP-TO-DATE
+> Task :capacitor-push-notifications:stripReleaseDebugSymbols NO-SOURCE
+> Task :capacitor-push-notifications:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :capacitor-push-notifications:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :capacitor-push-notifications:extractReleaseAnnotations UP-TO-DATE
+> Task :capacitor-push-notifications:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-push-notifications:mergeReleaseJavaResource UP-TO-DATE
+> Task :capacitor-push-notifications:syncReleaseLibJars UP-TO-DATE
+> Task :capacitor-push-notifications:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :capacitor-share:checkReleaseAarMetadata UP-TO-DATE
+> Task :capacitor-share:stripReleaseDebugSymbols NO-SOURCE
+> Task :capacitor-share:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :capacitor-share:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :capacitor-share:extractReleaseAnnotations UP-TO-DATE
+> Task :capacitor-share:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-share:mergeReleaseJavaResource UP-TO-DATE
+> Task :capacitor-share:syncReleaseLibJars UP-TO-DATE
+> Task :capacitor-share:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :capawesome-capacitor-app-update:checkReleaseAarMetadata UP-TO-DATE
+> Task :capawesome-capacitor-app-update:stripReleaseDebugSymbols NO-SOURCE
+> Task :capawesome-capacitor-app-update:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :capawesome-capacitor-app-update:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :capawesome-capacitor-app-update:extractReleaseAnnotations UP-TO-DATE
+> Task :capawesome-capacitor-app-update:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :capawesome-capacitor-app-update:mergeReleaseJavaResource UP-TO-DATE
+> Task :capawesome-capacitor-app-update:syncReleaseLibJars UP-TO-DATE
+> Task :capawesome-capacitor-app-update:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :capacitor-android:checkReleaseAarMetadata UP-TO-DATE
+> Task :capacitor-android:stripReleaseDebugSymbols NO-SOURCE
+> Task :capacitor-android:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :capacitor-android:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :capacitor-android:extractReleaseAnnotations UP-TO-DATE
+> Task :capacitor-android:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-android:mergeReleaseJavaResource UP-TO-DATE
+> Task :capacitor-android:syncReleaseLibJars UP-TO-DATE
+> Task :capacitor-android:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:stripReleaseDebugSymbols NO-SOURCE
+> Task :capacitor-cordova-android-plugins:copyReleaseJniLibsProjectAndLocalJars
+> Task :capacitor-cordova-android-plugins:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:checkReleaseAarMetadata
+> Task :capacitor-cordova-android-plugins:extractReleaseAnnotations
+> Task :capacitor-cordova-android-plugins:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-android:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :capacitor-android:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :capacitor-app-launcher:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :capacitor-app-launcher:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :capacitor-camera:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :capacitor-camera:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :capacitor-clipboard:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :capacitor-clipboard:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :capacitor-community-admob:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:mergeReleaseJavaResource
+> Task :capacitor-community-admob:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:syncReleaseLibJars
+> Task :capacitor-cordova-android-plugins:bundleReleaseLocalLintAar
+> Task :capacitor-cordova-android-plugins:writeReleaseLintModelMetadata
+> Task :capacitor-device:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :capacitor-device:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :capacitor-geolocation:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :capacitor-geolocation:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :capacitor-network:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :capacitor-network:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :capacitor-preferences:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :capacitor-preferences:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :capacitor-push-notifications:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :capacitor-push-notifications:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :capacitor-share:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :capacitor-share:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :capawesome-capacitor-app-update:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :capawesome-capacitor-app-update:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :capacitor-android:generateReleaseLintVitalModel UP-TO-DATE
+> Task :capacitor-app-launcher:generateReleaseLintVitalModel UP-TO-DATE
+> Task :capacitor-camera:generateReleaseLintVitalModel UP-TO-DATE
+> Task :capacitor-clipboard:generateReleaseLintVitalModel UP-TO-DATE
+> Task :capacitor-community-admob:generateReleaseLintVitalModel UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:generateReleaseLintVitalModel
+> Task :capacitor-device:generateReleaseLintVitalModel UP-TO-DATE
+> Task :capacitor-geolocation:generateReleaseLintVitalModel UP-TO-DATE
+> Task :capacitor-network:generateReleaseLintVitalModel UP-TO-DATE
+> Task :capacitor-preferences:generateReleaseLintVitalModel UP-TO-DATE
+> Task :capacitor-push-notifications:generateReleaseLintVitalModel UP-TO-DATE
+> Task :capacitor-share:generateReleaseLintVitalModel UP-TO-DATE
+> Task :capawesome-capacitor-app-update:generateReleaseLintVitalModel UP-TO-DATE
+> Task :app:parseReleaseIntegrityConfig UP-TO-DATE
+> Task :app:validateSigningRelease UP-TO-DATE
+> Task :app:compileReleaseKotlin
+
+> Task :app:compileReleaseJavaWithJavac
+Note: C:\Users\palin\Desktop\낚시GO\android\app\src\main\java\kr\fishinggo\app\MainActivity.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :app:processReleaseJavaRes UP-TO-DATE
+> Task :app:mergeReleaseJavaResource UP-TO-DATE
+> Task :app:generateReleaseLintVitalReportModel
+> Task :app:expandReleaseArtProfileWildcards
+> Task :capacitor-cordova-android-plugins:lintVitalAnalyzeRelease
+> Task :app:lintVitalAnalyzeRelease
+> Task :app:lintVitalReportRelease
+> Task :app:lintVitalRelease
+> Task :app:minifyReleaseWithR8
+> Task :app:buildReleasePreBundle
+> Task :app:compileReleaseArtProfile
+> Task :app:packageReleaseBundle
+> Task :app:signReleaseBundle
+> Task :app:produceReleaseBundleIdeListingFile
+> Task :app:createReleaseBundleListingFileRedirect UP-TO-DATE
+> Task :app:bundleRelease
+
+[Incubating] Problems report is available at: file:///C:/Users/palin/Desktop/%EB%82%9A%EC%8B%9CGO/android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 2s
+511 actionable tasks: 54 executed, 457 up-to-date
+[5/5] Done!
+
+SUCCESS: app-release.aab (19.1MB)
+Version: 1.4.3 (versionCode 11)
+Path: C:\Users\palin\Desktop\낚시GO\android\app\build\outputs\bundle\release\app-release.aab

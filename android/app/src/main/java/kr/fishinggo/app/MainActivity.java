@@ -40,6 +40,9 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(NativeAdPlugin.class);
         super.onCreate(savedInstanceState);
 
+        // ✅ NO-TITLEBAR (2026-12-06): 어떤 테마가 적용되든 제목 줄(ActionBar)은 숨긴다 — 웹(게임) 상단을 덮지 않게(갤럭시 A23 제보)
+        if (getSupportActionBar() != null) getSupportActionBar().hide();
+
         // ✅ ADMOB-INIT: AdMob SDK 초기화 (광고 로드 전 반드시 호출 필수)
         MobileAds.initialize(this, initializationStatus -> {
             android.util.Log.d("AdMob", "AdMob SDK initialized: " + initializationStatus);
