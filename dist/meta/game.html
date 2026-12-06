@@ -1,6 +1,175 @@
 <!doctype html>
 <html lang="ko"><head><script>window.META_CONFIG={"api": "https://fishinggo-meta.fishinggo.workers.dev/api/meta", "pay": null, "auth": "https://fishing-go-backend.onrender.com"};</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="실제 대한민국 지도와 실제 바다 날씨(파고·바람)로 즐기는 낚시 게임"><meta property="og:type" content="website"><meta property="og:site_name" content="방구석 낚시꾼"><meta property="og:title" content="방구석 낚시꾼 - 진짜 바다 날씨로 즐기는 방구석 낚시"><meta property="og:description" content="실제 대한민국 지도·실제 파고와 바람으로 즐기는 낚시 게임. 낚시GO 아이디로 바로 시작"><meta property="og:image" content="https://www.fishing-go.com/meta/og-banggusuk.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="방구석 낚시꾼 앱 아이콘과 이름"><meta property="og:url" content="https://www.fishing-go.com/meta/game.html"><meta property="og:locale" content="ko_KR"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://www.fishing-go.com/meta/og-banggusuk.png"><link rel="icon" type="image/png" sizes="32x32" href="/meta/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/meta/icon-192.png"><link rel="apple-touch-icon" href="/meta/apple-touch-icon.png"></head><body>
 <title>방구석 낚시꾼</title>
+<script>/* [V203] 다국어(한국어·English·日本語·繁體中文) — 화면·캔버스에 나오는 한글을 언어 사전으로 바꾼다.
+   개발자는 지금처럼 한국어로 쓰면 된다: 빌드 때 i18n_sync가 새·바뀐 문구를 찾아 사전을 채우고,
+   사전에 아직 없는 문구는 서버(/api/meta/i18n)가 기계 번역해 채운다(저장·검수 대기). 한국어 사용자는 아무 작업도 하지 않는다(관찰자 없음). */
+(()=>{'use strict';
+const LANGS=[['ko','한국어'],['en','English'],['ja','日本語'],['zh-TW','繁體中文']],CODES=LANGS.map(x=>x[0]);
+const VER='c636f625b3',LS='fishinggo.meta.lang',LU='fishinggo.meta.unit',LC='fishinggo.meta.i18n.',LM='fishinggo.meta.i18nm.';
+const Hx=/[가-힣ㄱ-ㆎ]/,isH=c=>c>='가'&&c<='힣'||c>='ㄱ'&&c<='ㆎ';
+const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+function norm(c){c=String(c||'');if(CODES.includes(c))return c;const l=c.toLowerCase();
+ if(l.startsWith('ko'))return'ko';if(l.startsWith('ja'))return'ja';if(l.startsWith('zh'))return'zh-TW';/* 간체 사용자도 번체로(본토 버전은 없음) */if(l.startsWith('en'))return'en';return'';}
+function detect(){let q='';try{q=norm(new URLSearchParams(location.search).get('lang'))}catch(e){}if(q){lsS(LS,q);return q}
+ const s=norm(lsG(LS));if(s)return s;const n=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'ko']);
+ for(const x of n){const c=norm(x);if(c)return c}return'en';}
+let lang=detect(),on=lang!=='ko';
+const units=()=>{const u=lsG(LU);if(u==='imp'||u==='met')return u;return'met'};/* 기본은 미터법(한 화면에서 단위가 섞이지 않게) · 설정에서 lb·in·°F 선택 */
+let U=units();
+const D=new Map();let BK=new Map();const cache=new Map();const prot=new Set(),protS=new Set();let protL=[];
+const PH=/\{(\d)\}/;let PP=new Map(),PS=new Map(),PM=[];
+const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function index(){BK=new Map();PP=new Map();PS=new Map();PM=[];
+ for(const k of D.keys()){if(k.length<1)continue;
+  if(PH.test(k)){const parts=k.split(/\{\d\}/),ids=[...k.matchAll(/\{(\d)\}/g)].map(m=>+m[1]);
+   const re=new RegExp('^'+parts.map(esc).join('(.*?)')+'$');const lit=parts.join(''),weak=lit.replace(/[^가-힣]/g,'').length<2;
+   const P={k,re,ids,weak,len:lit.length};const pre=parts[0],suf=parts[parts.length-1];
+   if(pre.length>=1){const c=pre.slice(0,2);let a=PP.get(c);if(!a)PP.set(c,a=[]);a.push(P)}else if(suf.length>=1){const c=suf.slice(-2);let a=PS.get(c);if(!a)PS.set(c,a=[]);a.push(P)}else PM.push(P);continue}
+  const c=k[0];let a=BK.get(c);if(!a)BK.set(c,a=[]);a.push(k)}
+ for(const a of BK.values())a.sort((x,y)=>y.length-x.length);for(const m of[PP,PS])for(const a of m.values())a.sort((x,y)=>y.len-x.len);PM.sort((x,y)=>y.len-x.len);cache.clear();}
+const NUMV=/^[\s\d.,:+\-~%×x/]*$/;
+function pat(t){const cand=[...(PP.get(t.slice(0,2))||[]),...(PP.get(t.slice(0,1))||[]),...(PS.get(t.slice(-2))||[]),...(PS.get(t.slice(-1))||[]),...PM];
+ for(const P of cand){const m=P.re.exec(t);if(!m)continue;const v=m.slice(1);if(P.weak&&!v.every(x=>NUMV.test(x)||x.includes('\uE000')))continue;
+  let o=D.get(P.k),bad=false;for(let i=0;i<P.ids.length;i++){const x=v[i];const y=Hx.test(x)?core(x):x;if(Hx.test(y.replace(/\uE000\d+\uE001/g,''))&&!/\uE000/.test(x)){bad=true;break}o=o.split('{'+P.ids[i]+'}').join(y)}if(bad)continue;return o}/* 자리 값이 다 번역될 때만 이 패턴을 씀 */
+ return null;}
+/* 한 덩어리 번역: 그대로 → 패턴 → ' · ' 로 나눠서 → 부분 치환 */
+function core(x){const t=x.trim();if(!t)return x;const lead=x.slice(0,x.length-x.trimStart().length),tail=x.slice(x.trimEnd().length);
+ if(D.has(t))return lead+D.get(t)+tail;if(!Hx.test(t))return x;
+ const mm=/^(\d{1,2})월$/.exec(t);if(mm&&+mm[1]>=1&&+mm[1]<=12)return lead+(lang==='en'?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+mm[1]-1]:mm[1]+'月')+tail;
+ const p=pat(t);if(p!=null)return lead+p+tail;
+ const sp=/^([·•—:\-]\s*)([\s\S]*?)(\s*[·•—:])?$/.exec(t);if(sp&&(sp[1]||sp[3])&&sp[2]&&sp[2]!==t)return lead+(sp[1]||'')+core(sp[2])+(sp[3]||'')+tail;
+ if(t.includes(' · '))return lead+t.split(' · ').map(core).join(' · ')+tail;
+ if(t.includes(' — '))return lead+t.split(' — ').map(core).join(' — ')+tail;
+ if(/[.!?。] /.test(t)){const ss=t.replace(/([.!?。]) /g,'$1\n').split('\n');if(ss.length>1)return lead+ss.map(core).join(' ')+tail}
+ const r=scan(x),hc=z=>(z.match(/[가-힣]/g)||[]).length;return hc(r)>2?x:r;}/* 반쯤만 바뀌면 뒤섞여 더 읽기 어려움 → 원문 유지(서버 번역을 기다림) */
+const PART=/^(?:은|는|이|가|을|를|의|에|에서|에게|께|로|으로|와|과|도|만|까지|부터|처럼|보다|이나|나|님|씩|째|이에요|예요|이야|야|이라|라|입니다|이며|며|이고|고|요|\()/;
+function okL(x,i,k){if(i===0||!isH(k[0])||!isH(x[i-1]))return true;return PART.test(k)}
+function okR(x,j,k){if(j>=x.length||!isH(k[k.length-1])||!isH(x[j]))return true;return PART.test(x.slice(j,j+4))}
+const JOSA=/^(?:으로|에서|에게|까지|부터|처럼|보다|이나|은|는|이|가|을|를|의|에|도|와|과|로|만)(?![가-힣])/;/* 번역된 말 뒤에 붙은 조사는 버림 */
+const LAT=/[A-Za-z0-9)]/,LAT0=/^[A-Za-z0-9(]/,CJK=/[぀-ヿ㐀-鿿豈-﫿＀-￯]/;
+function scan(x){let o='',i=0;const n=x.length;
+ while(i<n){const ch=x[i],b=BK.get(ch);let hit=null;
+  if(b)for(const k of b){if(k.length>n-i)continue;if(x.startsWith(k,i)&&okL(x,i,k)&&okR(x,i+k.length,k)){if(k.length===1&&isH(k)&&((i>0&&isH(x[i-1]))||(i+1<n&&isH(x[i+1]))))continue;hit=k;break}}
+  if(hit){let t=D.get(hit);if(lang==='en'&&o&&LAT.test(o[o.length-1])&&LAT0.test(t))t=' '+t;o+=t;i+=hit.length;const pm=JOSA.exec(x.slice(i,i+3));if(pm&&isH(hit[hit.length-1]))i+=pm[0].length}else{o+=ch;i++}}
+ return o;}
+function unitConv(s){if(U!=='imp'||!/\d/.test(s))return s;
+ const rg=(re,f,u)=>x=>x.replace(re,(a,v1,sep,v2)=>f(+v1)+sep+f(+v2)+u);s=rg(/(\d+(?:\.\d+)?)(\s?[~–-]\s?)(\d+(?:\.\d+)?)\s?cm\b/g,v=>(v/2.54).toFixed(1),' in')(rg(/(\d+(?:\.\d+)?)(\s?[~–-]\s?)(\d+(?:\.\d+)?)\s?kg\b/g,v=>(v*2.20462).toFixed(v<10?1:0),' lb')(s));
+ return s.replace(/(-?\d+(?:\.\d+)?)\s?kg\b/g,(a,v)=>(+v*2.20462).toFixed(+v<10?1:0)+' lb')
+  .replace(/(-?\d+(?:\.\d+)?)\s?cm\b/g,(a,v)=>(+v/2.54).toFixed(1)+' in')
+  .replace(/(-?\d+(?:\.\d+)?)\s?°C\b/g,(a,v)=>Math.round(+v*9/5+32)+'°F')
+  .replace(/(-?\d+(?:\.\d+)?)\s?m\/s\b/g,(a,v)=>(+v*2.23694).toFixed(+v<10?1:0)+' mph');}
+const miss=new Set(),missSent=new Set();let missT=0;
+function tr(s){if(!on||typeof s!=='string'||!s)return s;if(!Hx.test(s))return U==='imp'?unitConv(s):s;
+ let c=cache.get(s);if(c!==undefined)return c;
+ if(protS.has(s.trim()))return s;let x=s,masks=[];for(const p of protL){if(x.includes(p)){x=x.split(p).join(''+masks.length+'');masks.push(p)}}
+ for(const p of protS){if(!x.includes(p))continue;x=x.replace(new RegExp('(^|[^가-힣])'+esc(p)+'(?=$|[^가-힣]|님|은|는|이|가|을|를|의|에게|와|과|도)','g'),(m,b0)=>{masks.push(p);return b0+'\uE000'+(masks.length-1)+'\uE001'})}
+ const t=x.trim();
+ let o=core(x);
+ if(lang!=='en')o=o.replace(/([぀-ヿ㐀-鿿）」』])\s(?=[぀-ヿ㐀-鿿（「『])/g,'$1');
+ if(Hx.test(o)&&t.length<=200)noteMiss(t);
+ o=o.replace(/(\d+)/g,(a,i)=>masks[+i]);o=unitConv(o);
+ if(cache.size>6000){let n=0;for(const k of cache.keys()){cache.delete(k);if(++n>1500)break}}cache.set(s,o);return o;}
+function noteMiss(t){if(quiet)return;if(/\uE000/.test(t))return;let i=0;t=t.replace(/\d+(?:[.,]\d+)*/g,()=>'{'+(i++)+'}');if(i>4||(t.match(/[가-힣]/g)||[]).length<2||t.length>120)return;if(missSent.has(t)||miss.size>60||missSent.size>500)return;miss.add(t);if(!missT)missT=setTimeout(sendMiss,4000);}
+function api(){try{return(window.META_CONFIG&&window.META_CONFIG.api)||''}catch(e){return''}}
+async function sendMiss(){missT=0;const a=api(),L0=lang;const q=[...miss].slice(0,20);q.forEach(k=>{miss.delete(k);missSent.add(k)});if(!a||!q.length||!navigator.onLine)return;
+ try{const r=await fetch(a+'/i18n',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang:L0,v:VER,q})});if(!r.ok)return;const j=await r.json();
+  const t=j&&j.t;if(!t||L0!==lang)return;let add=0;const m=JP(lsG(LM+L0)||'{}');for(const[k,v]of Object.entries(t)){if(typeof v==='string'&&v&&!Hx.test(v)&&!D.has(k)&&(k.match(/\{\d+\}/g)||[]).sort().join()===(v.match(/\{\d+\}/g)||[]).sort().join()){D.set(k,v);m[k]=v;add++}}
+  if(add){lsS(LM+L0,JSON.stringify(m));index();retranslate()}}catch(e){}
+ if(miss.size)missT=setTimeout(sendMiss,8000);}
+/* 사람이 지은 이름(닉네임·배·펫)은 번역하지 않는다 — 서버 응답에서 모은다 */
+const NK=/^(nick|nickname|boatName|bname|petName|pname|pn|capt|captain|host|owner|by|from|to)$/i,NKO=['owner','hull','uid','email','nick'];/* name 은 배·계정 객체일 때만 */
+function harvest(v,d){if(!v||d>6)return;if(Array.isArray(v)){for(let i=0;i<v.length&&i<600;i++)harvest(v[i],d+1);return}
+ if(typeof v!=='object')return;for(const k in v){const x=v[k];if(typeof x==='string'){if((NK.test(k)||k==='name'&&NKO.some(o=>o in v))&&x.length<=24&&Hx.test(x)&&!D.has(x.trim())&&!prot.has(x)&&!protS.has(x)){if([...x.trim()].length>=3){prot.add(x);protL=[...prot].sort((a,b)=>b.length-a.length)}else protS.add(x.trim());cache.clear()}}else if(x&&typeof x==='object')harvest(x,d+1)}}
+const JP=JSON.parse;JSON.parse=function(t,r){const v=JP.call(this,t,r);if(on&&v&&typeof v==='object'&&typeof t==='string'&&t.length<3e6&&Hx.test(t))try{harvest(v,0)}catch(e){}return v};
+try{const RJ=Response.prototype.json;Response.prototype.json=function(){return RJ.call(this).then(v=>{if(on&&v&&typeof v==='object')try{harvest(v,0)}catch(e){}return v})}}catch(e){}
+/* 화면 글자 */
+const SKIP='script,style,textarea,[translate="no"],.notranslate,[contenteditable="true"]';
+const ATTR=['placeholder','title','aria-label','alt'];
+function skipEl(el){return !el||el.nodeType!==1||!!el.closest(SKIP)}
+const INL=new Set(['B','I','EM','STRONG','SMALL','SPAN','U','SUB','SUP','MARK','S','Q','CITE','ABBR']);
+/* 인라인 태그로 쪼개진 문장: 태그 자리를 {n}으로 둔 '문장 틀'로 통째 번역하고, 태그(요소)는 그대로 둔 채 사이 글자만 바꾼다(게임이 잡고 있는 요소가 살아 있음) */
+const intact=c=>c.__kt&&c.__kt.every(t=>t.parentNode===c);
+function tplBox(n){let c=n.parentElement;if(!c)return null;if(INL.has(c.tagName)&&c.parentElement)c=c.parentElement;if(c===document.body||c.closest(SKIP))return null;
+ if(c.__kn){if(intact(c))return null;c.__kn=c.__kt=undefined}
+ let el=0,h=false;for(const ch of c.childNodes){if(ch.nodeType===1){if(!INL.has(ch.tagName)&&ch.tagName!=='BR')return null;if(ch.querySelector('div,p,ul,ol,li,button,input,select,textarea,table,img,canvas,svg'))return null;el++}else if(ch.nodeType===3){if(Hx.test(ch.data))h=true}else if(ch.nodeType!==8)return null}
+ return el&&h&&el<10?c:null}
+function doTpl(c){const kids=[...c.childNodes].filter(x=>x.nodeType!==8),els=[];let T='';
+ for(const ch of kids){if(ch.nodeType===3)T+=(ch.__ko!==undefined&&ch.data===ch.__w?ch.__ko:ch.data);else{T+='{'+els.length+'}';els.push(ch)}}
+ const T2=T.replace(/\s+/g,' ').trim();if(T2.length>500)return false;
+ quiet=true;let o;try{o=tr(T2)}finally{quiet=false}
+ if(o===T2||Hx.test(o.replace(/\{\d+\}/g,'')))return false;
+ const parts=o.split(/\{(\d+)\}/),used=new Set(),out=[],nt=[];
+ for(let i=0;i<parts.length;i++){if(i%2){const k=+parts[i];if(!els[k]||used.has(k))return false;used.add(k);out.push(els[k])}else if(parts[i]){const t=document.createTextNode(parts[i]);t.__w=parts[i];nt.push(t);out.push(t)}}
+ if(used.size!==els.length)return false;
+ c.__kn=kids;c.__kt=nt;c.replaceChildren(...out);return true}
+let quiet=false;
+const AMB={'열기':{en:'Open',ja:'開く','zh-TW':'打開'}};/* 같은 글자, 다른 뜻: 버튼이면 '열기(열다)', 아니면 어종 '열기' */
+function doText(n){const d=n.data;if(on&&AMB[d.trim()]&&n.parentElement&&n.parentElement.closest('button,[role=button],a,summary')){const o=AMB[d.trim()][lang];if(o&&d!==n.__w){n.__ko=d;n.__w=o;n.data=o}return}if(on&&d!==n.__w&&Hx.test(d)){const c=tplBox(n);if(c&&doTpl(c))return}if(d===n.__w)return;if(!Hx.test(d)&&!(U==='imp'&&/\d\s?(kg|cm|°C|m\/s)/.test(d))){if(n.__ko!==undefined&&d!==n.__w)n.__ko=undefined;return}
+ if(skipEl(n.parentElement))return;n.__ko=d;const o=tr(d);if(o!==d){n.__w=o;n.data=o}else n.__w=undefined;}
+function doAttr(el,a){const v=el.getAttribute(a);if(v==null)return;const w=el.__aw||(el.__aw={}),k=el.__ak||(el.__ak={});if(v===w[a])return;if(!Hx.test(v))return;
+ if(el.closest(SKIP))return;k[a]=v;const o=tr(v);if(o!==v){w[a]=o;el.setAttribute(a,o)}}
+function doVal(el){if(el.tagName==='INPUT'&&/^(button|submit|reset)$/i.test(el.type)){const v=el.value;if(v===el.__vw||!Hx.test(v))return;el.__vk=v;const o=tr(v);if(o!==v){el.__vw=o;el.value=o}}}
+function walk(root){if(!root)return;if(root.nodeType===3){doText(root);return}if(root.nodeType!==1&&root.nodeType!==11)return;if(root.nodeType===1&&root.matches&&root.matches(SKIP))return;
+ const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,{acceptNode:n=>n.nodeType===1&&n.matches(SKIP)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+ const all=[root];let n;while((n=tw.nextNode()))all.push(n);/* 먼저 모으고 처리(처리 중 노드가 바뀌어도 끊기지 않게) */
+ for(const n of all){if(n.nodeType===3){if(n.isConnected)doText(n)}else if(n.nodeType===1){for(const a of ATTR)if(n.hasAttribute(a))doAttr(n,a);doVal(n)}}}
+let mo=null;
+function observe(){if(mo||!document.body)return;mo=new MutationObserver(ms=>{if(!on)return;for(const m of ms){if(m.type==='characterData')doText(m.target);else if(m.type==='attributes'){if(m.attributeName==='value')doVal(m.target);else doAttr(m.target,m.attributeName)}else for(const n of m.addedNodes)walk(n)}});
+ mo.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:[...ATTR,'value']});}
+function restore(){const tw=document.createTreeWalker(document.documentElement,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;
+ const boxes=[];while((n=tw.nextNode())){if(n.nodeType===1&&n.__kn){boxes.push(n);continue}if(n.nodeType===3){if(n.__ko!==undefined&&n.data===n.__w){n.data=n.__ko}n.__w=undefined;n.__ko=undefined}else{if(n.__ak){for(const a in n.__ak)if(n.getAttribute(a)===(n.__aw||{})[a])n.setAttribute(a,n.__ak[a]);n.__ak=n.__aw=undefined}if(n.__vk!==undefined&&n.value===n.__vw){n.value=n.__vk;n.__vk=n.__vw=undefined}}}
+ for(const c of boxes){if(intact(c))c.replaceChildren(...c.__kn);c.__kn=c.__kt=undefined}
+ if(document.title!==undefined&&document.__tko){document.title=document.__tko}}
+function retranslate(){cache.clear();restore();if(on){walk(document.documentElement);doTitle()}}
+function doTitle(){const t=document.querySelector('title');if(!t)return;const v=t.textContent;if(Hx.test(v)){document.__tko=v;t.textContent=tr(v)}}
+/* 캔버스(이름표·사진 카드)·알림창·공유 글 */
+for(const C of [window.CanvasRenderingContext2D,window.OffscreenCanvasRenderingContext2D]){if(!C)continue;const P=C.prototype;for(const f of['fillText','strokeText','measureText']){const o=P[f];if(!o)continue;P[f]=function(t,...a){return o.call(this,on&&typeof t==='string'?tr(t):t,...a)}}}
+for(const f of['alert','confirm','prompt']){const o=window[f];if(typeof o!=='function')continue;window[f]=function(t,...a){return o.call(window,on&&typeof t==='string'?tr(t):t,...a)}}
+try{if(navigator.share){const o=navigator.share.bind(navigator);navigator.share=d=>o(on&&d?{...d,title:tr(d.title),text:tr(d.text)}:d)}}catch(e){}
+try{if(navigator.clipboard&&navigator.clipboard.writeText){const o=navigator.clipboard.writeText.bind(navigator.clipboard);navigator.clipboard.writeText=t=>o(on?tr(t):t)}}catch(e){}
+/* 사전 불러오기: 같은 버전이면 저장본으로 바로(깜빡임 없이), 아니면 i18n/<lang>.json */
+function fill(t){D.clear();for(const k in t)if(typeof t[k]==='string')D.set(k,t[k]);/* 빈 값 = 조사처럼 그 언어에서 없어지는 말 */try{const m=JP(lsG(LM+lang)||'{}');for(const k in m)if(!D.has(k))D.set(k,m[k])}catch(e){}index()}
+function packURL(l){return 'i18n/'+l+'.json?v='+VER}
+async function load(l){const c=lsG(LC+l);if(c){try{const j=JP(c);if(j&&j.v===VER&&j.t)return j.t}catch(e){}}
+ const urls=[packURL(l)];
+ for(const u of urls){try{const r=await fetch(u,{cache:'force-cache'});if(!r.ok)continue;const j=await r.json();if(j&&j.t){for(const x of CODES)if(x!==l)lsS(LC+x,null);lsS(LC+l,JSON.stringify(j));return j.t}}catch(e){}}
+ return null;}
+const FONT={ja:'Noto+Sans+JP:wght@400;700','zh-TW':'Noto+Sans+TC:wght@400;700'};
+function font(){if(!FONT[lang]||document.getElementById('i18nFont'))return;const l=document.createElement('link');l.id='i18nFont';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+FONT[lang]+'&display=swap';(document.head||document.documentElement).appendChild(l)}
+function setHtml(){const h=document.documentElement;h.lang=lang;h.setAttribute('data-lang',lang)}
+let ready=Promise.resolve();
+async function start(){setHtml();if(document.body)syncUI();else document.addEventListener('DOMContentLoaded',syncUI,{once:true});if(!on){document.documentElement.classList.remove('i18nWait');return}
+ document.documentElement.classList.add('i18nWait');font();const t0=setTimeout(()=>document.documentElement.classList.remove('i18nWait'),1500);
+ const t=await load(lang);clearTimeout(t0);
+ if(!t){on=false;lang='ko';setHtml();document.documentElement.classList.remove('i18nWait');return}
+ fill(t);const go=()=>{walk(document.documentElement);doTitle();observe();syncUI();document.documentElement.classList.remove('i18nWait')};
+ if(document.body)go();else document.addEventListener('DOMContentLoaded',go,{once:true});}
+let langTok=0;
+async function setLang(l){l=norm(l)||'ko';if(l===lang&&(on||l==='ko'))return;const tok=++langTok;if(l==='ko'){lsS(LS,l);lang=l;U=units();on=false;cache.clear();restore();setHtml();syncUI();return}
+ const t=await load(l);if(tok!==langTok)return;if(!t){toastMsg('Language pack not available — check your connection');syncUI();return}
+ lsS(LS,l);lang=l;U=units();
+ on=true;fill(t);font();setHtml();observe();restore();walk(document.documentElement);doTitle();syncUI();}
+function setUnit(u){lsS(LU,u);U=u;retranslate();syncUI()}
+function toastMsg(m){try{const t=document.getElementById('toast');if(t){t.textContent=m;t.hidden=false;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}}catch(e){}}
+/* 언어 고르기 버튼(첫 화면 🌐 · 설정) — 언어 이름은 각 나라 글자 그대로(번역하지 않음) */
+function pickHTML(){return '<div class="i18nPick" role="radiogroup" aria-label="Language" translate="no">'+LANGS.map(([c,n])=>'<button type="button" role="radio" data-i18n-lang="'+c+'" aria-checked="'+(c===lang)+'">'+n+'</button>').join('')+'</div>'}
+function unitHTML(){return '<div class="i18nPick" role="radiogroup" aria-label="Units" data-i18n-units>'+[['met','kg · cm · °C'],['imp','lb · in · °F']].map(([c,n])=>'<button type="button" role="radio" data-i18n-unit="'+c+'" aria-checked="'+(c===U)+'" translate="no">'+n+'</button>').join('')+'</div>'}
+function syncUI(){document.querySelectorAll('[data-i18n-lang]').forEach(b=>b.setAttribute('aria-checked',String(b.getAttribute('data-i18n-lang')===lang)));document.querySelectorAll('[data-i18n-unit]').forEach(b=>b.setAttribute('aria-checked',String(b.getAttribute('data-i18n-unit')===U)));
+ const g=document.getElementById('i18nGlobe');if(g)g.querySelector('span').textContent=(LANGS.find(x=>x[0]===lang)||LANGS[0])[1];}
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-i18n-lang],[data-i18n-unit],#i18nGlobe');if(!b)return;
+ if(b.id==='i18nGlobe'){const m=document.getElementById('i18nMenu');if(m){m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden))}return}
+ e.preventDefault();e.stopPropagation();if(b.hasAttribute('data-i18n-lang')){setLang(b.getAttribute('data-i18n-lang'));const m=document.getElementById('i18nMenu');if(m&&b.closest('#i18nMenu'))m.hidden=true}else setUnit(b.getAttribute('data-i18n-unit'));},true);
+/* 게임 코드가 화면 글자를 다시 읽을 때 원문(한국어)을 돌려준다 */
+try{const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,enumerable:d.enumerable,get(){return d.get.call(this)},set(v){this.__h=v;d.set.call(this,v)}})}catch(e){}
+try{const d2=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');Object.defineProperty(Node.prototype,'textContent',{configurable:true,enumerable:d2.enumerable,get(){return d2.get.call(this)},set(v){if(this.__h!==undefined)this.__h=undefined;d2.set.call(this,v)}})}catch(e){}
+function hsrc(el){if(!el)return'';return on&&el.__h!==undefined?el.__h:el.innerHTML}
+function src(el){if(!el)return'';if(!on)return el.textContent;if(el.nodeType===3)return(el.__ko!==undefined&&el.data===el.__w)?el.__ko:el.data;const ks=el.__kn&&intact(el)?el.__kn:el.childNodes;let s='';for(const k of ks)if(k.nodeType===3||k.nodeType===1)s+=src(k);return s}
+window.__I18N={get lang(){return lang},get on(){return on},get units(){return U},tr,src,hsrc,setLang,setUnit,pickHTML,unitHTML,LANGS,VER,miss:()=>[...missSent]};
+start();
+})();
+</script>
+<script>/* [V203] 실행기가 못 뜬 오래된 브라우저에서도 게임이 멈추지 않게 */window.__I18N=window.__I18N||{lang:'ko',on:false,tr:function(x){return x},src:function(e){return e?e.textContent:''},hsrc:function(e){return e?e.innerHTML:''},pickHTML:function(){return''},unitHTML:function(){return''}};</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Black+Han+Sans&family=IBM+Plex+Mono:wght@500&family=Jua&display=swap">
 <script>/* V44-UI 화면 스타일: 밝게(기본) / 어둡게 — 첫 그림 전에 정함 */try{document.documentElement.classList.toggle('thl',localStorage.getItem('fishinggo.meta.theme')!=='dark');}catch(e){document.documentElement.classList.add('thl');}</script>
@@ -1937,6 +2106,23 @@ html #world #hint.hot{background:rgba(255,122,61,.5);border-color:rgba(255,122,6
 .ntpast{margin-top:12px}.ntpast summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--mute);padding:6px 0}
 .ntwarn{color:#e2861d}.ntempty{text-align:center;padding:18px 0}
 .ntpop{width:min(420px,100%)}
+</style><style>html[data-lang=ko] .v39row:has([data-i18n-units]){display:none}</style>
+<style>/* [V203] 다국어: 사전 오기 전 한글 깜빡임 막기(최대 1.5초) · 언어 버튼 · 일본어·번체 글꼴 */
+html.i18nWait body{visibility:hidden}
+.i18nTop{display:flex;justify-content:flex-end;margin:-4px 0 2px}
+#i18nGlobe{border:1px solid rgba(127,140,160,.45);background:transparent;color:inherit;font:inherit;font-size:13px;border-radius:999px;padding:4px 10px;min-height:32px;cursor:pointer}
+#i18nMenu{margin:0 0 8px}
+.i18nPick{display:flex;flex-wrap:wrap;gap:6px}
+.i18nPick button{border:1px solid rgba(127,140,160,.45);background:transparent;color:inherit;font:inherit;font-size:13px;border-radius:999px;padding:5px 11px;min-height:34px;cursor:pointer}
+.i18nPick button[aria-checked=true]{background:#0ea5e9;border-color:#0ea5e9;color:#fff;font-weight:700}
+.i18nNote{font-size:12px;opacity:.8;margin:4px 0 8px}
+html[data-lang=ko] .i18nNote{display:none}
+html[data-lang=ja] body,html[data-lang=ja] body *:not(.mono){font-family:'Noto Sans JP','IBM Plex Sans KR',system-ui,sans-serif}
+html[data-lang=zh-TW] body,html[data-lang=zh-TW] body *:not(.mono){font-family:'Noto Sans TC','IBM Plex Sans KR',system-ui,sans-serif}
+html:not([data-lang=ko]) button,html:not([data-lang=ko]) .tag{overflow-wrap:anywhere}
+html:not([data-lang=ko]) .tiown{font-size:9px;white-space:nowrap;letter-spacing:-.2px}
+.v39row:has(.i18nPick){flex-wrap:wrap;row-gap:6px}.v39row:has(.i18nPick)>.l{flex:1 1 100%}.v39row:has(.i18nPick)>.r{margin-left:0}
+html:not([data-lang=ko]) .v36rgh{flex-wrap:wrap;row-gap:2px}html:not([data-lang=ko]) .v36rgh b{white-space:normal;font-size:.92em;overflow-wrap:anywhere;min-width:0}
 </style>
 <style>/* [V202] 큰 글씨·쉬운 조작·첫 손맛·레벨업 띠 */
 :root{--uiS:1}
@@ -2063,8 +2249,11 @@ html #world #hint.hot{background:rgba(255,122,61,.5);border-color:rgba(255,122,6
 <div id="v202big" hidden>손 떼세요!</div><div id="v202fg" hidden aria-hidden="true">👆</div><div id="v202lv" class="panel" hidden role="status"></div><!-- [V202] -->
 <div id="intro" class="modal">
   <div class="sheet2 panel">
+    <div class="i18nTop" translate="no"><button type="button" id="i18nGlobe" aria-label="Language" aria-expanded="false" aria-controls="i18nMenu">🌐 <span>한국어</span></button></div><div id="i18nMenu" hidden translate="no"><div class="i18nPick" role="radiogroup" aria-label="Language"><button type="button" role="radio" data-i18n-lang="ko" aria-checked="false">한국어</button><button type="button" role="radio" data-i18n-lang="en" aria-checked="false">English</button><button type="button" role="radio" data-i18n-lang="ja" aria-checked="false">日本語</button><button type="button" role="radio" data-i18n-lang="zh-TW" aria-checked="false">繁體中文</button></div></div><!-- [V203] 언어 고르기 -->
     <h2>지금 이 시각, 그 바다로</h2>
     <p class="lead">실제 낚시터 <span id="spotN">153</span>곳, 지금 그곳의 날씨 그대로(바다는 물때까지).<br>같은 곳 사람들과 인사만 나누는 조용한 낚시입니다.</p><!-- [V201] 소개 두 줄로(테스터 10/10 "글이 많다") -->
+    <p class="i18nNote">시간은 모두 한국 시간(KST)이고, 금어기·금지체장은 한국 법 기준입니다.</p><!-- [V203] 외국어일 때만 -->
+    <p class="k v45rate" id="v45introRate" hidden></p><!-- [V203r] 이용등급(앱에서 서버 GAME_RATING이 있을 때) -->
     <div class="v202opts" id="v202opts"><div class="v202szr" role="group" aria-label="글씨 크기"><span>글씨 크기</span><button type="button" data-uis="1" aria-pressed="true"><b style="font-size:14px">가</b><small>보통</small></button><button type="button" data-uis="1.2" aria-pressed="false"><b style="font-size:17px">가</b><small>크게</small></button><button type="button" data-uis="1.5" aria-pressed="false"><b style="font-size:21px">가</b><small>아주 크게</small></button></div><div class="v202tg"><button type="button" id="v202snd" aria-pressed="false">🔔 소리 안내</button><button type="button" id="v202easy" aria-pressed="false">🖐 쉬운 조작</button><button type="button" id="v202lq" aria-pressed="false">🐢 가볍게</button></div></div><!-- [V202] 시작 전에 글씨·소리·쉬운 조작·화질 -->
     <label for="nick">낚시꾼 이름</label>
     <input id="nick" maxlength="24" autocomplete="off">
@@ -7771,7 +7960,7 @@ function vxHelpHTML(){const sg=(k,al)=>v39Seg([true,false].map(v=>'<button type=
    v39Row('진동',canV?sg('vib','진동'):'<span class="k">이 기기에서는 쓸 수 없습니다</span>')+
    v39Row('흔들림 줄이기',sg('calm','흔들림 줄이기'))+
    v39Row('챔질 여유(입질을 더 오래 보여 줌)',sg('easyHook','챔질 여유'))+/* [V201] */
-   v39Row('글씨 크기',v202SzHTML())+v39Row('쉬운 조작(한 번 눌러 던지기 · 빨간 칸 앞에서 감기 멈춤)',sg('easyCtl','쉬운 조작'))+v39Row('위험 경고음·진동(장력이 빨간 칸일 때)',sg('warnSnd','위험 경고음'))+v39Row('어려운 말 풀이',v202GlHTML())+/* [V202] */
+   v39Row('글씨 크기',v202SzHTML())+v39Row('언어',__I18N.pickHTML())+v39Row('단위',__I18N.unitHTML())+/* [V203] */v39Row('쉬운 조작(한 번 눌러 던지기 · 빨간 칸 앞에서 감기 멈춤)',sg('easyCtl','쉬운 조작'))+v39Row('위험 경고음·진동(장력이 빨간 칸일 때)',sg('warnSnd','위험 경고음'))+v39Row('어려운 말 풀이',v202GlHTML())+/* [V202] */
    v39Row('선물 상자 빠르게 열기',sg('gbxFast','선물 상자 빠르게 열기'))+/* V197 */
    '<div class="v39note">소리는 화면을 처음 누른 뒤부터 납니다. 진동은 입질·챔질·줄 터짐·황금 물고기 때 짧게 울립니다.'+(RMQ.matches?' 기기의 \'동작 줄이기\' 설정이 켜져 있어 화면 흔들림은 항상 꺼집니다.':'')+'</div></div>';}
 // C6 #180: 소리 켜기·끄기 — HUD 스피커 버튼·메뉴·M 키
@@ -7825,7 +8014,7 @@ let bitingCls=false;const PRES_SUB={wait:1,bite:1,snag:1};function update(dt){T+
   if(kind==='boat'&&boatG){const by=waveY(0,0,T),bx=waveY(2,0,T)-waveY(-2,0,T),bz=waveY(0,6,T)-waveY(0,-6,T);ENV.boatY=by;boatG.position.y=by;boatG.rotation.z=bx*.12;boatG.rotation.x=-bz*.05;
     if(curTrip&&(state==='idle'||state==='wait')&&performance.now()>tripEnd){tripFinish(tripGone?'gone':'time');return;}
     if(curTrip&&TS&&!tripGone){const lf=tripEnd-performance.now();if(lf<=60e3&&!TS.w60){TS.w60=1;toast('출조가 1분 남았습니다');}if(lf<=10e3&&!TS.w10){TS.w10=1;toast('10초 뒤 귀항합니다'+(state==='fight'?' · 지금 파이팅은 끝까지 할 수 있습니다':''));}}
-    if(curTrip){const left=Math.max(0,tripEnd-performance.now())/1000;const tx=cur.n+' 출항 · 남은 시간 '+Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0')+(TS&&TS.rig>0?' · 채비 손실 '+fmtN(TS.rig)+'P':'')+(TS&&TS.owe>0?' · 랭킹 선비 상환 남은 '+fmtN(TS.owe)+'P':'');if($('#spotSub').textContent!==tx)$('#spotSub').textContent=tx;}}
+    if(curTrip){const left=Math.max(0,tripEnd-performance.now())/1000;const tx=cur.n+' 출항 · 남은 시간 '+Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0')+(TS&&TS.rig>0?' · 채비 손실 '+fmtN(TS.rig)+'P':'')+(TS&&TS.owe>0?' · 랭킹 선비 상환 남은 '+fmtN(TS.owe)+'P':'');if(__I18N.src($('#spotSub'))!==tx)$('#spotSub').textContent=tx;}}
   player.moving=Math.max(0,(player.moving||0)-dt*6);
   const gy=walkFn(p.x,p.z);if(gy!=null)p.y+=(gy-p.y)*Math.min(1,dt*12);if(kind==='boat'&&gy!=null)p.y=gy;
   // 카메라
@@ -8132,7 +8321,7 @@ function missionEvent(c){dayTick();let got=0;const adv=[];RG.miss.forEach(m=>{if
 // C6 #153: 낚은 고기 카드에 퀘스트 진행(또는 미반영), 퀘스트 버튼에 n/3
 function qTags(adv){if(adv==null)return'';if(adv.length)return adv.map(a=>'<span class="tag" style="color:#ffd45a;border-color:#ffd45a">퀘스트 '+esc(a.n)+' '+a.p+'/'+a.goal+'</span>').join('');return RG.miss&&RG.miss.some(m=>!m.done)?'<span class="tag">퀘스트 미반영</span>':'';}
 function qAdvDiff(before){return(RG.miss||[]).map(m=>{const b=before[m.id];const d=MPOOL.find(x=>x.id===m.id)||{n:m.id,goal:1};return b!=null&&m.p>b?{n:d.n,p:m.p,goal:d.goal}:null;}).filter(Boolean);}
-function questBadge(){const n=(RG.miss||[]).filter(m=>m.done).length,L=(RG.miss||[]).length;['#questbtn','#wquestbtn'].forEach(q=>{const b=document.querySelector(q);if(!b)return;let i=b.querySelector('.qbadge');if(!L){if(i)i.remove();return;}if(!i){i=document.createElement('span');i.className='qbadge';b.appendChild(i);}const t=n+'/'+L;if(i.textContent!==t)i.textContent=t;i.classList.toggle('done',n>=L);});}
+function questBadge(){const n=(RG.miss||[]).filter(m=>m.done).length,L=(RG.miss||[]).length;['#questbtn','#wquestbtn'].forEach(q=>{const b=document.querySelector(q);if(!b)return;let i=b.querySelector('.qbadge');if(!L){if(i)i.remove();return;}if(!i){i=document.createElement('span');i.className='qbadge';b.appendChild(i);}const t=n+'/'+L;if(__I18N.src(i)!==t)i.textContent=t;i.classList.toggle('done',n>=L);});}
 // 랭킹: 일간·주간·월간(KST) — 공유 db에 각자 자기 기록만 쓴다
 function periodKeys(at){const d=new Date((at||Date.now())+9*3600e3);const y=d.getUTCFullYear(),mo=d.getUTCMonth()+1,da=d.getUTCDate();
   const t=new Date(Date.UTC(y,mo-1,da));const dow=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-dow+3);const fy=t.getUTCFullYear();const w1=new Date(Date.UTC(fy,0,4));
@@ -8443,12 +8632,12 @@ function goldFx(){if(!scene)return;const on=(state==='fight'&&fishGold&&!(escJ>0
   if(player&&player.fish&&player.fish.visible&&player.A.gold)player.fish.material.emissiveIntensity=.4+.5*Math.abs(Math.sin(T*5));}
 // 결과 카드: 황금 물고기 표시(포인트·경험치는 일반 조과와 같음)
 function goldCard(on,rec){const c=$('#card');c.classList.toggle('gold',!!on);if(!on)return;$('#cardKick').textContent='황금 물고기를 낚았습니다!';
-  $('#cardName').textContent='황금 '+$('#cardName').textContent.replace(/^황금 /,'');
+  $('#cardName').textContent='황금 '+__I18N.src($('#cardName')).replace(/^황금 /,'');
   const t=$('#cardTags');t.querySelectorAll('.gtag').forEach(e=>e.remove());t.insertAdjacentHTML('afterbegin','<span class="tag gtag">칭호 '+GOLD_TITLE+'</span>'+(SRV?'<span class="tag gtag">가방에 보관</span>':'')+'<span class="tag gtag">어록 황금 배지</span><span class="tag gtag">'+(rec===false?'명예의 전당 기록 중…':SRV?'명예의 전당 등록':'개인 기록(이 기기)')+'</span>');
-  const m=$('#cardMeta');if(!m.textContent.startsWith('황금 물고기는'))m.textContent=(SRV?'황금 물고기는 가방에 보관돼요 · 식당 옆 매입소에서 3만~5만P에 팔 수 있어요(팔아도 칭호·기록은 그대로). 잡을 때 포인트·경험치는 일반 조과와 같습니다. ':'황금 물고기는 게임 내 칭호·배지·기록만 주며 포인트·능력치는 일반 조과와 같습니다. ')+'출현 확률 '+GOLD_PCT+'(모두 같음). '+m.textContent;}
+  const m=$('#cardMeta');if(!__I18N.src(m).startsWith('황금 물고기는'))m.textContent=(SRV?'황금 물고기는 가방에 보관돼요 · 식당 옆 매입소에서 3만~5만P에 팔 수 있어요(팔아도 칭호·기록은 그대로). 잡을 때 포인트·경험치는 일반 조과와 같습니다. ':'황금 물고기는 게임 내 칭호·배지·기록만 주며 포인트·능력치는 일반 조과와 같습니다. ')+'출현 확률 '+GOLD_PCT+'(모두 같음). '+__I18N.src(m);}
 // v32 LC2 #236: 서버가 황금을 확인하지 않았거나 기록이 실패하면 카드·이름·그림·안내·손에 든 물고기를 일반으로 되돌림
-function goldUncard(f,cm){const c=$('#card');c.classList.remove('gold');const nm=$('#cardName');nm.textContent=nm.textContent.replace(/^황금 /,'');const t=$('#cardTags');if(t)t.querySelectorAll('.gtag').forEach(e=>e.remove());
-  if($('#cardKick').textContent==='황금 물고기를 낚았습니다!')$('#cardKick').textContent='낚았습니다';const m=$('#cardMeta');if(m.textContent.startsWith('황금 물고기는')){const i=m.textContent.indexOf('(모두 같음). ');if(i>=0)m.textContent=m.textContent.slice(i+'(모두 같음). '.length);}
+function goldUncard(f,cm){const c=$('#card');c.classList.remove('gold');const nm=$('#cardName');nm.textContent=__I18N.src(nm).replace(/^황금 /,'');/* [V203] 원문으로 비교 */const t=$('#cardTags');if(t)t.querySelectorAll('.gtag').forEach(e=>e.remove());
+  if(__I18N.src($('#cardKick'))==='황금 물고기를 낚았습니다!')$('#cardKick').textContent='낚았습니다';const m=$('#cardMeta');if(__I18N.src(m).startsWith('황금 물고기는')){const ms=__I18N.src(m),i=ms.indexOf('(모두 같음). ');if(i>=0)m.textContent=ms.slice(i+'(모두 같음). '.length);}
   try{drawFish($('#fishcv'),f,cm);if(player&&player.A&&player.A.gold)avFish(player,f,cm,(f.min!=null&&cm<=f.min)||!!closedRange(f,0,cur),false);}catch(e){}}
 function goldFish(cv,f,size){const x=cv.getContext('2d'),Wd=cv.width,H=cv.height;x.save();x.globalCompositeOperation='source-atop';const g=x.createLinearGradient(0,0,Wd,H);g.addColorStop(0,'#fff1b0');g.addColorStop(.45,'#ffc53a');g.addColorStop(.7,'#d8961a');g.addColorStop(1,'#ffe48a');x.fillStyle=g;x.globalAlpha=.88;x.fillRect(0,0,Wd,H);x.restore();
   x.save();x.fillStyle='#fff6c8';for(let i=0;i<14;i++){const px=Wd*(.15+.7*((i*37)%100)/100),py=H*(.2+.6*((i*53)%100)/100),r=2+(i%3)*1.5;x.globalAlpha=.6+.4*((i*7)%10)/10;x.beginPath();x.moveTo(px,py-r*2);x.lineTo(px+r*.6,py);x.lineTo(px,py+r*2);x.lineTo(px-r*.6,py);x.closePath();x.fill();}x.restore();}
@@ -8663,9 +8852,9 @@ function setAuto(on,move){if(on===autoOn)return;
     toast('자동 낚시를 켰습니다 · '+modeLong(autoNow()));autoNotify();}
   else{if(SRV)srvAutoSet(false);else{const R=settleLocal(false,'off');if(save.auto&&save.auto.on){autoStop(save.auto,Date.now());persist();}toast(R&&R.n?'자동 낚시를 껐습니다 · 정산 '+R.n+'마리 · +'+fmtN(R.pts)+'P · +'+fmtN(R.xp)+' 경험치':'자동 낚시를 껐습니다');}autoNotify();}
   renderAutoBtn();}
-function renderAutoBtn(){const A=autoNow();const b=$('#autobtn');if(!b)return;const t=autoOn?'자동 ON · '+autoChipTxt(A):'자동';if(b.textContent!==t)b.textContent=t;b.title=autoOn?modeLong(A):'자동 낚시';
+function renderAutoBtn(){const A=autoNow();const b=$('#autobtn');if(!b)return;const t=autoOn?'자동 ON · '+autoChipTxt(A):'자동';if(__I18N.src(b)!==t)b.textContent=t;b.title=autoOn?modeLong(A):'자동 낚시';
   const c=$('#autochip');if(c&&curTrip&&SRV){if(c.hidden)c.hidden=false;const ct=BOATAUTO?'선상':'선상 자동';c.classList.toggle('off',!BOATAUTO);c.classList.remove('full');if(c.dataset.t!==ct){c.dataset.t=ct;c.innerHTML=AUTO_SVG+'<b class="v44an">자동</b><em class="v44ao">'+(BOATAUTO?'ON':'OFF')+'</em><span>'+esc(BOATAUTO?'선상':'선상')+'</span>';c.setAttribute('aria-label',BOATAUTO?'선상 자동 낚시 켜짐 · 끄기':'선상 자동 낚시 켜기(PRO 멤버십)');}}else if(c){if(c.hidden)c.hidden=false;const away=!autoOn&&SRV&&SA&&SA.on&&SA.spot&&cur&&SA.spot!==cur.id;/* V73 다른 낚시터에서 자동 중 */c.classList.toggle('off',!autoOn&&!away);const ct=(away?'다른 곳':autoOn?autoChipTxt(A):'자동')+(A.x2&&isApp()&&!A.pass&&A.adsLeftToday>0?' · 2배':'');if(c.dataset.t!==ct){c.dataset.t=ct;c.innerHTML=AUTO_SVG+'<b class="v44an">자동</b><em class="v44ao">'+(autoOn||away?'ON':'OFF')+'</em><span>'+esc(autoOn||away?ct:ct.replace(/^자동( · )?/,''))+'</span>';/* V44-UI 둥근 자동 버튼 */c.classList.toggle('full',!!(autoOn&&A.full));c.setAttribute('aria-label',autoOn?'자동 낚시 켜짐 · 자세히 보기':away?'다른 낚시터에서 자동 낚시 중 · 자세히 보기':'자동 낚시 켜기');}}
-  const mb=document.querySelector('#menu [data-k="autobtn"]');if(mb&&mb.textContent!==t){mb.textContent=t;mb.classList.toggle('on',!!autoOn);}}
+  const mb=document.querySelector('#menu [data-k="autobtn"]');if(mb&&__I18N.src(mb)!==t){mb.textContent=t;mb.classList.toggle('on',!!autoOn);}}
 $('#autobtn').addEventListener('click',()=>{if(curTrip&&SRV){boatAutoToggle();return;}/* V80: 선상에서는 이 버튼도 선상 자동(PRO)으로 */if(autoOn)openAutoInfo();else setAuto(true);});
 // 자동 낚시를 한 번 던졌을 때의 확률(서버 settleCore·calc.autoRates와 같은 식) — 정산과 시간당 예상에 같이 쓴다
 function autoSim(s,chk){const night=sunPos(s).el<-6;const list=shoreCatch(s,chk.meth,chk.G.term.kind,chk.D*.8,night).filter(x=>x.w>0);const me=chk.G.rod.me;const cyc=AUTO_CYC[me]||60;const sumW=list.reduce((q,b)=>q+b.w,0);
@@ -9562,7 +9751,7 @@ function migOffer(local){const b=$('#netBanner');if(!b||!SRV)return;try{if(local
 // 지도: 포인트별 접속 인원(공개 API)
 async function srvPresence(){if(!SRV||$('#map').hidden||document.hidden)return;/* V193 화면이 꺼져 있으면 확인하지 않음(다시 보이면 바로 한 번) */const r=await net('presence');if(r.s===200&&r.j&&r.j.counts){peerCount=r.j.counts;autoCount=r.j.auto&&typeof r.j.auto==='object'?r.j.auto:{};drawMap();liveNDraw();}}
 /* [V201] 지도에 '지금 N명 낚시 중'(실제 방 접속자 합 · 0이면 숨김). 게스트도 공개 /presence로 1분마다(지도가 보일 때만) */
-function liveNDraw(){const el=$('#liveN');if(!el)return;if(!el.hidden)el.hidden=true;return;/* V202 운영자 요청: 지도 '지금 N명 낚시 중·자동 N명' 표시 숨김(접속 수 집계는 지도 마커용으로 그대로) */let n=0,a=0;for(const k in peerCount)n+=Math.max(0,peerCount[k]|0);for(const k in autoCount)a+=Math.max(0,autoCount[k]|0);const show=n>0;if(el.hidden===show)el.hidden=!show;if(show){const s='지금 '+n+'명 낚시 중'+(a>0?' · 자동 '+a+'명':'');el.title='지금 낚시터에 들어와 있는 사람 '+n+'명'+(a>0?' · 자동 낚시 '+a+'명':'');if(el.textContent!==s)el.textContent=s;}}
+function liveNDraw(){const el=$('#liveN');if(!el)return;if(!el.hidden)el.hidden=true;return;/* V202 운영자 요청: 지도 '지금 N명 낚시 중·자동 N명' 표시 숨김(접속 수 집계는 지도 마커용으로 그대로) */let n=0,a=0;for(const k in peerCount)n+=Math.max(0,peerCount[k]|0);for(const k in autoCount)a+=Math.max(0,autoCount[k]|0);const show=n>0;if(el.hidden===show)el.hidden=!show;if(show){const s='지금 '+n+'명 낚시 중'+(a>0?' · 자동 '+a+'명':'');el.title='지금 낚시터에 들어와 있는 사람 '+n+'명'+(a>0?' · 자동 낚시 '+a+'명':'');if(__I18N.src(el)!==s)el.textContent=s;}}
 let PUBT=0;async function pubPresence(){if(SRV||!NET_API||$('#map').hidden||document.hidden)return;PUBT=Date.now();try{const r=await net('presence');if(r.s===200&&r.j&&r.j.counts&&!SRV){peerCount=r.j.counts;autoCount=r.j.auto&&typeof r.j.auto==='object'?r.j.auto:{};drawMap();liveNDraw();}}catch(e){}}
 
 /* ---- 오류·이용 통계 (서버 모드에서만 전송) ---- */
@@ -9874,14 +10063,19 @@ const V45={rating:null,beta:null,stop:null};
 const V45_NOPAY='시험 기간에는 결제를 받지 않습니다',V45_FREE='시험 기간 무료';
 // 시험용일 때 환불 안내 — 서버 src/index.js BETA_REFUND와 글자까지 같게(서버 시험 28절)
 const V45_BETA_REFUND='시험 기간에는 결제를 받지 않아 유료 상품이 없습니다';
-function v45Prof(p){if(!p||typeof p!=='object')return;V45.subOn=p.subOn===true;/* V83: 등급분류 전에도 운영자가 SUB_ON으로 PRO를 켤 수 있음(이용등급 표시는 GAME_RATING만) */V45.rating=typeof p.rating==='string'&&p.rating.trim()?p.rating.trim().slice(0,40):null;V45.beta=p.beta&&p.beta.on===true?p.beta:null;v45Hud();v45Notice();}
+function v45Prof(p){if(!p||typeof p!=='object')return;V45.subOn=p.subOn===true;/* V83: 등급분류 전에도 운영자가 SUB_ON으로 PRO를 켤 수 있음(이용등급 표시는 GAME_RATING만) */V45.rating=typeof p.rating==='string'&&p.rating.trim()?p.rating.trim().slice(0,40):null;V45.beta=p.beta&&p.beta.on===true?p.beta:null;v45Hud();v45Notice();v45IntroRate();/* [V203r] 첫 화면 이용등급 */}
 function v45Beta(){return!!(SRV&&V45.beta);}
 function v45Date(t){const d=new Date(+t+9*3600e3);return d.getUTCFullYear()+'. '+(d.getUTCMonth()+1)+'. '+d.getUTCDate()+'.';}
 function v45Until(){const B=V45.beta;return B&&+B.until>0?'시험 기간 '+v45Date(B.until)+'까지':'';}
-function v45RateHTML(){return SRV&&V45.rating?'<span class="k v45rate" id="v45rate">이용등급: '+esc(V45.rating)+'</span>':'';}
+/* [V203r] 이용등급은 구글 플레이(IARC·GRAC 승인) 등급분류를 받은 방구석 낚시꾼 앱에서만 표시. 웹·낚시GO 앱은 게임물관리위원회 직접 등급분류 뒤 RATE_WEB=true */
+const RATE_WEB=false;function v45RateOn(){return!!(V45.rating&&(GAME_APP||RATE_WEB));}
+/* [V203r] 로그인 전에도 첫 화면에 이용등급: 앱이면 /health의 rating을 한 번 읽는다(프로필이 오면 프로필 값이 우선) */
+function v45IntroRate(){try{const r=document.getElementById('v45introRate');if(!r)return;const on=v45RateOn();r.hidden=!on;r.textContent=on?'이용등급: '+V45.rating:'';}catch(e){}}
+if((GAME_APP||RATE_WEB)&&NET_API){try{fetch(NET_API+'/health',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof j.rating==='string'&&j.rating.trim()&&!V45.rating){V45.rating=j.rating.trim().slice(0,40);v45IntroRate();}}).catch(()=>{});}catch(e){}}
+function v45RateHTML(){return SRV&&v45RateOn()?'<span class="k v45rate" id="v45rate">이용등급: '+esc(V45.rating)+'</span>':'';}
 function v45NoPayHTML(){return'<button class="mini buy" id="v45nopay" type="button" disabled>'+V45_FREE+'</button>';}
 // 설정 '안전·안내'에 이용등급·시험용 안내
-function v45LegalHTML(){if(!SRV)return'';return(V45.rating?'<p class="src" id="v45rating"><b>이용등급: '+esc(V45.rating)+'</b></p>':'')+(V45.beta?'<p class="src" id="v45betaL"><b>'+esc(V45.beta.notice||'')+'</b>'+' · '+esc(v45Until())+'</p>':'');}
+function v45LegalHTML(){if(!SRV)return'';return(v45RateOn()?'<p class="src" id="v45rating"><b>이용등급: '+esc(V45.rating)+'</b></p>':'')+(V45.beta?'<p class="src" id="v45betaL"><b>'+esc(V45.beta.notice||'')+'</b>'+' · '+esc(v45Until())+'</p>':'');}
 // 낚시터 상태 바(#loc 오른쪽)와 지도 범례 줄에 '시험용 게임물' 표 — 시험용일 때만 · 누르면 안내 창을 다시 연다
 function v45Hud(){const on=v45Beta();document.body.classList.toggle('v45b',on);
   for(const [sel,id] of [['#loc','v45chip'],['#legend .lgbar','v45chipM']]){let c=document.getElementById(id);const host=document.querySelector(sel);if(!c&&on&&host){c=document.createElement('button');c.type='button';c.id=id;c.className='v45chip';c.textContent='시험용 게임물';c.title='시험용 게임물 안내';c.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();v45Notice(true);});host.appendChild(c);}if(c)c.hidden=!on;}}
@@ -10274,7 +10468,7 @@ duBoot();
 /* ===== V156 새 버전 안내 — 서버 /health의 ui(배포된 화면 판)가 이 화면(CLIENT_UI)보다 높으면 '새 버전이 나왔어요' 창.
    켤 때 + 화면으로 돌아올 때(10분에 한 번). 고기와 겨루는 중이면 끝난 뒤. 같은 판은 이 탭에서 한 번만 묻는다
    (새로 고침했는데 아직 캐시가 옛 화면이면 다시 묻지 않음 — 무한 반복 방지). 주소에 ?v=판을 붙여 캐시를 피한다 */
-const CLIENT_UI=202;/* [V202] */
+const CLIENT_UI=203;/* [V202] */
 const UPD={at:0,busy:false};
 function updAsked(v){try{return+(sessionStorage.getItem('fishinggo.meta.uiAsk')||0)>=v;}catch(e){return false;}}
 function updMark(v){try{sessionStorage.setItem('fishinggo.meta.uiAsk',String(v));}catch(e){}}
@@ -13095,9 +13289,9 @@ function trkPlace(toastIn){const T=$('#trk');if(!T||T.hidden||$('#world').hidden
 function trkSync(){const T=$('#trk');if(!T)return;const R=trkRows(),n=R.length,show=!$('#world').hidden&&!!cur&&n>0;if(T.hidden===show)T.hidden=!show;if(!show)return;
   const MAX=innerWidth<=600&&innerHeight>500?2:3/* V39-UI: 휴대폰 세로는 2줄까지(장면을 가리지 않게) */,tu=!!($('#tut')&&!$('#tut').hidden),min=TKU.min&&!tu,sh=tu&&innerHeight<=500;let ri=0;const tpN=R.filter(e=>e.id==='v39tip').length;R.forEach(e=>{const i=e.id==='v39tip'?-1:ri++;e.classList.toggle('trkx',sh?e.id!=='tut'&&e.id!=='wpBan':(tu&&MAX===2&&!TKU.more&&e.id==='v39tip')||(!TKU.more&&i>=MAX));});/* V48-UI rp2: 휴대폰 세로에서 처음 안내가 떠 있는 동안 한 번 안내 카드는 접어 둠(소식에 남아 있음) — 안내 버튼이 잘리지 않게 *//* V39-UI: 처음 한 번 안내 카드는 줄 수에 넣지 않음 *//* V38-verify: 가로 휴대폰(높이 500 이하)에서 처음 안내가 떠 있으면 안내(·월파)만 — 안내 버튼이 잘리지 않게 */
   const nb=!((save&&save.count)>0);if(nb&&!TKU.more&&!sh){const pick=R.find(e=>e.id==='tut')||R.find(e=>e.id!=='v39tip'&&e.id!=='wpBan')||R[0];R.forEach(e=>{if(e.id!=='wpBan')e.classList.toggle('trkx',e!==pick);});}/* [V201] 첫 고기 전에는 카드 하나만(월파 경고는 그대로) — 테스터 10/10 "카드가 겹친다" */
-  T.classList.toggle('min',min);T.classList.toggle('hastut',tu);const N=$('#trkN');if(N.textContent!==String(n))N.textContent=n;
+  T.classList.toggle('min',min);T.classList.toggle('hastut',tu);const N=$('#trkN');if(__I18N.src(N)!==String(n))N.textContent=n;
   const hd=$('#trkHd');hd.setAttribute('aria-expanded',String(!min));hd.setAttribute('aria-label','퀘스트 · 알림 '+n+'개 · '+(min?'펼치기':'접기'));
-  const nbV=nb&&!sh,nbH=nbV?R.filter(e=>e.classList.contains('trkx')).length:0,mo=$('#trkMore'),more=(nbV?(TKU.more?n>1:nbH>0):n-tpN>MAX)&&!min&&!sh;if(mo.hidden===more)mo.hidden=!more;if(more){const t=TKU.more?'접기':'더보기 +'+(nbV?nbH:n-tpN-MAX);if(mo.textContent!==t)mo.textContent=t;mo.setAttribute('aria-expanded',String(TKU.more));}
+  const nbV=nb&&!sh,nbH=nbV?R.filter(e=>e.classList.contains('trkx')).length:0,mo=$('#trkMore'),more=(nbV?(TKU.more?n>1:nbH>0):n-tpN>MAX)&&!min&&!sh;if(mo.hidden===more)mo.hidden=!more;if(more){const t=TKU.more?'접기':'더보기 +'+(nbV?nbH:n-tpN-MAX);if(__I18N.src(mo)!==t)mo.textContent=t;mo.setAttribute('aria-expanded',String(TKU.more));}
   trkPlace();}
 // 하단 독: 받을 보상이 있으면 빨간 점(퀘스트 = 안내·레벨 목표, 어록 = 지역 어록 완성) · 빨간 점이 있는 퀘스트는 목표 탭으로 바로
 function dockSync(){try{const G=v36Goal(),c=!!(G&&G.claim);['#wquestbtn','#questbtn'].forEach(q=>{const b=$(q);if(b)b.classList.toggle('rdot',c&&G.kind!=='region');});['#wdexbtn','#dexbtn'].forEach(q=>{const b=$(q);if(b)b.classList.toggle('rdot',c&&G.kind==='region');});}catch(e){}}
@@ -13111,7 +13305,7 @@ function dockSync(){try{const G=v36Goal(),c=!!(G&&G.claim);['#wquestbtn','#quest
   const ws=()=>ptFit();/* V77 100만 P 이상은 줄여 칸 폭 고정 · V175 잘리면 만 단위 */try{new MutationObserver(ws).observe($('#wallet'),{childList:true,characterData:true,subtree:true});}catch(e){}ws();
   setInterval(trkSync,300);setInterval(dockSync,1000);setTimeout(()=>{trkSync();dockSync();},0);}
 /* V175 강 장면은 맞은편 둑까지 약 44m라 그보다 멀리 못 던진다 — 거리 계수(입질)·발 앞 판정은 이 거리를 최대로 본다(서버 /cast와 같은 식) */const RIVER_REACH=44;function isRiverSpot(s){return!!s&&s.w==='fresh'&&!/호|저수지|댐|늪|제\b|제$/.test(s.n);}function dkD(s,D){return isRiverSpot(s)?Math.min(D,RIVER_REACH):D;}function rvNote(s,D){return isRiverSpot(s)&&D>RIVER_REACH?' <span class="k">· 강폭 때문에 약 50m까지만 날아가요</span>':'';}
-/* V175 보유 포인트: 칸이 좁아 숫자가 잘리면(52…) 'NN.N만'으로 줄여 보여 준다 *//* V176 깜빡임 고침: 늘 전체 숫자에서 시작해 판단(topFit이 줄바꿈을 잴 때도 전체 숫자 기준) → 같은 배치면 같은 결과라 오가지 않음 · 넘치면 NN.N만 → 그래도 넘치면 NN만 */function ptFit(full){const a=$('#wallet'),b=$('#wpt');if(!a||!b)return;const n=+String(a.textContent).replace(/[^0-9]/g,'');const big=n>=1e6?Math.floor(n/1e4).toLocaleString('ko-KR')+'만':null;let t=big||a.textContent;if(b.textContent!==t)b.textContent=t;const ti=a.textContent+'P';if(b.title!==ti)b.title=ti;if(full||n<1e4||!(b.clientWidth>0))return;const over=()=>b.scrollWidth>b.clientWidth+1;if(!over())return;if(!big){b.textContent=(Math.floor(n/1e3)/10).toLocaleString('ko-KR',{maximumFractionDigits:1})+'만';if(!over())return;}b.textContent=Math.floor(n/1e4).toLocaleString('ko-KR')+'만';}
+/* V175 보유 포인트: 칸이 좁아 숫자가 잘리면(52…) 'NN.N만'으로 줄여 보여 준다 *//* V176 깜빡임 고침: 늘 전체 숫자에서 시작해 판단(topFit이 줄바꿈을 잴 때도 전체 숫자 기준) → 같은 배치면 같은 결과라 오가지 않음 · 넘치면 NN.N만 → 그래도 넘치면 NN만 */function ptFit(full){const a=$('#wallet'),b=$('#wpt');if(!a||!b)return;const n=+String(a.textContent).replace(/[^0-9]/g,'');const big=n>=1e6?Math.floor(n/1e4).toLocaleString('ko-KR')+'만':null;let t=big||a.textContent;if(__I18N.src(b)!==t)b.textContent=t;const ti=a.textContent+'P';if(b.title!==ti)b.title=ti;if(full||n<1e4||!(b.clientWidth>0))return;const over=()=>b.scrollWidth>b.clientWidth+1;if(!over())return;if(!big){b.textContent=(Math.floor(n/1e3)/10).toLocaleString('ko-KR',{maximumFractionDigits:1})+'만';if(!over())return;}b.textContent=Math.floor(n/1e4).toLocaleString('ko-KR')+'만';}
 /* ===================== V39-UI: 두 번째 정리 — 접는 칸 · 아이콘 칸 · 처음 안내 카드 · 낚은 고기 카드 · 어록 자세히 · 가방 내구도 =====================
    화면 그리기만 바꾼다(게임 규칙·서버·공유 규칙 블록은 그대로). */
 const V39={dis:{card:false,food:false},tipQ:[]};
@@ -13211,7 +13405,7 @@ function v39Tip(key,text){const t=String(text||'');if(!t)return;const i=t.indexO
 
 /* ---- 2. 낚은 고기 카드: #cardTags(모든 태그 · 자세히 안) → 배지 줄 · +P/+XP 큰 숫자. 태그가 바뀌면(서버 응답·황금·전국 대물) 다시 맞춘다 ---- */
 function v39CardSync(){const T=$('#cardTags'),B=$('#cardBadges'),G=$('#cardBig');if(!T||!B||!G)return;let bd='',p=null,x=null,xm='',pm='',q=0,wait='',kg='';
-  for(const t of T.querySelectorAll('.tag')){const s=t.textContent.trim();let pro=false,m;
+  for(const t of T.querySelectorAll('.tag')){const s=__I18N.src(t).trim();/* [V203] 원문으로 */let pro=false,m;
     if((m=/^\+([\d,]+)P$/.exec(s))){p=m[1];pro=true;}
     else if((m=/^\+([\d,]+) ?(?:XP|경험치)(?: · (.+)| (\(.+\)))?$/.exec(s))){x=m[1];xm=m[2]||m[3]||'';pro=true;}/* V202 태그 글자가 'XP'→'경험치'로 바뀐 뒤 큰 숫자 칸에 경험치가 안 나오던 것 */
     else if(s==='어록 등록'){bd+='<span class="b-dex">'+esc(s)+'</span>';pro=true;}
@@ -13224,9 +13418,9 @@ function v39CardSync(){const T=$('#cardTags'),B=$('#cardBadges'),G=$('#cardBig')
     else if(/^약 /.test(s))kg=s;
     else if(/^퀘스트 /.test(s)&&s!=='퀘스트 미반영')q++;
     t.classList.toggle('v39sr',pro);}
-  if(B.innerHTML!==bd)B.innerHTML=bd;
+  if(__I18N.hsrc(B)!==bd)B.innerHTML=bd;
   const g=(p!=null?'<div class="pt"><b>+'+p+'<small>P</small></b>'+(pm?'<em>'+esc(pm)+'</em>':'')+'</div>':'')+(x!=null?'<div class="xp"><b>+'+x+'<small>XP</small></b>'+(xm?'<em>'+esc(xm)+'</em>':'')+'</div>':'')+(p==null&&x==null&&wait?'<div class="wait">'+esc(wait)+'</div>':'');
-  if(G.innerHTML!==g)G.innerHTML=g;const S=$('#cardMoreS');if(S){const st=[kg,q?'퀘스트 '+q+'개 진행':''].filter(Boolean).join(' · ');if(S.textContent!==st)S.textContent=st;}
+  if(__I18N.hsrc(G)!==g)G.innerHTML=g;const S=$('#cardMoreS');if(S){const st=[kg,q?'퀘스트 '+q+'개 진행':''].filter(Boolean).join(' · ');if(__I18N.src(S)!==st)S.textContent=st;}
   const cm=$('#cardMore');if(cm&&cm.classList.contains('open')!==!!V39.dis.card)v39DisSet(cm,!!V39.dis.card);}
 try{new MutationObserver(()=>{try{v39CardSync();}catch(e){}}).observe($('#cardTags'),{childList:true,subtree:true,characterData:true});}catch(e){}
 
