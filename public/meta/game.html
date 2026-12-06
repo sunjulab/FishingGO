@@ -13189,7 +13189,7 @@ function v39CardSync(){const T=$('#cardTags'),B=$('#cardBadges'),G=$('#cardBig')
     else if(/^퀘스트 /.test(s)&&s!=='퀘스트 미반영')q++;
     t.classList.toggle('v39sr',pro);}
   if(B.innerHTML!==bd)B.innerHTML=bd;
-  const g=(p!=null?'<div class="pt"><b>+'+p+'<small>P</small></b>'+(pm?'<em>'+esc(pm)+'</em>':'')+'</div>':'')+(x!=null?'<div class="xp"><b>+'+x+'<small>경험치</small></b>'+(xm?'<em>'+esc(xm)+'</em>':'')+'</div>':'')+(p==null&&x==null&&wait?'<div class="wait">'+esc(wait)+'</div>':'');
+  const g=(p!=null?'<div class="pt"><b>+'+p+'<small>P</small></b>'+(pm?'<em>'+esc(pm)+'</em>':'')+'</div>':'')+(x!=null?'<div class="xp"><b>+'+x+'<small>XP</small></b>'+(xm?'<em>'+esc(xm)+'</em>':'')+'</div>':'')+(p==null&&x==null&&wait?'<div class="wait">'+esc(wait)+'</div>':'');
   if(G.innerHTML!==g)G.innerHTML=g;const S=$('#cardMoreS');if(S){const st=[kg,q?'퀘스트 '+q+'개 진행':''].filter(Boolean).join(' · ');if(S.textContent!==st)S.textContent=st;}
   const cm=$('#cardMore');if(cm&&cm.classList.contains('open')!==!!V39.dis.card)v39DisSet(cm,!!V39.dis.card);}
 try{new MutationObserver(()=>{try{v39CardSync();}catch(e){}}).observe($('#cardTags'),{childList:true,subtree:true,characterData:true});}catch(e){}
