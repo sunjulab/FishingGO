@@ -10281,6 +10281,10 @@ async function processTossSubscription(sub) {
       const prev = await tossGet(`/v1/payments/orders/${encodeURIComponent(claimed.tossLastOrderId)}`).catch(() => null);
       if (prev && prev.status === 'DONE' && prev.totalAmount === claimed.amount) pay = prev;
     }
+    if (!pay && claimed.lastFailedAt && now - new Date(claimed.lastFailedAt) < 20 * 3600e3) { // 실패 뒤 새 청구는 하루 한 번(매시간 실행돼도 카드 거절을 연달아 세지 않게)
+      await Subscription.updateOne({ _id: sub._id }, { $set: { billingLockAt: null } }).catch(() => { });
+      return;
+    }
     if (!pay) {
       await Subscription.updateOne({ _id: sub._id }, { $set: { tossLastOrderId: orderId } });
       pay = await tossCharge(claimed, { orderId, idem: 'renew-' + orderId });
@@ -10297,7 +10301,7 @@ async function processTossSubscription(sub) {
   // 결제 성공 — 아래 저장이 실패해도 failCount는 올리지 않는다(다음 실행이 직전 주문 DONE을 확인해 이어서 처리)
   try {
     const next = tossNextDate(sub.nextBillingDate, claimed.tossAnchorDay || kstDay(claimed.startedAt || sub.nextBillingDate));
-    await Subscription.updateOne({ _id: sub._id, nextBillingDate: sub.nextBillingDate }, { $set: { nextBillingDate: next, lastBilledAt: now, failCount: 0, lastFailReason: null, billingLockAt: null, tossLastOrderId: null } });
+    await Subscription.updateOne({ _id: sub._id, nextBillingDate: sub.nextBillingDate }, { $set: { nextBillingDate: next, lastBilledAt: now, failCount: 0, lastFailReason: null, lastFailedAt: null, billingLockAt: null, tossLastOrderId: null } });
     const u = await User?.findOne({ $or: [{ email: sub.userId }, { id: sub.userId }] }).lean();
     if (u) {
       const until = new Date(Math.max(next.getTime() + TOSS_GRACE_MS, +new Date(u.subscriptionExpiresAt || 0)));
@@ -10309,6 +10313,16 @@ async function processTossSubscription(sub) {
     (logger?.error || console.error)('[Toss] ⚠️ 결제는 됐으나 저장 실패(다음 실행에서 이어 처리):', sub.userId, e.message);
   }
 }
+
+// ✅ TOSS-BILLING: 무료 인스턴스는 쉬다가 깨어나므로 09:00 한 번만으로는 놓칠 수 있다 → 토스 구독만 매시간 + 시작 1분 뒤에도 확인(잠금·멱등키로 중복 청구 없음)
+async function runTossBillingScheduler() {
+  if (!dbReady || !Subscription || !tossOn()) return;
+  const due = await Subscription.find({ pgProvider: 'tosspayments', status: 'active', nextBillingDate: { $lte: new Date() } }).lean().catch(() => []);
+  for (const sub of due) { await processTossSubscription(sub); await new Promise(r => setTimeout(r, 300)); }
+}
+if (cron) cron.schedule('17 * * * *', () => runTossBillingScheduler().catch(e => (logger?.error || console.error)('[Toss scheduler]', e.message)), { timezone: 'Asia/Seoul' });
+else setInterval(() => runTossBillingScheduler().catch(() => { }), 60 * 60 * 1000);
+setTimeout(() => runTossBillingScheduler().catch(() => { }), 60 * 1000);
 
 // ── API: 빌링키 등록 (최초 카드 등록 + 첫 결제) — JWT 인증 필수 ──────────────
 app.post('/api/payment/billing/register', async (req, res) => {
