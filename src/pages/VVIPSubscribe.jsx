@@ -122,7 +122,8 @@ export default function VVIPSubscribe() {
   const [tossAgree, setTossAgree] = useState(false);
   const [tossSub, setTossSub]     = useState(null);   // { status, nextBillingDate, ... } | null
   const [tossBusy, setTossBusy]   = useState(false);
-  const [tossCanPay, setTossCanPay] = useState(false); // ✅ TOSS-TEST-GUARD: 서버가 허용한 계정만 결제 버튼
+  const [tossCanPay, setTossCanPay] = useState(false);
+  const [tossNudge, setTossNudge] = useState(false); // 동의 안 하고 버튼을 누르면 동의 칸을 깜빡여 알려 줌 // ✅ TOSS-TEST-GUARD: 서버가 허용한 계정만 결제 버튼
   const isMountedRef = useRef(true);       // ✅ BUG-4 FIX: 언마운트 후 setState 호출 방지
   const reconnectTimerRef = useRef(null);  // 재연결 setTimeout ID 저장 (cleanup용)
 
@@ -180,7 +181,7 @@ export default function VVIPSubscribe() {
 
   const handleTossStart = useCallback(async () => {
     if (!user) return addToast('로그인이 필요합니다.', 'error');
-    if (!tossAgree) return addToast('정기결제·환불 안내에 동의해 주세요.', 'info');
+    if (!tossAgree) { setTossNudge(true); setTimeout(() => setTossNudge(false), 1600); return addToast('위의 정기결제·환불 안내에 체크해 주세요.', 'info'); }
     setLoading('BASIC');
     try {
       const r = await apiClient.post('/api/payment/toss/billing/prepare');
@@ -528,9 +529,9 @@ export default function VVIPSubscribe() {
           {view === 'harbor' && <div style={{ fontSize: `calc(11px * var(--fs,1))`, color: 'rgba(200,212,0,0.5)', marginTop: '2px' }}>← 플랜 선택으로 돌아가기</div>}
         </div>
         {/* UCB 상태 뱃지 */}
-        <div style={{ padding: '4px 10px', borderRadius: '20px', fontSize: `calc(10px * var(--fs,1))`, fontWeight: '900', background: UCB_ENABLED ? 'rgba(0,196,140,0.15)' : 'rgba(255,255,255,0.06)', color: UCB_ENABLED ? '#00C48C' : 'rgba(255,255,255,0.3)', border: `1px solid ${UCB_ENABLED ? 'rgba(0,196,140,0.3)' : 'rgba(255,255,255,0.1)'}` }}>
+        {isNative && (<div style={{ padding: '4px 10px', borderRadius: '20px', fontSize: `calc(10px * var(--fs,1))`, fontWeight: '900', background: UCB_ENABLED ? 'rgba(0,196,140,0.15)' : 'rgba(255,255,255,0.06)', color: UCB_ENABLED ? '#00C48C' : 'rgba(255,255,255,0.3)', border: `1px solid ${UCB_ENABLED ? 'rgba(0,196,140,0.3)' : 'rgba(255,255,255,0.1)'}` }}>
           {UCB_ENABLED ? '⚡ UCB 활성' : '🔒 UCB 준비중'}
-        </div>
+        </div>)}
       </div>
 
       {/* ══ 플랜 화면 ══════════════════════════════════════════ */}
@@ -597,9 +598,10 @@ export default function VVIPSubscribe() {
 
                 {/* ✅ TOSS-BILLING: 웹 결제 전 동의(전자상거래법 제17조 제6항 표시) */}
                 {!isNative && plan.key === 'BASIC' && !owned && tossCanPay && (
-                  <label style={{ display: 'flex', gap: '8px', alignItems: 'flex-start', marginBottom: '10px', fontSize: `calc(11px * var(--fs,1))`, color: 'rgba(255,255,255,0.7)', lineHeight: 1.6, cursor: 'pointer' }}>
-                    <input type="checkbox" checked={tossAgree} onChange={e => setTossAgree(e.target.checked)} style={{ marginTop: '3px', flexShrink: 0 }} />
-                    <span>매월 같은 날 9,900원이 등록한 카드로 자동결제되며 언제든 해지할 수 있습니다. 결제 후 7일 이내 요청 시 혜택을 안 썼다면 전액, 썼다면 남은 기간만큼 일할 환불되고, 7일이 지나면 청약철회가 제한됩니다. <a href="/refund.html" target="_blank" rel="noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>환불정책</a>에 동의합니다.</span>
+                  <label style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', marginBottom: '12px', padding: '12px', borderRadius: '12px', fontSize: `calc(11.5px * var(--fs,1))`, color: 'rgba(255,255,255,0.85)', lineHeight: 1.6, cursor: 'pointer',
+                    border: `2px solid ${tossNudge ? '#FF5A5F' : tossAgree ? '#C8D400' : 'rgba(255,255,255,0.35)'}`, background: tossAgree ? 'rgba(200,212,0,0.10)' : 'rgba(255,255,255,0.05)', transition: 'border-color .2s, background .2s' }}>
+                    <input type="checkbox" checked={tossAgree} onChange={e => setTossAgree(e.target.checked)} style={{ width: '22px', height: '22px', marginTop: '1px', flexShrink: 0, accentColor: '#C8D400', cursor: 'pointer' }} />
+                    <span><b style={{ color: '#fff', display: 'block', marginBottom: '2px' }}>{tossAgree ? '✅ 동의했어요' : '👉 여기를 눌러 동의해 주세요'}</b>매월 같은 날 9,900원이 등록한 카드로 자동결제되며 언제든 해지할 수 있습니다. 결제 후 7일 이내 요청 시 혜택을 안 썼다면 전액, 썼다면 남은 기간만큼 일할 환불되고, 7일이 지나면 청약철회가 제한됩니다. <a href="/refund.html" target="_blank" rel="noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>환불정책</a>에 동의합니다.</span>
                   </label>
                 )}
                 {/* ✅ TOSS-BILLING: 토스 정기결제 상태·해지 */}
@@ -626,7 +628,7 @@ export default function VVIPSubscribe() {
                 ) : (
                   <button
                     onClick={() => handlePlanClick(plan.key)}
-                    disabled={owned || isLoading || tossBusy || (plan.key !== 'CAPTAIN' && isNative && !iapReady) || (!isNative && plan.key === 'BASIC' && (!tossAgree || !tossCanPay))}
+                    disabled={owned || isLoading || tossBusy || (plan.key !== 'CAPTAIN' && isNative && !iapReady) || (!isNative && plan.key === 'BASIC' && !tossCanPay)}
                     style={{
                       width: '100%', padding: isNative && !iapReady && plan.key !== 'CAPTAIN' ? '10px 14px 10px' : '14px', borderRadius: '14px', border: 'none',
                       background: isLoading
@@ -638,8 +640,8 @@ export default function VVIPSubscribe() {
                             : 'linear-gradient(135deg,#C8D400,#a8b200)',
                       color: plan.key === 'VVIP' ? '#1A1A2E' : plan.key === 'BASIC' ? '#0A1628' : '#fff',
                       fontSize: `calc(14px * var(--fs,1))`, fontWeight: '950',
-                      cursor: (owned || isLoading || tossBusy || (plan.key !== 'CAPTAIN' && isNative && !iapReady) || (!isNative && plan.key === 'BASIC' && (!tossAgree || !tossCanPay))) ? 'not-allowed' : 'pointer',
-                      opacity: (!isNative && plan.key === 'BASIC' && !tossAgree && !isLoading) ? 0.55 : 1,
+                      cursor: (owned || isLoading || tossBusy || (plan.key !== 'CAPTAIN' && isNative && !iapReady) || (!isNative && plan.key === 'BASIC' && !tossCanPay)) ? 'not-allowed' : 'pointer',
+                      opacity: (!isNative && plan.key === 'BASIC' && !tossAgree && !isLoading) ? 0.8 : 1,
                       overflow: 'hidden', position: 'relative',
                       display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px',
                       boxShadow: `0 4px 16px ${plan.color}33`,
@@ -712,7 +714,6 @@ export default function VVIPSubscribe() {
               · 해지 후에도 기간 만료 전까지 혜택이 유지됩니다.<br />
               · 구독 문의: fishing.go.kr@gmail.com<br />
               · PRO 멤버십 월 9,900원(부가세 포함) · 매월 자동결제 · 결제 1회당 1개월 제공 · 디지털 서비스(배송 없음)<br />
-              · 언제든 해지할 수 있고, 해지하면 다음 결제부터 청구되지 않습니다(남은 기간 혜택 유지).<br />
               · 결제 후 7일 이내 요청 시: 혜택을 안 썼다면 전액, 썼다면 남은 기간만큼 일할 환불됩니다. <a href="/refund.html" style={{ color: 'inherit', textDecoration: 'underline' }}>환불정책 보기</a>
             </div>
           </div>
