@@ -13,7 +13,13 @@ const subscriptionSchema = new mongoose.Schema({
   isTest:          { type: Boolean, default: false },           // 테스트 결제 여부
 
   // ?ы듃??鍮뚮쭅???뺣낫
-  customerUid:     { type: String, trim: true, required: true },           // ?ы듃??customer_uid
+  customerUid:     { type: String, trim: true, required: true },
+  // ✅ TOSS-BILLING: 토스 정기결제
+  tossCustomerKey: { type: String, trim: true, default: null }, // 빌링키 청구에 필요한 customerKey
+  tossAnchorDay:   { type: Number, default: null },             // 결제 기준일(KST 날짜, 말일 처리 기준)
+  tossLastOrderId: { type: String, trim: true, default: null }, // 직전 청구 주문번호(타임아웃 뒤 실제 결제 여부 확인)
+  billingLockAt:   { type: Date, default: null },               // 여러 워커 동시 청구 방지 잠금
+  agreedAt:        { type: Date, default: null },               // 정기결제·환불 동의 시각           // ?ы듃??customer_uid
   pgProvider:      { type: String, trim: true, default: 'kakaopay' },      // 'kakaopay' | 'naverpay' | 'tosspayments'
 
   // 援щ룆 ?곹깭

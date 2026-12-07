@@ -1254,15 +1254,17 @@ app.post('/api/telegram/webhook', async (req, res) => {
 // ✅ IAP 구독 자동 만료 스케줄러 (30분마다 실행)
 // iapExpiresAt이 지난 유저 tier → FREE로 강제 회수 + VVIP 슬롯 해제
 // ✅ IAP-RENEW-CHECK(2026-11-25): Google 기준 구독 상태 — keep(만료일 연장됨) / unknown(확인 실패, 최대 3일까지는 내리지 않음) / 그 외 내림
+// ✅ GAME-IAP(2026-12-07): 방구석 낚시꾼 앱(kr.fishinggo.game)에서 산 PRO 구독도 같은 등급(BUSINESS_LITE). 상품 ID 앞부분으로 앱 패키지를 고른다(사용자가 보낸 패키지 이름은 받지 않음)
+const iapPkgOf = pid => (typeof pid === 'string' && pid.startsWith('kr.fishinggo.game.')) ? 'kr.fishinggo.game' : 'kr.fishinggo.app';
 const iapRenewFail = new Map(); // token → 처음 확인 실패한 시각
-async function iapRenewCheck(token) {
+async function iapRenewCheck(token, productId) {
   const sa = process.env.GOOGLE_PLAY_SERVICE_ACCOUNT;
   if (!sa) return { keep: false };
   try {
     const { google } = require('googleapis');
     const gauth = new google.auth.GoogleAuth({ credentials: JSON.parse(sa), scopes: ['https://www.googleapis.com/auth/androidpublisher'] });
     const ap = google.androidpublisher({ version: 'v3', auth: gauth });
-    const { data: sub } = await ap.purchases.subscriptionsv2.get({ packageName: 'kr.fishinggo.app', token });
+    const { data: sub } = await ap.purchases.subscriptionsv2.get({ packageName: iapPkgOf(productId), token }); // ✅ GAME-IAP
     iapRenewFail.delete(token);
     const li = (sub.lineItems || [])[0] || {};
     const exp = li.expiryTime ? Date.parse(li.expiryTime) : 0;
@@ -1288,13 +1290,13 @@ const runIapExpiryCheck = async () => {
         { iapExpiresAt: { $ne: null, $lt: now } },
         { subscriptionExpiresAt: { $ne: null, $lt: now }, iapExpiresAt: null },
       ],
-    }).select('_id email tier iapExpiresAt subscriptionExpiresAt vvipHarborId iapPurchaseToken').lean();
+    }).select('_id email tier iapExpiresAt subscriptionExpiresAt vvipHarborId iapPurchaseToken iapProductId').lean(); // ✅ GAME-IAP: iapProductId로 앱 패키지 구분
 
     for (const u of expiredUsers) {
       try {
         // ✅ IAP-RENEW-CHECK(2026-11-25): 내리기 전에 Google에 갱신 여부 확인 — 자동 갱신된 구독자가 앱을 안 열어도 등급 유지
         if (u.iapPurchaseToken) {
-          const g = await iapRenewCheck(u.iapPurchaseToken);
+          const g = await iapRenewCheck(u.iapPurchaseToken, u.iapProductId); // ✅ GAME-IAP
           if (g.keep) {
             await User.findByIdAndUpdate(u._id, { $set: { iapExpiresAt: g.expiresAt, iapAutoRenewing: g.autoRenewing, updatedAt: now } });
             (logger?.info || console.log)(`[IAP 갱신 확인] ${u.email} 유지 → 만료 ${g.expiresAt.toISOString()}`);
@@ -3299,6 +3301,7 @@ app.post('/api/payment/google-iap/verify', verifyToken, async (req, res) => {
       'kr.fishinggo.app.lite_monthly': { planId: 'BASIC', tier: 'BUSINESS_LITE', amount: 3300,   label: '베이직(판매종료)', days: 31, legacyOnly: true },
       'kr.fishinggo.app.pro_monthly':  { planId: 'BASIC', tier: 'BUSINESS_LITE', amount: 9900,   label: 'PRO 멤버십', days: 31  }, // ✅ PRO-9900: 화면의 'PRO 멤버십'과 같은 혜택
       'kr.fishinggo.app.vvip_monthly': { planId: 'VVIP',  tier: 'BUSINESS_VIP',  amount: 550000, label: 'VVIP',  days: 31  },
+      'kr.fishinggo.game.pro_monthly': { planId: 'BASIC', tier: 'BUSINESS_LITE', amount: 9900,   label: 'PRO 멤버십', days: 31  }, // ✅ GAME-IAP: 방구석 낚시꾼 앱의 같은 PRO 멤버십
     };
 
     const planInfo = IAP_PLAN_MAP[productId];
@@ -3325,7 +3328,7 @@ app.post('/api/payment/google-iap/verify', verifyToken, async (req, res) => {
     if (serviceAccountJson) {
       try {
         const { google } = require('googleapis');
-        const packageName = 'kr.fishinggo.app';
+        const packageName = iapPkgOf(productId); // ✅ GAME-IAP
         const credentials = JSON.parse(serviceAccountJson);
         const auth = new google.auth.GoogleAuth({
           credentials,
@@ -4563,8 +4566,9 @@ app.post('/api/admin/iap-recover', async (req, res) => {
     'kr.fishinggo.app.lite_monthly': { planId: 'BASIC', tier: 'BUSINESS_LITE', amount: 3300,   label: '베이직(판매종료)' },
     'kr.fishinggo.app.pro_monthly':  { planId: 'BASIC', tier: 'BUSINESS_LITE', amount: 9900,   label: 'PRO 멤버십' },
     'kr.fishinggo.app.vvip_monthly': { planId: 'VVIP',  tier: 'BUSINESS_VIP',  amount: 550000, label: 'VVIP' },
+    'kr.fishinggo.game.pro_monthly': { planId: 'BASIC', tier: 'BUSINESS_LITE', amount: 9900,   label: 'PRO 멤버십(방구석 낚시꾼)' }, // ✅ GAME-IAP
   };
-  const packageName = 'kr.fishinggo.app';
+  const packageName = req.body?.app === 'game' ? 'kr.fishinggo.game' : 'kr.fishinggo.app'; // ✅ GAME-IAP: 방구석 낚시꾼 앱 주문은 { app: 'game' }
   let ap;
   try {
     const { google } = require('googleapis');
@@ -10027,7 +10031,8 @@ async function runBillingScheduler() {
   if (dueList.length > 0) {
     logger.info(`[Scheduler] 정기결제 대상 ${dueList.length}건 처리 시작`);
     for (const sub of dueList) {
-      await processSubscription(sub);
+      if (sub.pgProvider === 'tosspayments') await processTossSubscription(sub); // ✅ TOSS-BILLING
+      else await processSubscription(sub);
       await new Promise(r => setTimeout(r, 300)); // 과부하 방지
     }
   }
@@ -10086,6 +10091,223 @@ if (cron) {
 } else {
   setInterval(runBillingScheduler, 24 * 60 * 60 * 1000); // 24시간 인터벌 폴백
   logger.info('✅ [Billing Scheduler] 인터벌 폴백 자동청구 활성화 (24h)');
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ✅ TOSS-BILLING (2026-12-07): 토스페이먼츠 월 자동결제(빌링) — PRO 멤버십(LITE, 9,900원)만, 웹 전용
+//   흐름: prepare(customerKey) → 화면 requestBillingAuth(카드 등록) → successUrl(authKey) → confirm(빌링키 발급 + 첫 결제)
+//         → 매일 09:00(KST) runBillingScheduler가 nextBillingDate 된 구독을 chargeBilling(→ tossCharge)으로 청구
+//   키: TOSS_SECRET_KEY(서버 환경변수, 코드에 넣지 않음) · 클라이언트 키는 화면(VITE_TOSS_CLIENT_KEY)
+//   등급: 결제 성공 때 subscriptionExpiresAt = 다음 결제일 + 3일(재시도 여유) → 만료 스케줄러(runIapExpiryCheck)가 이 날짜로 회수
+// ══════════════════════════════════════════════════════════════════════════════
+const TOSS_API = 'https://api.tosspayments.com';
+const TOSS_PLAN = 'LITE';
+const TOSS_GRACE_MS = 3 * 24 * 3600 * 1000;
+const tossOn = () => !!process.env.TOSS_SECRET_KEY;
+// ✅ TOSS-TEST-GUARD: 테스트 키(test_sk_)일 때는 지정한 계정만 결제 가능 — 일반 회원이 테스트 카드로 PRO를 받는 것을 막는다
+const tossIsTest = () => String(process.env.TOSS_SECRET_KEY || '').startsWith('test_');
+const tossTestUsers = () => String(process.env.TOSS_TEST_USERS || 'tosstest,sunjulab.k').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+const tossAllowed = tp => !tossIsTest() || isAdminToken(tp) || tossTestUsers().includes(String(tossUid(tp)).toLowerCase());
+const tossAuth = () => ({ username: process.env.TOSS_SECRET_KEY || '', password: '' });
+// customerKey: 회원마다 고정 · 추측 불가(HMAC) · 토스 허용 문자만
+const tossCustomerKeyOf = uid => 'fg_' + crypto.createHmac('sha256', JWT_SECRET + ':toss-ck').update(String(uid)).digest('hex').slice(0, 40);
+// 다음 결제일 = 한 달 뒤 같은 날짜의 한국 시각 0시(그날 09:00 스케줄러가 청구) · 31일 → 짧은 달은 말일
+function tossNextDate(from, anchorDay) { // anchorDay: 결제 기준일(31일 → 2월 28일 뒤 3월 31일로 돌아감)
+  const k = new Date(new Date(from).getTime() + 9 * 3600e3); // KST 벽시계
+  const y = k.getUTCFullYear(), m = k.getUTCMonth(), d = anchorDay || k.getUTCDate();
+  const last = new Date(Date.UTC(y, m + 2, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m + 1, Math.min(d, last)) - 9 * 3600e3);
+}
+const kstDay = t => new Date(new Date(t).getTime() + 9 * 3600e3).getUTCDate();
+const tossOrderId = (kind, uid) => `fg${kind}${Date.now().toString(36)}${crypto.randomBytes(5).toString('hex')}`.slice(0, 64);
+function tossErr(e) {
+  const d = e?.response?.data || {};
+  const err = new Error(d.message || e.message || '토스 결제 오류');
+  err.code = d.code || 'TOSS_ERROR'; err.status = e?.response?.status || 502; return err;
+}
+async function tossPost(path, body, idem) {
+  try {
+    const r = await axios.post(TOSS_API + path, body, { auth: tossAuth(), timeout: 60000, headers: { 'Content-Type': 'application/json', ...(idem ? { 'Idempotency-Key': idem } : {}) } });
+    return r.data;
+  } catch (e) { throw tossErr(e); }
+}
+async function tossGet(path) {
+  try { const r = await axios.get(TOSS_API + path, { auth: tossAuth(), timeout: 60000 }); return r.data; } catch (e) { throw tossErr(e); }
+}
+async function tossCancelPay(paymentKey, reason) {
+  try { await tossPost(`/v1/payments/${encodeURIComponent(paymentKey)}/cancel`, { cancelReason: String(reason).slice(0, 200) }, 'cancel-' + paymentKey); return true; }
+  catch (e) { (logger?.error || console.error)('[Toss] ⚠️ 결제 취소 실패 — 토스 상점관리자에서 직접 취소 필요:', paymentKey, e.message); return false; }
+}
+// 빌링키로 청구 — idem(같은 키면 토스가 15일 동안 같은 응답) → 여러 워커·재시도에서도 이중 청구 없음
+async function tossCharge(sub, { orderId, idem }) {
+  const p = await tossPost(`/v1/billing/${encodeURIComponent(sub.customerUid)}`, {
+    customerKey: sub.tossCustomerKey, amount: sub.amount, orderId, orderName: '낚시GO PRO 멤버십 1개월',
+    customerEmail: /@/.test(sub.userId) ? sub.userId : undefined, customerName: sub.userName || undefined,
+  }, idem);
+  if (p.status !== 'DONE' || p.totalAmount !== sub.amount) {
+    if (p.paymentKey && p.status === 'DONE') await tossCancelPay(p.paymentKey, '금액 불일치 자동 취소');
+    const er = new Error('결제가 완료되지 않았습니다(' + (p.status || '?') + ')'); er.code = 'NOT_DONE'; throw er;
+  }
+  return p;
+}
+const tossUid = tp => tp?.email || tp?.id || '';
+function tossJwt(req) {
+  const auth = req.headers.authorization || '';
+  if (!auth.startsWith('Bearer ')) return null;
+  try { return jwt.verify(auth.slice(7), JWT_SECRET, { algorithms: ['HS256'] }); } catch { return null; }
+}
+const tossBusy = new Set(); // 같은 회원 확인 요청 동시 처리 막기(워커 하나 안)
+
+// 1) 카드 등록 준비 — customerKey만 내려 준다
+app.post('/api/payment/toss/billing/prepare', async (req, res) => {
+  const tp = tossJwt(req); if (!tp) return res.status(401).json({ error: '로그인이 필요합니다.', code: 'AUTH_REQUIRED' });
+  if (!tossOn()) return res.status(503).json({ error: '카드 결제 준비 중입니다.', code: 'TOSS_OFF' });
+  if (!tossAllowed(tp)) return res.status(403).json({ error: '카드 결제는 준비 중입니다. 곧 열릴 예정이에요.', code: 'TOSS_TEST_ONLY' });
+  const uid = tossUid(tp);
+  if (dbReady && Subscription) {
+    const s = await Subscription.findOne({ userId: uid }).lean().catch(() => null);
+    if (s && s.status === 'active' && s.nextBillingDate && new Date(s.nextBillingDate) > new Date()) return res.status(409).json({ error: '이미 정기결제 중입니다.', code: 'ALREADY_SUBSCRIBED' });
+  }
+  res.json({ customerKey: tossCustomerKeyOf(uid), amount: BILLING_PLAN_MAP[TOSS_PLAN].amount, orderName: '낚시GO PRO 멤버십(월 자동결제)' });
+});
+
+// 2) 카드 등록 성공 → 빌링키 발급 + 첫 결제 + 등급 반영
+app.post('/api/payment/toss/billing/confirm', async (req, res) => {
+  const tp = tossJwt(req); if (!tp) return res.status(401).json({ error: '로그인이 필요합니다.', code: 'AUTH_REQUIRED' });
+  if (!tossOn()) return res.status(503).json({ error: '카드 결제 준비 중입니다.', code: 'TOSS_OFF' });
+  if (!tossAllowed(tp)) return res.status(403).json({ error: '카드 결제는 준비 중입니다. 곧 열릴 예정이에요.', code: 'TOSS_TEST_ONLY' });
+  if (!dbReady || !Subscription || !User) return res.status(503).json({ error: '잠시 후 다시 시도해 주세요.', code: 'DB_DOWN' });
+  const uid = tossUid(tp), { authKey, customerKey } = req.body || {};
+  if (typeof authKey !== 'string' || !authKey || authKey.length > 300) return res.status(400).json({ error: '카드 등록 정보가 없습니다.', code: 'BAD_AUTH' });
+  if (customerKey !== tossCustomerKeyOf(uid)) return res.status(403).json({ error: '본인 카드 등록만 처리할 수 있습니다.', code: 'CK_MISMATCH' });
+  if (tossBusy.has(uid)) return res.status(409).json({ error: '처리 중입니다. 잠시만 기다려 주세요.', code: 'BUSY' });
+  tossBusy.add(uid);
+  try {
+    const plan = BILLING_PLAN_MAP[TOSS_PLAN], now = new Date();
+    const old = await Subscription.findOne({ userId: uid }).lean().catch(() => null);
+    if (old && old.status === 'active' && old.nextBillingDate && new Date(old.nextBillingDate) > now) return res.status(409).json({ error: '이미 정기결제 중입니다.', code: 'ALREADY_SUBSCRIBED' });
+    const u = await User.findOne({ $or: [{ email: uid }, { id: uid }] }).lean();
+    if (!u) return res.status(404).json({ error: '회원 정보를 찾을 수 없습니다.', code: 'NO_USER' });
+    if (u.iapExpiresAt && new Date(u.iapExpiresAt) > now && u.iapPurchaseToken) return res.status(409).json({ error: '구글 플레이로 이미 구독 중입니다. 구글 플레이 구독이 끝난 뒤 이용해 주세요.', code: 'ALREADY_IAP' });
+    // 상위 유료 등급(PRO·VVIP)이 아직 유효하면 9,900원 정기결제를 받지 않는다(상위 등급 무상 연장·조기 회수 방지)
+    const hiUntil = Math.max(+new Date(u.subscriptionExpiresAt || 0), +new Date(u.vvipExpiresAt || 0));
+    if (['PRO', 'BUSINESS_VIP'].includes(u.tier) && (!hiUntil || hiUntil > +now)) return res.status(409).json({ error: '이미 더 높은 등급을 이용 중입니다.', code: 'HIGHER_TIER' });
+    // 빌링키 발급(authKey는 한 번만 쓸 수 있음)
+    const bk = await tossPost('/v1/billing/authorizations/issue', { authKey, customerKey });
+    if (!bk || !bk.billingKey) throw Object.assign(new Error('빌링키 발급 실패'), { code: 'NO_BILLING_KEY' });
+    const draft = { userId: uid, userName: u.name || '', amount: plan.amount, customerUid: bk.billingKey, tossCustomerKey: customerKey };
+    const orderId = tossOrderId('F', uid);
+    const pay = await tossCharge(draft, { orderId, idem: 'first-' + orderId });
+    // 이전 구독이 해지돼 남은 기간이 있으면 그 뒤부터 한 달 · 결제 기준일(anchor)은 그 첫 결제일의 날짜
+    const base = old && old.status === 'cancelled' && old.nextBillingDate && new Date(old.nextBillingDate) > now ? new Date(old.nextBillingDate) : now;
+    const anchor = kstDay(base);
+    const next = tossNextDate(base, anchor);
+    const keepTier = ['MASTER', 'CAPTAIN'].includes(u.tier); // 운영자·선장 계정은 등급을 바꾸지 않는다
+    const until = new Date(Math.max(next.getTime() + TOSS_GRACE_MS, +new Date(u.subscriptionExpiresAt || 0)));
+    try {
+      await Subscription.findOneAndUpdate({ userId: uid }, {
+        userId: uid, userName: u.name || '', planId: TOSS_PLAN, tier: plan.tier, amount: plan.amount, isTest: String(process.env.TOSS_SECRET_KEY).startsWith('test_'),
+        customerUid: bk.billingKey, tossCustomerKey: customerKey, pgProvider: 'tosspayments', status: 'active', startedAt: now,
+        nextBillingDate: next, lastBilledAt: now, billingDay: anchor, tossAnchorDay: anchor, failCount: 0, billingLockAt: null, tossLastOrderId: null,
+        lastFailReason: null, cancelledAt: null, cancelReason: null, agreedAt: req.body?.agreedAt ? new Date(Math.min(+new Date(req.body.agreedAt) || +now, +now)) : now,
+      }, { upsert: true, new: true });
+      await User.findByIdAndUpdate(u._id, { $set: { ...(keepTier ? {} : { tier: plan.tier }), subscriptionExpiresAt: until, updatedAt: now,
+        // 만료된 예전 구글 구독 기록은 지운다(만료 검사에서 FREE로 내려가지 않게)
+        ...(u.iapExpiresAt && new Date(u.iapExpiresAt) <= now ? { iapExpiresAt: null, iapPurchaseToken: null, iapProductId: null, iapAutoRenewing: false } : {}) } });
+    } catch (dbErr) {
+      // 돈은 빠졌는데 등급을 못 주는 일을 막는다 — 결제 취소 후 다시 시도하게
+      await tossCancelPay(pay.paymentKey, '서버 저장 실패 자동 취소');
+      (logger?.error || console.error)('[Toss confirm] DB 저장 실패 → 결제 취소', uid, dbErr.message);
+      return res.status(503).json({ error: '처리 중 문제가 생겨 결제를 취소했습니다. 잠시 후 다시 시도해 주세요.', code: 'DB_FAIL_CANCELLED' });
+    }
+    await PaymentHistory?.create({
+      userId: uid, userName: u.name, email: u.email, planId: TOSS_PLAN, tier: plan.tier, pg: 'tosspayments', method: 'billing', pgProvider: 'tosspayments',
+      paymentType: 'billing_first', amount: pay.totalAmount, status: 'paid', imp_uid: pay.paymentKey, merchant_uid: orderId, paidAt: new Date(pay.approvedAt || Date.now()),
+    }).catch(e => (logger?.warn || console.warn)('[Toss] 이력 저장 실패:', e.message));
+    (logger?.info || console.log)(`[Toss] ✅ 정기결제 시작 - ${uid} / ${plan.amount}원 / 다음 ${next.toISOString()}`);
+    res.json({ success: true, tier: keepTier ? u.tier : plan.tier, nextBillingDate: next.toISOString(), amount: plan.amount, card: bk.card?.number || bk.cardNumber || null });
+  } catch (e) {
+    (logger?.warn || console.warn)('[Toss confirm]', uid, e.code || '', e.message);
+    const msg = /^[A-Z_]+$/.test(e.code || '') && e.message ? e.message : '결제를 완료하지 못했습니다.';
+    res.status(e.status && e.status < 500 ? 400 : 502).json({ error: msg, code: e.code || 'TOSS_ERROR' });
+  } finally { tossBusy.delete(uid); }
+});
+
+// 3) 해지 — 다음 결제부터 청구하지 않고, 이미 결제한 기간(다음 결제일)까지 등급 유지
+app.post('/api/payment/toss/billing/cancel', async (req, res) => {
+  const tp = tossJwt(req); if (!tp) return res.status(401).json({ error: '로그인이 필요합니다.', code: 'AUTH_REQUIRED' });
+  if (!dbReady || !Subscription || !User) return res.status(503).json({ error: '잠시 후 다시 시도해 주세요.' });
+  const uid = tossUid(tp);
+  const s = await Subscription.findOne({ userId: uid, pgProvider: 'tosspayments' }).lean().catch(() => null);
+  if (!s || s.status === 'cancelled') return res.status(404).json({ error: '해지할 정기결제가 없습니다.', code: 'NO_SUB' });
+  const end = s.nextBillingDate ? new Date(s.nextBillingDate) : new Date();
+  await Subscription.updateOne({ _id: s._id }, { $set: { status: 'cancelled', cancelledAt: new Date(), cancelReason: String(req.body?.reason || '사용자 해지').slice(0, 100), customerUid: 'deleted' } });
+  // 실패로 멈춘 구독(failed)은 이미 등급이 내려가 있으므로 건드리지 않음
+  if (s.status === 'active') await User.updateOne({ $or: [{ email: uid }, { id: uid }], tier: 'BUSINESS_LITE', iapPurchaseToken: null }, { $set: { subscriptionExpiresAt: end } }).catch(() => { });
+  (logger?.info || console.log)(`[Toss] 해지 - ${uid} / 혜택 ${end.toISOString()}까지`);
+  res.json({ success: true, until: end.toISOString(), message: '해지되었습니다. 다음 결제부터 청구되지 않고, 이미 결제한 기간까지 혜택이 유지됩니다.' });
+});
+
+// 4) 내 토스 정기결제 상태
+app.get('/api/payment/toss/billing/me', async (req, res) => {
+  const tp = tossJwt(req); if (!tp) return res.status(401).json({ error: '로그인이 필요합니다.', code: 'AUTH_REQUIRED' });
+  const canPay = tossOn() && tossAllowed(tp); // ✅ TOSS-TEST-GUARD
+  if (!dbReady || !Subscription) return res.json({ sub: null, on: tossOn(), canPay });
+  const s = await Subscription.findOne({ userId: tossUid(tp), pgProvider: 'tosspayments' }).lean().catch(() => null);
+  res.json({ on: tossOn(), canPay, test: tossIsTest(), sub: s ? { status: s.status, amount: s.amount, nextBillingDate: s.nextBillingDate, lastBilledAt: s.lastBilledAt, failCount: s.failCount || 0, cancelledAt: s.cancelledAt || null } : null });
+});
+
+
+// ── 토스 갱신 청구(스케줄러) — 원자적 선점 + 직전 주문 확인으로 이중 청구 방지, 청구 실패와 저장 실패를 나눔 ──
+async function processTossSubscription(sub) {
+  if (!tossOn() || !dbReady || !Subscription) return;
+  const now = new Date();
+  if (!!sub.isTest !== tossIsTest()) { // ✅ TOSS-TEST-GUARD: 테스트 결제로 만든 구독을 라이브 키로 청구하지 않음(반대도)
+    await Subscription.updateOne({ _id: sub._id, status: 'active' }, { $set: { status: 'cancelled', cancelledAt: now, cancelReason: '테스트/라이브 키 전환' } }).catch(() => { });
+    return;
+  }
+  const attempt = sub.failCount || 0;
+  const due36 = new Date(sub.nextBillingDate).getTime().toString(36);
+  const orderId = `fgR${String(sub._id)}${due36}a${attempt}`.slice(0, 64);
+  // 선점: 아직 active · 같은 결제 예정일 · 잠금 없음(또는 30분 지난 잠금) → 다른 워커·해지와 겹치지 않게
+  const claimed = await Subscription.findOneAndUpdate(
+    { _id: sub._id, status: 'active', nextBillingDate: sub.nextBillingDate, $or: [{ billingLockAt: null }, { billingLockAt: { $exists: false } }, { billingLockAt: { $lt: new Date(now - 30 * 60e3) } }] },
+    { $set: { billingLockAt: now } }, { new: true }).lean().catch(() => null);
+  if (!claimed) return;
+  let pay = null;
+  try {
+    // 직전 시도(타임아웃 등)가 실제로는 결제됐는지 먼저 확인
+    if (claimed.tossLastOrderId) {
+      const prev = await tossGet(`/v1/payments/orders/${encodeURIComponent(claimed.tossLastOrderId)}`).catch(() => null);
+      if (prev && prev.status === 'DONE' && prev.totalAmount === claimed.amount) pay = prev;
+    }
+    if (!pay) {
+      await Subscription.updateOne({ _id: sub._id }, { $set: { tossLastOrderId: orderId } });
+      pay = await tossCharge(claimed, { orderId, idem: 'renew-' + orderId });
+    }
+  } catch (err) {
+    // 결제 실패: 다음 날 다시(새 orderId) · 3번 실패하면 정지하고 BUSINESS_LITE만 회수
+    const failCount = attempt + 1, stop = failCount >= 3;
+    await Subscription.updateOne({ _id: sub._id }, { $set: { status: stop ? 'failed' : 'active', failCount, lastFailedAt: now, lastFailReason: String(err.code || '') + ' ' + err.message, billingLockAt: null } }).catch(() => { });
+    if (stop) await User?.updateOne({ $or: [{ email: sub.userId }, { id: sub.userId }], tier: 'BUSINESS_LITE', iapPurchaseToken: null }, { $set: { tier: 'FREE', subscriptionExpiresAt: null } }).catch(() => { });
+    await PaymentHistory?.create({ userId: sub.userId, userName: sub.userName, planId: sub.planId, tier: sub.tier, pg: 'tosspayments', method: 'billing', pgProvider: 'tosspayments', paymentType: 'billing_auto', amount: sub.amount, status: 'failed', failReason: String(err.message).slice(0, 200) }).catch(() => { });
+    (logger?.warn || console.warn)(`[Toss] ❌ 자동청구 실패(${failCount}회) - ${sub.userId}: ${err.code || ''} ${err.message}`);
+    return;
+  }
+  // 결제 성공 — 아래 저장이 실패해도 failCount는 올리지 않는다(다음 실행이 직전 주문 DONE을 확인해 이어서 처리)
+  try {
+    const next = tossNextDate(sub.nextBillingDate, claimed.tossAnchorDay || kstDay(claimed.startedAt || sub.nextBillingDate));
+    await Subscription.updateOne({ _id: sub._id, nextBillingDate: sub.nextBillingDate }, { $set: { nextBillingDate: next, lastBilledAt: now, failCount: 0, lastFailReason: null, billingLockAt: null, tossLastOrderId: null } });
+    const u = await User?.findOne({ $or: [{ email: sub.userId }, { id: sub.userId }] }).lean();
+    if (u) {
+      const until = new Date(Math.max(next.getTime() + TOSS_GRACE_MS, +new Date(u.subscriptionExpiresAt || 0)));
+      await User.updateOne({ _id: u._id }, { $set: { subscriptionExpiresAt: until, ...(u.tier === 'FREE' ? { tier: BILLING_PLAN_MAP[TOSS_PLAN].tier } : {}) } });
+    }
+    await PaymentHistory?.create({ userId: sub.userId, userName: sub.userName, email: u?.email, planId: sub.planId, tier: sub.tier, pg: 'tosspayments', method: 'billing', pgProvider: 'tosspayments', paymentType: 'billing_auto', amount: pay.totalAmount, status: 'paid', imp_uid: pay.paymentKey, merchant_uid: pay.orderId, paidAt: new Date(pay.approvedAt || Date.now()) }).catch(() => { }); // merchant_uid unique → 중복 기록 안 됨
+    (logger?.info || console.log)(`[Toss] ✅ 자동청구 성공 - ${sub.userId} / ${pay.totalAmount}원 / 다음 ${next.toISOString()}`);
+  } catch (e) {
+    (logger?.error || console.error)('[Toss] ⚠️ 결제는 됐으나 저장 실패(다음 실행에서 이어 처리):', sub.userId, e.message);
+  }
 }
 
 // ── API: 빌링키 등록 (최초 카드 등록 + 첫 결제) — JWT 인증 필수 ──────────────
@@ -10163,7 +10385,7 @@ app.post('/api/payment/billing/register', async (req, res) => {
         { userId },
         {
           userId, userName, planId, tier: plan.tier, amount: plan.amount,
-          customerUid: customer_uid, pgProvider: pgProvider || 'kakaopay',
+          customerUid: customer_uid, pgProvider: ['kakaopay', 'naverpay', 'card'].includes(pgProvider) ? pgProvider : 'kakaopay', // ✅ TOSS-BILLING: 'tosspayments'는 토스 전용 경로만
           status: 'active', startedAt: new Date(),
           nextBillingDate, lastBilledAt: new Date(),
           billingDay, failCount: 0, harborId: harborId || null,
@@ -10249,6 +10471,12 @@ app.delete('/api/payment/subscription/:userId', async (req, res) => {
     if (dbReady && Subscription) {
       const sub = await Subscription.findOne({ userId });
       if (!sub) return res.status(404).json({ error: '구독 정보 없음' });
+      if (sub.pgProvider === 'tosspayments') { // ✅ TOSS-BILLING: 토스 구독은 즉시 FREE로 내리지 않고 이미 결제한 기간까지 유지
+        const end = sub.nextBillingDate ? new Date(sub.nextBillingDate) : new Date();
+        await Subscription.updateOne({ _id: sub._id }, { $set: { status: 'cancelled', cancelledAt: new Date(), cancelReason: reason || '사용자 직접 취소', customerUid: 'deleted' } });
+        if (sub.status === 'active') await User?.updateOne({ $or: [{ email: userId }, { id: userId }], tier: 'BUSINESS_LITE', iapPurchaseToken: null }, { $set: { subscriptionExpiresAt: end } }).catch(() => { });
+        return res.json({ success: true, until: end.toISOString(), message: '해지되었습니다. 이미 결제한 기간까지 혜택이 유지됩니다.' });
+      }
 
       // 포트원 빌링키 삭제 (실서비스)
       if (process.env.PORTONE_API_KEY && sub.customerUid) {

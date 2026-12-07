@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import apiClient from '../api/index';
 import CsInquirySection from '../components/CsInquirySection';
+import BizFooter from '../components/BizFooter'; // ✅ BIZ-FOOTER
 import { RewardGateModal } from '../components/AdUnit';
 import { AdSenseDisplay } from '../components/ads/AdSenseAd';
 import KakaoAdBanner from '../components/KakaoAdBanner';
@@ -635,6 +636,8 @@ export default function DashboardView({
 
         {/* 1:1 고객센터 */}
         <CsInquirySection user={user} isAdmin={isAdmin} pointName={selectedPoint?.name} /> {/* ✅ CS-DM: DM에 '보던 포인트' 첨부 */}
+
+        <BizFooter /> {/* ✅ BIZ-FOOTER: 사업자정보·환불정책 */}
 
         {/* 물때 달력 1시간 이용권 광고 팝업 */}
         {showCalendarAdModal && (

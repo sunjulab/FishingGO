@@ -5,6 +5,8 @@ import { useToastStore } from '../store/useToastStore';
 import apiClient from '../api/index';
 import { initIAP, purchasePlan, restorePurchases, IAP_PRODUCTS, isStoreReady, resetIAP } from '../services/GoogleIAPService';
 import { UCB_ENABLED, openPayplePayment } from '../services/PaypleService';
+import BizFooter from '../components/BizFooter'; // ✅ BIZ-FOOTER
+import { requestTossBillingAuth, TOSS_IS_TEST } from '../services/TossBillingService'; // ✅ TOSS-BILLING
 
 /* ── 항구 목록 ──────────────────────────────────────────────────── */
 const HARBORS_STATIC = [
@@ -116,6 +118,11 @@ export default function VVIPSubscribe() {
   const [showHarborConfirm, setShowHarborConfirm] = useState(false);
 
   const isNative     = !!(window?.Capacitor?.isNativePlatform?.());
+  // ✅ TOSS-BILLING: 웹에서는 토스 카드 월 자동결제(앱은 구글 플레이 결제 그대로)
+  const [tossAgree, setTossAgree] = useState(false);
+  const [tossSub, setTossSub]     = useState(null);   // { status, nextBillingDate, ... } | null
+  const [tossBusy, setTossBusy]   = useState(false);
+  const [tossCanPay, setTossCanPay] = useState(false); // ✅ TOSS-TEST-GUARD: 서버가 허용한 계정만 결제 버튼
   const isMountedRef = useRef(true);       // ✅ BUG-4 FIX: 언마운트 후 setState 호출 방지
   const reconnectTimerRef = useRef(null);  // 재연결 setTimeout ID 저장 (cleanup용)
 
@@ -135,6 +142,67 @@ export default function VVIPSubscribe() {
       if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
     };
   }, []);
+
+  /* ── ✅ TOSS-BILLING: 카드 등록 뒤 돌아왔을 때 확인 + 내 정기결제 상태 ── */
+  const loadTossSub = useCallback(async () => {
+    if (isNative) return;
+    try { const r = await apiClient.get('/api/payment/toss/billing/me'); if (isMountedRef.current) { setTossSub(r.data?.sub || null); setTossCanPay(!!r.data?.canPay); } } catch {}
+  }, [isNative]);
+  useEffect(() => {
+    if (isNative) return;
+    const q = new URLSearchParams(window.location.search);
+    const flag = q.get('toss'), authKey = q.get('authKey'), customerKey = q.get('customerKey');
+    const clean = () => { try { window.history.replaceState(null, '', window.location.pathname); } catch {} };
+    if (flag === 'fail') {
+      clean();
+      if (q.get('code') !== 'PAY_PROCESS_CANCELED' && q.get('code') !== 'USER_CANCEL') addToast(q.get('message') || '카드 등록에 실패했습니다.', 'error');
+      loadTossSub(); return;
+    }
+    if (flag !== 'ok' || !authKey || !customerKey) { loadTossSub(); return; }
+    clean();
+    (async () => {
+      setTossBusy(true);
+      addToast('카드 확인 후 첫 결제를 진행합니다…', 'info');
+      try {
+        let agreedAt = null; try { agreedAt = sessionStorage.getItem('fg.tossAgreedAt'); sessionStorage.removeItem('fg.tossAgreedAt'); } catch {}
+        const r = await apiClient.post('/api/payment/toss/billing/confirm', { authKey, customerKey, agreedAt });
+        addToast(`🎉 PRO 멤버십이 시작되었습니다. 다음 결제일: ${new Date(r.data.nextBillingDate).toLocaleDateString('ko-KR')}`, 'success');
+        try { const me = await apiClient.get('/api/user/me'); if (me.data?.email && isMountedRef.current) setUser(me.data); } catch {}
+      } catch (e) {
+        addToast(e?.response?.data?.error || '결제를 완료하지 못했습니다.', 'error');
+      } finally {
+        if (isMountedRef.current) setTossBusy(false);
+        loadTossSub();
+      }
+    })();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleTossStart = useCallback(async () => {
+    if (!user) return addToast('로그인이 필요합니다.', 'error');
+    if (!tossAgree) return addToast('정기결제·환불 안내에 동의해 주세요.', 'info');
+    setLoading('BASIC');
+    try {
+      const r = await apiClient.post('/api/payment/toss/billing/prepare');
+      try { sessionStorage.setItem('fg.tossAgreedAt', new Date().toISOString()); } catch {}
+      await requestTossBillingAuth({ customerKey: r.data.customerKey, email: user?.email, name: user?.name });
+    } catch (e) {
+      const code = e?.code || e?.response?.data?.code;
+      if (code !== 'USER_CANCEL' && code !== 'PAY_PROCESS_CANCELED') addToast(e?.response?.data?.error || e?.message || '카드 등록을 시작할 수 없습니다.', 'error');
+    } finally {
+      if (isMountedRef.current) setLoading(null);
+    }
+  }, [user, tossAgree, addToast]);
+
+  const handleTossCancel = useCallback(async () => {
+    if (!window.confirm('정기결제를 해지할까요?\n다음 결제부터 청구되지 않고, 이미 결제한 기간까지 혜택은 유지됩니다.')) return;
+    setTossBusy(true);
+    try {
+      const r = await apiClient.post('/api/payment/toss/billing/cancel', { reason: '사용자 해지' });
+      addToast(r.data?.message || '해지되었습니다.', 'success');
+    } catch (e) { addToast(e?.response?.data?.error || '해지하지 못했습니다.', 'error'); }
+    finally { if (isMountedRef.current) setTossBusy(false); loadTossSub(); }
+  }, [addToast, loadTossSub]);
 
   /* ── IAP 초기화 ───────────────────────────────────────────── */
   useEffect(() => {
@@ -347,6 +415,7 @@ export default function VVIPSubscribe() {
 
     if (planKey === 'BASIC' && MEMBERSHIP_PAY_PAUSED) return addToast('결제 준비 중입니다. 조금만 기다려 주세요.', 'info'); // ✅ PAY-PAUSE
     if (!user) return addToast('로그인이 필요합니다.', 'error');
+    if (!isNative && planKey === 'BASIC') return handleTossStart(); // ✅ TOSS-BILLING: 웹은 토스 카드 월 자동결제
     if (!isNative) return addToast('앱에서만 구독 가능합니다.', 'info');
     // ✅ storeReady state로 체크 (모듈 변수 isStoreReady() 대신)
     if (!storeReady) {
@@ -413,7 +482,7 @@ export default function VVIPSubscribe() {
     } else {
       handleIAPPurchase(planKey);
     }
-  }, [user, isNative, addToast, storeReady, setUser, handleIAPPurchase]);
+  }, [user, isNative, addToast, storeReady, setUser, handleIAPPurchase, handleTossStart]);
 
   /* ── IAP 결제 ─────────────────────────────────────────────── */
   const handleRestore = useCallback(async () => {
@@ -478,7 +547,8 @@ export default function VVIPSubscribe() {
 
           {/* 플랜 카드 */}
           {PLANS.map(plan => {
-            const owned   = isPlanOwned(plan.tier);
+            const tossResub = !isNative && plan.key === 'BASIC' && tossSub?.status === 'cancelled'; // ✅ TOSS-BILLING: 해지 뒤 다시 시작(남은 기간 뒤로 이어 결제)
+            const owned   = isPlanOwned(plan.tier) && !tossResub;
             const isLoading = loading === plan.key;
 
             return (
@@ -525,6 +595,25 @@ export default function VVIPSubscribe() {
                   )
                 )}
 
+                {/* ✅ TOSS-BILLING: 웹 결제 전 동의(전자상거래법 제17조 제6항 표시) */}
+                {!isNative && plan.key === 'BASIC' && !owned && tossCanPay && (
+                  <label style={{ display: 'flex', gap: '8px', alignItems: 'flex-start', marginBottom: '10px', fontSize: `calc(11px * var(--fs,1))`, color: 'rgba(255,255,255,0.7)', lineHeight: 1.6, cursor: 'pointer' }}>
+                    <input type="checkbox" checked={tossAgree} onChange={e => setTossAgree(e.target.checked)} style={{ marginTop: '3px', flexShrink: 0 }} />
+                    <span>매월 같은 날 9,900원이 등록한 카드로 자동결제되며 언제든 해지할 수 있습니다. 결제 후 7일 이내 요청 시 혜택을 안 썼다면 전액, 썼다면 남은 기간만큼 일할 환불되고, 7일이 지나면 청약철회가 제한됩니다. <a href="/refund.html" target="_blank" rel="noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>환불정책</a>에 동의합니다.</span>
+                  </label>
+                )}
+                {/* ✅ TOSS-BILLING: 토스 정기결제 상태·해지 */}
+                {!isNative && plan.key === 'BASIC' && tossSub && (tossSub.status === 'active' || tossSub.status === 'cancelled') && (
+                  <div style={{ marginBottom: '10px', fontSize: `calc(11px * var(--fs,1))`, color: 'rgba(255,255,255,0.75)', lineHeight: 1.6 }}>
+                    {tossSub.status === 'active' ? (
+                      <>카드 월 자동결제 중 · 다음 결제일 {tossSub.nextBillingDate ? new Date(tossSub.nextBillingDate).toLocaleDateString('ko-KR') : '-'}{tossSub.failCount > 0 ? ` · 최근 결제 실패 ${tossSub.failCount}회(카드를 확인해 주세요)` : ''}
+                        <button onClick={handleTossCancel} disabled={tossBusy} style={{ marginLeft: '8px', padding: '3px 10px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.3)', background: 'transparent', color: 'rgba(255,255,255,0.8)', fontSize: 'inherit', cursor: 'pointer' }}>해지하기</button>
+                      </>
+                    ) : (
+                      <>정기결제 해지됨 · {tossSub.nextBillingDate ? new Date(tossSub.nextBillingDate).toLocaleDateString('ko-KR') : ''}까지 혜택 유지</>
+                    )}
+                  </div>
+                )}
                 {/* 구매 버튼 — VVIP는 위의 '잔여 항구 구독하기' 버튼으로 통합, 별도 버튼 숨김 */}
                 {owned ? (
                   <div style={{ width: '100%', padding: '13px', borderRadius: '14px', background: `rgba(${plan.color === '#C8D400' ? '200,212,0' : plan.color === '#64B5F6' ? '100,181,246' : '255,215,0'},0.1)`, border: `1px solid ${plan.border}`, textAlign: 'center', color: plan.color, fontWeight: '900', fontSize: `calc(14px * var(--fs,1))` }}>
@@ -537,7 +626,7 @@ export default function VVIPSubscribe() {
                 ) : (
                   <button
                     onClick={() => handlePlanClick(plan.key)}
-                    disabled={owned || isLoading || (plan.key !== 'CAPTAIN' && !iapReady)}
+                    disabled={owned || isLoading || tossBusy || (plan.key !== 'CAPTAIN' && isNative && !iapReady) || (!isNative && plan.key === 'BASIC' && (!tossAgree || !tossCanPay))}
                     style={{
                       width: '100%', padding: isNative && !iapReady && plan.key !== 'CAPTAIN' ? '10px 14px 10px' : '14px', borderRadius: '14px', border: 'none',
                       background: isLoading
@@ -549,7 +638,8 @@ export default function VVIPSubscribe() {
                             : 'linear-gradient(135deg,#C8D400,#a8b200)',
                       color: plan.key === 'VVIP' ? '#1A1A2E' : plan.key === 'BASIC' ? '#0A1628' : '#fff',
                       fontSize: `calc(14px * var(--fs,1))`, fontWeight: '950',
-                      cursor: (owned || isLoading || (plan.key !== 'CAPTAIN' && !iapReady)) ? 'not-allowed' : 'pointer',
+                      cursor: (owned || isLoading || tossBusy || (plan.key !== 'CAPTAIN' && isNative && !iapReady) || (!isNative && plan.key === 'BASIC' && (!tossAgree || !tossCanPay))) ? 'not-allowed' : 'pointer',
+                      opacity: (!isNative && plan.key === 'BASIC' && !tossAgree && !isLoading) ? 0.55 : 1,
                       overflow: 'hidden', position: 'relative',
                       display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px',
                       boxShadow: `0 4px 16px ${plan.color}33`,
@@ -572,6 +662,10 @@ export default function VVIPSubscribe() {
                       <><RefreshCw size={16} style={{ animation: 'spin 1s linear infinite' }} /> 진행 중...</>
                     ) : plan.key === 'CAPTAIN' ? (
                       <>1:1 문의로 신청하기</>
+                    ) : !isNative && plan.key === 'BASIC' && !tossCanPay ? (
+                      <>카드 결제 준비 중</>
+                    ) : !isNative && plan.key === 'BASIC' ? (
+                      <>{tossResub ? '정기결제 다시 시작(남은 기간 뒤부터)' : '카드로 월 9,900원 자동결제 시작'}{TOSS_IS_TEST ? ' (테스트)' : ''}</>
                     ) : !isNative ? (
                       <><Smartphone size={16} /> 앱에서만 구독 가능</>
                     ) : iapReady && storeReady ? (
@@ -592,7 +686,7 @@ export default function VVIPSubscribe() {
           </button>
 
           {/* UCB 준비중 안내 (비활성 시만) */}
-          {!UCB_ENABLED && (
+          {!UCB_ENABLED && isNative && (
             <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '14px', padding: '14px 16px', marginBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
                 <Zap size={14} color="rgba(255,255,255,0.3)" />
@@ -608,12 +702,21 @@ export default function VVIPSubscribe() {
           {/* 구독 안내 */}
           <div style={{ padding: '14px', background: 'rgba(255,255,255,0.02)', borderRadius: '14px', marginBottom: '8px' }}>
             <div style={{ fontSize: `calc(11px * var(--fs,1))`, color: 'rgba(255,255,255,0.25)', lineHeight: 1.7 }}>
+              {isNative ? (<>
               · 구글 플레이 계정으로 자동 결제됩니다.<br />
               · 다음 결제일 24시간 전까지 구글 플레이에서 해지 가능합니다.<br />
+              </>) : (<>
+              · 등록한 카드로 매월 자동 결제됩니다(토스페이먼츠).<br />
+              · 이 화면에서 언제든 해지할 수 있고, 다음 결제일 전날까지 해지하면 다음 결제는 청구되지 않습니다.<br />
+              </>)}
               · 해지 후에도 기간 만료 전까지 혜택이 유지됩니다.<br />
-              · 구독 문의: fishing.go.kr@gmail.com
+              · 구독 문의: fishing.go.kr@gmail.com<br />
+              · PRO 멤버십 월 9,900원(부가세 포함) · 매월 자동결제 · 결제 1회당 1개월 제공 · 디지털 서비스(배송 없음)<br />
+              · 언제든 해지할 수 있고, 해지하면 다음 결제부터 청구되지 않습니다(남은 기간 혜택 유지).<br />
+              · 결제 후 7일 이내 요청 시: 혜택을 안 썼다면 전액, 썼다면 남은 기간만큼 일할 환불됩니다. <a href="/refund.html" style={{ color: 'inherit', textDecoration: 'underline' }}>환불정책 보기</a>
             </div>
           </div>
+          <BizFooter /> {/* ✅ BIZ-FOOTER */}
         </div>
       )}
 
