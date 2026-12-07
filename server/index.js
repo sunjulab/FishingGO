@@ -10127,12 +10127,12 @@ function tossErr(e) {
 }
 async function tossPost(path, body, idem) {
   try {
-    const r = await axios.post(TOSS_API + path, body, { auth: tossAuth(), timeout: 60000, headers: { 'Content-Type': 'application/json', ...(idem ? { 'Idempotency-Key': idem } : {}) } });
+    const r = await axios.post(TOSS_API + path, body, { auth: tossAuth(), timeout: 60000, validateStatus: st => st >= 200 && st < 300, headers: { 'Content-Type': 'application/json', ...(idem ? { 'Idempotency-Key': idem } : {}) } });
     return r.data;
   } catch (e) { throw tossErr(e); }
 }
 async function tossGet(path) {
-  try { const r = await axios.get(TOSS_API + path, { auth: tossAuth(), timeout: 60000 }); return r.data; } catch (e) { throw tossErr(e); }
+  try { const r = await axios.get(TOSS_API + path, { auth: tossAuth(), timeout: 60000, validateStatus: st => st >= 200 && st < 300 }); return r.data; } catch (e) { throw tossErr(e); }
 }
 async function tossCancelPay(paymentKey, reason) {
   try { await tossPost(`/v1/payments/${encodeURIComponent(paymentKey)}/cancel`, { cancelReason: String(reason).slice(0, 200) }, 'cancel-' + paymentKey); return true; }
@@ -10194,7 +10194,7 @@ app.post('/api/payment/toss/billing/confirm', async (req, res) => {
     if (['PRO', 'BUSINESS_VIP'].includes(u.tier) && (!hiUntil || hiUntil > +now)) return res.status(409).json({ error: '이미 더 높은 등급을 이용 중입니다.', code: 'HIGHER_TIER' });
     // 빌링키 발급(authKey는 한 번만 쓸 수 있음)
     const bk = await tossPost('/v1/billing/authorizations/issue', { authKey, customerKey });
-    if (!bk || !bk.billingKey) throw Object.assign(new Error('빌링키 발급 실패'), { code: 'NO_BILLING_KEY' });
+    if (!bk || !bk.billingKey) throw Object.assign(new Error((bk && bk.message) || '빌링키 발급 실패'), { code: (bk && bk.code) || 'NO_BILLING_KEY', status: 400 });
     const draft = { userId: uid, userName: u.name || '', amount: plan.amount, customerUid: bk.billingKey, tossCustomerKey: customerKey };
     const orderId = tossOrderId('F', uid);
     const pay = await tossCharge(draft, { orderId, idem: 'first-' + orderId });
