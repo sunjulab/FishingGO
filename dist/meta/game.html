@@ -6,7 +6,7 @@
    사전에 아직 없는 문구는 서버(/api/meta/i18n)가 기계 번역해 채운다(저장·검수 대기). 한국어 사용자는 아무 작업도 하지 않는다(관찰자 없음). */
 (()=>{'use strict';
 const LANGS=[['ko','한국어'],['en','English'],['ja','日本語'],['zh-TW','繁體中文']],CODES=LANGS.map(x=>x[0]);
-const VER='9cced5a4e8',LS='fishinggo.meta.lang',LU='fishinggo.meta.unit',LC='fishinggo.meta.i18n.',LM='fishinggo.meta.i18nm.';
+const VER='740e5e0e7e',LS='fishinggo.meta.lang',LU='fishinggo.meta.unit',LC='fishinggo.meta.i18n.',LM='fishinggo.meta.i18nm.';
 const Hx=/[가-힣ㄱ-ㆎ]/,isH=c=>c>='가'&&c<='힣'||c>='ㄱ'&&c<='ㆎ';
 const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 function norm(c){c=String(c||'');if(CODES.includes(c))return c;const l=c.toLowerCase();
@@ -2106,6 +2106,7 @@ html #world #hint.hot{background:rgba(255,122,61,.5);border-color:rgba(255,122,6
 .ntpast{margin-top:12px}.ntpast summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--mute);padding:6px 0}
 .ntwarn{color:#e2861d}.ntempty{text-align:center;padding:18px 0}
 .ntpop{width:min(420px,100%)}
+/* [V204d] PRO 창 브랜드 줄 */#proM .proBrand{font-size:13px;font-weight:800;color:#1e5aa8;letter-spacing:.02em;margin:0 0 2px}
 </style><style>html[data-lang=ko] .v39row:has([data-i18n-units]){display:none}</style>
 <style>/* [V203] 다국어: 사전 오기 전 한글 깜빡임 막기(최대 1.5초) · 언어 버튼 · 일본어·번체 글꼴 */
 html.i18nWait body{visibility:hidden}
@@ -9662,11 +9663,11 @@ function proBenHTML(){return'<ul class="proben">'+proBenList().map(t=>'<li>'+t+'
 function proInApp(){try{return window.parent&&window.parent!==window;}catch(e){return false;}}
 function proStepsHTML(){if(GAME_APP&&gsubOn())return'<div class="prosteps"><b>구독 방법</b><ol><li><b>아래 버튼으로 구글 플레이 결제</b><small>월 9,900원 · 자동 갱신</small></li><li><b>결제가 끝나면 바로 적용</b><small>낚시GO에서도 같은 PRO로 적용돼요</small></li><li><b>해지는 언제든</b><small>구글 플레이 › 결제 및 정기 결제에서 「정기 결제 취소」</small></li></ol></div>';/* [V204] */return'<div class="prosteps"><b>구독 방법</b><ol><li><b>낚시GO 앱에 로그인</b><small>게임과 같은 아이디</small></li><li><b>멤버십 메뉴에서 PRO 구독</b><small>구글 플레이 결제 · 월 9,900원 · 자동 갱신</small></li><li><b>게임으로 돌아오면 바로 적용</b><small>다시 로그인할 필요 없어요</small></li></ol></div>';}
 function proModal(kind,o){o=o||{};const capH=proVals().fh;
-  const T={cap:'오늘 무료 자동 낚시가 끝났어요',trial:'PRO 3일 체험이 끝났어요',dayEnd:'PRO 하루 체험이 끝났어요',monthEnd:'PRO 한 달이 끝났어요',tag:'PRO 멤버십이란?',shop:'낚시GO PRO 멤버십'}[kind]||'낚시GO PRO 멤버십';
+  const T={cap:'오늘 무료 자동 낚시가 끝났어요',trial:'PRO 3일 체험이 끝났어요',dayEnd:'PRO 하루 체험이 끝났어요',monthEnd:'PRO 한 달이 끝났어요',tag:'PRO 멤버십이란?',shop:'PRO 멤버십'}[kind]||'PRO 멤버십';/* [V204d] 위에 '방구석 낚시꾼 × 낚시GO' 줄을 따로 */
   const lead={cap:'오늘 쓸 수 있는 무료 자동 낚시 <b>'+capH+'시간</b>을 다 썼어요. 내일 0시(한국 시간)에 다시 채워져요.',trial:'지금부터는 무료(자동 낚시 하루 '+capH+'시간)로 돌아가요. 자동 결제는 없었어요.',dayEnd:'출석 보상 PRO 하루가 끝나 무료(자동 낚시 하루 '+capH+'시간)로 돌아가요. 결제는 없었어요.',monthEnd:'PRO 한 달(쿠폰)이 끝나 무료(자동 낚시 하루 '+capH+'시간)로 돌아가요. 자동으로 결제되지 않아요. 계속 쓰려면 아래 <b>제보·문의</b>로 PRO 한 달을 다시 신청해 주세요.',tag:'<b>'+esc(o.nick||'')+'</b>님은 낚시GO PRO 회원이에요. 월 9,900원이면 이렇게 달라져요.',shop:'월 9,900원 · 자동 갱신'}[kind]||'';
   const bar='<div class="probar" aria-label="하루 자동 낚시 시간 비교"><div><span>무료</span><i><b style="width:'+Math.round(capH/24*100)+'%;background:#9aa7b0"></b></i><span>'+capH+'시간</span></div><div><span>PRO</span><i><b style="width:100%;background:#2fa866"></b></i><span>24시간</span></div></div>';
   const m=uiBox('proM','modal','');m.classList.add('proM');
-  m.innerHTML='<div class="sheet2 panel" role="dialog" aria-modal="true" aria-labelledby="proMT" style="width:min(460px,100%);box-sizing:border-box;max-height:92vh;overflow:auto"><h2 id="proMT">'+T+'</h2>'+(lead?'<p class="proLead">'+lead+'</p>':'')+(kind==='cap'?proIfHTML(capH):'')+(kind==='cap'||kind==='trial'||kind==='dayEnd'||kind==='monthEnd'?bar:'')+(kind==='trial'||kind==='dayEnd'||kind==='monthEnd'?'<p class="proLead" style="font-weight:700">PRO를 계속 쓰면</p>':'')+proBenHTML()+(kind==='monthEnd'?'':proStepsHTML())
+  m.innerHTML='<div class="sheet2 panel" role="dialog" aria-modal="true" aria-labelledby="proMT" style="width:min(460px,100%);box-sizing:border-box;max-height:92vh;overflow:auto"><div class="proBrand">방구석 낚시꾼 × 낚시GO</div><h2 id="proMT">'+T+'</h2>'+(lead?'<p class="proLead">'+lead+'</p>':'')+(kind==='cap'?proIfHTML(capH):'')+(kind==='cap'||kind==='trial'||kind==='dayEnd'||kind==='monthEnd'?bar:'')+(kind==='trial'||kind==='dayEnd'||kind==='monthEnd'?'<p class="proLead" style="font-weight:700">PRO를 계속 쓰면</p>':'')+proBenHTML()+(kind==='monthEnd'?'':proStepsHTML())
    +(kind==='monthEnd'?'<div class="row" style="gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="chgbtn" id="proNoB" type="button">무료로 계속할게요</button><button class="chgbtn pay" id="proCtB" type="button">제보·문의</button></div>'/* V174 쿠폰으로 산 한 달: 다시 신청은 문의로 */:!proInApp()&&!(GAME_APP&&gsubOn())/* [V204] */?'<div class="row" style="justify-content:flex-end"><button class="chgbtn pay" id="proOkB" type="button">확인</button></div>'/* 낚시GO 앱 밖(웹·플레이 게임 앱)은 바로 가는 버튼 없이 안내만 */
      :(GAME_APP&&gsubOn()?'<p class="k gsubMsg" role="status" hidden></p>':'')/* [V204b] */+'<div class="row" style="gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="chgbtn" id="proNoB" type="button">'+({cap:'내일 다시 할게요',trial:'무료로 계속할게요',dayEnd:'무료로 계속할게요'}[kind]||'닫기')+'</button><button class="chgbtn pay" id="proGoB" type="button">'+(GAME_APP&&gsubOn()?'PRO 구독하기 · 월 9,900원':(kind==='trial'||kind==='dayEnd'?'낚시GO에서 PRO 계속하기':'낚시GO에서 PRO 시작하기'))+'</button></div>')+'</div>';
   const close=()=>{m.hidden=true;try{canvas.focus();}catch(e){}};m.onclick=e=>{if(e.target===m)close();};
@@ -9982,11 +9983,14 @@ const PLAY_IDS=Object.keys(TOPUP_PRODUCTS).concat([PASS_PRODUCT]);
    확인이 안 끝난 결제는 finish(구매 확인)하지 않는다 — 구글이 앱 다시 열 때 approved를 다시 보내고, 서버가 확인(acknowledge)하면 3일 자동 환불도 없다. 플러그인 없는 예전 앱은 지금처럼(구매 버튼 없음) */
 const GSUB_PID='kr.fishinggo.game.pro_monthly';
 /* [V204b] 결제 결과 안내는 열린 창(상점 멤버십 칸·PRO 창) 안의 .gsubMsg에도 적는다 */function gsubNote(m,ms){try{document.querySelectorAll('.gsubMsg').forEach(e=>{e.textContent=m;e.hidden=false;});}catch(e){}if(ms!==-1)toast(m,ms);/* [V204c] -1: 창 안에만 */}
-function gsubOn(){try{return!!(GAME_APP&&AUTH_API&&cdvP()&&cdvP().store);}catch(e){return false;}}
+/* [V204e] 앱에서 게임은 낚시GO 화면(맨 위 창) 안 iframe이다. 앱이 iframe에도 결제 플러그인을 넣지만 그 사본은 구글 응답을 받지 못해(네이티브 답이 맨 위 창으로 감) 영원히 기다린다
+   → 맨 위 창의 상점(낚시GO가 쓰는 것과 같은 하나)을 쓴다. 맨 위 창이 없으면(게임을 바로 연 경우) 자기 것 */
+function gsubCP(){try{const T=window.top;if(T&&T!==window&&T.CdvPurchase&&T.CdvPurchase.store)return T.CdvPurchase;}catch(e){}try{if(parent!==window&&parent.CdvPurchase&&parent.CdvPurchase.store)return parent.CdvPurchase;}catch(e){}try{if(window.CdvPurchase&&window.CdvPurchase.store)return window.CdvPurchase;}catch(e){}return null;}
+function gsubOn(){try{return!!(GAME_APP&&AUTH_API&&gsubCP()&&gsubCP().store);}catch(e){return false;}}
 let gsubReady=null,gsubReg=false,gsubBusy=false,gsubWait=null;const gsubTry=new Map();
-function gsubInit(){if(gsubReady)return gsubReady;const CP=cdvP();if(!CP||!CP.store)return Promise.reject(new Error('NO_PLUGIN'));const st=CP.store,GP=CP.Platform.GOOGLE_PLAY;
+function gsubInit(){if(gsubReady)return gsubReady;const CP=gsubCP();if(!CP||!CP.store)return Promise.reject(new Error('NO_PLUGIN'));const st=CP.store,GP=CP.Platform.GOOGLE_PLAY;
   if(!gsubReg){gsubReg=true;st.register([{id:GSUB_PID,type:CP.ProductType.PAID_SUBSCRIPTION,platform:GP}]);st.when().approved(tx=>{gsubApproved(tx).catch(()=>{});});}
-  gsubReady=Promise.resolve(st.initialize([GP])).then(er=>{if(er&&er.length)throw new Error(String((er[0]&&er[0].code)||'INIT'));gsubLoad(CP,st,GP).catch(()=>{});/* [V204c] 미리 불러 두기 */}).catch(e=>{gsubReady=null;gsubLog('init '+(e&&e.message||e));throw e;});return gsubReady;}
+  gsubReady=Promise.race([Promise.resolve(st.initialize([GP])),new Promise((_,j)=>setTimeout(()=>j(new Error('INIT_TIMEOUT')),12000))]).then(/* [V204e] 12초 넘으면 실패로 */er=>{if(er&&er.length)throw new Error(String((er[0]&&er[0].code)||'INIT'));gsubLoad(CP,st,GP).catch(()=>{});/* [V204c] 미리 불러 두기 */}).catch(e=>{gsubReady=null;gsubLog('init '+(e&&e.message||e));throw e;});return gsubReady;}
 /* [V204c] 낚시GO 화면(부모 창)이 같은 상점을 먼저 initialize·update 하면 store.update()가 10분(minTimeBetweenUpdates) 동안 건너뛰어 게임 구독 상품이 안 불러와진다
    → 준비될 때까지 기다린 뒤 간격을 잠깐 0으로 update, 그래도 없으면 구글 어댑터 loadProducts로 직접 불러온다. 진단 코드는 ERRQ(서버 로그)에도 남긴다 */
 function gsubLog(m){try{if(ERRQ.length<20)ERRQ.push(('gsub: '+m).slice(0,280));}catch(e){}}
@@ -10021,17 +10025,17 @@ async function gsubApproved(tx){if(gsubPid(tx)!==GSUB_PID)return;const tok=gsubT
 async function gsubBuy(){if(gsubBusy)return;if(!gsubOn()){gsubNote('앱 업데이트 후 이용할 수 있습니다');return;}
   if(!SRV||!tokNow()){gsubNote('낚시GO 계정으로 로그인하면 구독할 수 있습니다');return;}
   let A=null;try{A=autoNow();}catch(e){}if(A&&A.sub){gsubNote('이미 PRO 멤버십을 이용 중입니다');return;}
-  gsubBusy=true;try{gsubNote('구글 플레이에 연결하는 중…',-1);await gsubInit();const CP=cdvP(),st=CP.store,GP=CP.Platform.GOOGLE_PLAY;const p=await gsubLoad(CP,st,GP);/* [V204c] */
+  gsubBusy=true;try{gsubNote('구글 플레이에 연결하는 중… (1/3)',-1);await gsubInit();gsubNote('구독 상품을 불러오는 중… (2/3)',-1);const CP=gsubCP(),st=CP.store,GP=CP.Platform.GOOGLE_PLAY;const p=await gsubLoad(CP,st,GP);/* [V204c] */
     const offer=p&&p.getOffer&&p.getOffer();if(!offer){gsubNote('구독 상품을 불러오지 못했습니다 · 잠시 후 다시 시도해 주세요 (코드 P1)');return;}
     if(p.owned){gsubNote('이미 결제된 구독이 있어요 · 확인하는 중입니다',6000);try{await st.restorePurchases();}catch(e){}return;}
     let acct='';try{acct=await playAcct();}catch(e){}
-    gsubWait=true;const e=await offer.order(acct?{googlePlay:{accountId:acct}}:undefined);
+    gsubNote('결제 창을 여는 중… (3/3)',-1);gsubWait=true;const e=await offer.order(acct?{googlePlay:{accountId:acct}}:undefined);
     if(e&&(e.isError||e.code)){gsubWait=null;const m=String(e.message||'')+' '+String(e.code||'');
       if(CP.ErrorCode&&e.code===CP.ErrorCode.PAYMENT_CANCELLED)gsubNote('결제를 취소했습니다');
       else if(/ALREADY_OWNED/i.test(m)){gsubNote('이미 결제된 구독이 있어요 · 확인하는 중입니다',6000);try{await st.restorePurchases();}catch(x){}}
       else{gsubLog('order '+m);gsubNote('결제가 완료되지 않았습니다 · 잠시 후 다시 시도해 주세요 (코드 '+String(e.code||'O1').slice(0,12)+')');}return;}
     gsubNote('결제를 확인하는 중입니다…',4000);}
-  catch(e){gsubWait=null;gsubLog('buy '+(e&&e.message||e));gsubNote('구글 플레이에 연결하지 못했습니다 · 잠시 후 다시 시도해 주세요 (코드 C1)');}
+  catch(e){gsubWait=null;gsubLog('buy '+(e&&e.message||e));const to=/INIT_TIMEOUT/.test(String(e&&e.message));gsubNote(to?'구글 플레이에 연결하지 못했습니다 · 앱을 완전히 껐다 켠 뒤 다시 시도해 주세요 (코드 C2)':'구글 플레이에 연결하지 못했습니다 · 잠시 후 다시 시도해 주세요 (코드 C1)');}
   finally{gsubBusy=false;}}
 /* 앱을 열 때(로그인된 경우): 확인이 안 끝난 구독 결제를 다시 받아 확인한다 */
 function gsubBoot(){if(!GAME_APP)return;const go=()=>{if(gsubOn()&&(tokNow()||lsGet('refresh_token')||lsGet('CapacitorStorage.refresh_token')))gsubInit().catch(()=>{});};document.addEventListener('deviceready',()=>setTimeout(go,1500),{once:true});setTimeout(go,8000);}
