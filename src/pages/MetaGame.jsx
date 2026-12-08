@@ -84,6 +84,14 @@ export default function MetaGame() {
       if (e.origin !== window.location.origin) return;
       // ✅ META-PLAN (2026-11-16, V50): 게임의 '멤버십 보기' → 낚시GO PRO 멤버십 화면(자동 낚시 2배는 멤버십 혜택 · 게임 안 판매 없음)
       if (e.data && e.data.type === 'meta-plan') { navigate('/vvip-subscribe'); return; }
+      // ✅ META-LOGOUT (2026-12-08, V204f): 게임 메뉴·설정의 '로그아웃' → 낚시GO 로그아웃(웹 localStorage·앱 Preferences 토큰 정리) 후 로그인 화면(로그인하면 게임으로 돌아옴)
+      if (e.data && e.data.type === 'meta-logout') {
+        const fw = frameRef.current && frameRef.current.contentWindow;
+        if (!fw || e.source !== fw) return;
+        try { useUserStore.getState().logout(); } catch (x) { /* 저장소 오류여도 로그인 화면으로 */ }
+        navigate('/login?redirect=' + encodeURIComponent('/meta'), { replace: true });
+        return;
+      }
       if (!e.data || e.data.type !== 'meta-exit' || exitingRef.current) return;
       exitingRef.current = true;
       setTimeout(() => { exitingRef.current = false; }, 3000);
