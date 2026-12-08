@@ -6,7 +6,7 @@
    사전에 아직 없는 문구는 서버(/api/meta/i18n)가 기계 번역해 채운다(저장·검수 대기). 한국어 사용자는 아무 작업도 하지 않는다(관찰자 없음). */
 (()=>{'use strict';
 const LANGS=[['ko','한국어'],['en','English'],['ja','日本語'],['zh-TW','繁體中文']],CODES=LANGS.map(x=>x[0]);
-const VER='1532c07d83',LS='fishinggo.meta.lang',LU='fishinggo.meta.unit',LC='fishinggo.meta.i18n.',LM='fishinggo.meta.i18nm.';
+const VER='9cced5a4e8',LS='fishinggo.meta.lang',LU='fishinggo.meta.unit',LC='fishinggo.meta.i18n.',LM='fishinggo.meta.i18nm.';
 const Hx=/[가-힣ㄱ-ㆎ]/,isH=c=>c>='가'&&c<='힣'||c>='ㄱ'&&c<='ㆎ';
 const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 function norm(c){c=String(c||'');if(CODES.includes(c))return c;const l=c.toLowerCase();
@@ -7001,7 +7001,7 @@ function sesTxt(){return'던짐 '+SES.c+' · 입질 '+SES.b+' · 낚음 '+SES.f;
 function eul(n){n=String(n);const ch=n[n.length-1]||'',c=ch.charCodeAt(0)-0xAC00;if(c>=0&&c<11172)return n+(c%28?'을':'를');const D={'0':'을','1':'을','2':'를','3':'을','4':'를','5':'를','6':'을','7':'을','8':'을','9':'를'};return n+(D[ch]||'을(를)');}
 const iga=n=>{const c=n.charCodeAt(n.length-1)-0xAC00;return n+(c>=0&&c<11172&&c%28?'이':'가');};
 // v32 LC2 #273: 채비 한계 때문에 터졌으면 한계 kg과 바꿀 채비 안내 + 소식에 '가방 열기'
-function breakHint(kg){if(curTrip||autoOn||!(ratio>0))return'';const fk=+kg>0?+kg:fishKgNow,cap=fishKgNow/ratio;if(!(cap>0))return'';setTimeout(()=>{try{logMsg('<b>채비 점검</b> · 고기 약 '+esc(kgTxt(fk))+' · 지금 채비 한계 '+cap.toFixed(1)+'kg · 더 굵은 원줄·목줄이나 더 강한 낚싯대로 바꿔 보세요 <button type="button" class="mini" data-bagopen>가방 열기</button>','sys');}catch(e){}},0);return' · 채비 한계 '+cap.toFixed(1)+'kg — 가방에서 더 강한 채비로 바꿔 보세요';}
+function breakHint(kg){if(curTrip||autoOn||!(ratio>0))return'';const fk=+kg>0?+kg:fishKgNow,cap=fishKgNow/ratio;if(!(cap>0))return'';let W=null;try{W=rigWhy(gear(),cur);}catch(e){}const byR=W&&W.by==='낚싯대';setTimeout(()=>{try{logMsg('<b>채비 점검</b> · 고기 약 '+esc(kgTxt(fk))+' · 지금 채비 한계 '+cap.toFixed(1)+'kg · '+(byR?'낚싯대가 한계라 원줄·목줄을 굵게 해도 그대로입니다 · 더 강한 낚싯대나 다른 낚시법으로 바꿔 보세요':W?'더 굵은 '+W.by+'로 바꿔 보세요':'더 강한 채비로 바꿔 보세요')+' · 어종별로 얼마나 큰 놈까지 되는지는 도움말 › 채비 한계에서 볼 수 있습니다 <button type="button" class="mini" data-bagopen>가방 열기</button>','sys');}catch(e){}},0);return' · 채비 한계 '+cap.toFixed(1)+'kg — '+(byR?'낚싯대가 한계입니다(줄을 굵게 해도 그대로)':'가방에서 더 강한 채비로 바꿔 보세요');}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bagopen]');if(b){e.preventDefault();bagSet(true);}});
 function nonCatch(kind,msg){if(player&&kind!=='snag')player.A.shrT=0;SES[kind]=(SES[kind]||0)+1;toast(msg);const L=NC_TXT[kind];logMsg('<b>'+L+'</b> · '+esc(msg.indexOf(L+' — ')===0?msg.slice(L.length+3):msg)+' <span class="k">('+sesTxt()+')</span>','sys');}
 let biteDur=1,slackT=0;
@@ -9670,7 +9670,7 @@ function proModal(kind,o){o=o||{};const capH=proVals().fh;
    +(kind==='monthEnd'?'<div class="row" style="gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="chgbtn" id="proNoB" type="button">무료로 계속할게요</button><button class="chgbtn pay" id="proCtB" type="button">제보·문의</button></div>'/* V174 쿠폰으로 산 한 달: 다시 신청은 문의로 */:!proInApp()&&!(GAME_APP&&gsubOn())/* [V204] */?'<div class="row" style="justify-content:flex-end"><button class="chgbtn pay" id="proOkB" type="button">확인</button></div>'/* 낚시GO 앱 밖(웹·플레이 게임 앱)은 바로 가는 버튼 없이 안내만 */
      :(GAME_APP&&gsubOn()?'<p class="k gsubMsg" role="status" hidden></p>':'')/* [V204b] */+'<div class="row" style="gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="chgbtn" id="proNoB" type="button">'+({cap:'내일 다시 할게요',trial:'무료로 계속할게요',dayEnd:'무료로 계속할게요'}[kind]||'닫기')+'</button><button class="chgbtn pay" id="proGoB" type="button">'+(GAME_APP&&gsubOn()?'PRO 구독하기 · 월 9,900원':(kind==='trial'||kind==='dayEnd'?'낚시GO에서 PRO 계속하기':'낚시GO에서 PRO 시작하기'))+'</button></div>')+'</div>';
   const close=()=>{m.hidden=true;try{canvas.focus();}catch(e){}};m.onclick=e=>{if(e.target===m)close();};
-  ['proOkB','proNoB'].forEach(id=>{const b=document.getElementById(id);if(b)b.onclick=close;});const g=document.getElementById('proGoB');if(g)g.onclick=()=>{close();subGo();};const ct=document.getElementById('proCtB');if(ct)ct.onclick=()=>{close();try{ctOpen();}catch(e){}};m.hidden=false;}
+  ['proOkB','proNoB'].forEach(id=>{const b=document.getElementById(id);if(b)b.onclick=close;});const g=document.getElementById('proGoB');if(g)g.onclick=()=>{if(GAME_APP&&gsubOn()){gsubBuy();return;}/* [V204c] 창을 연 채 결과 표시 */close();subGo();};const ct=document.getElementById('proCtB');if(ct)ct.onclick=()=>{close();try{ctOpen();}catch(e){}};m.hidden=false;}
 /* V171 "오늘 PRO였다면": 오늘(KST) 무료 자동 정산 조과를 이 기기에 모아 두고(마리·포인트), 무료 시간을 다 쓴 순간 같은 속도로 남은 시간(24 − 무료 시간)을 더 낚았다면의 값을 보여 준다 · 실제 내 조과로만 계산 · 조과가 없으면 줄을 보이지 않음 */
 function proTally(){try{const o=JSON.parse(lsGet('fishinggo.meta.proToday')||'null');if(o&&o.d===proDay())return o;}catch(e){}return{d:proDay(),n:0,p:0};}
 function proTallyAdd(j){try{const A=autoNow();if(A.sub||A.pass)return;const n=+j.n||0,pt=+j.pts||0;if(!(n>0||pt>0))return;const o=proTally();o.n+=n;o.p+=pt;lsSet('fishinggo.meta.proToday',JSON.stringify(o));}catch(e){}}
@@ -9981,12 +9981,24 @@ const PLAY_IDS=Object.keys(TOPUP_PRODUCTS).concat([PASS_PRODUCT]);
    등급은 낚시GO 서버가 구글에 확인한 뒤에만 준다(POST /api/payment/google-iap/verify, 상품 kr.fishinggo.game.pro_monthly) → 낚시GO 토큰을 새로 받아(DB 등급) 게임 PRO 적용.
    확인이 안 끝난 결제는 finish(구매 확인)하지 않는다 — 구글이 앱 다시 열 때 approved를 다시 보내고, 서버가 확인(acknowledge)하면 3일 자동 환불도 없다. 플러그인 없는 예전 앱은 지금처럼(구매 버튼 없음) */
 const GSUB_PID='kr.fishinggo.game.pro_monthly';
-/* [V204b] 결제 결과 안내는 열린 창(상점 멤버십 칸·PRO 창) 안의 .gsubMsg에도 적는다 */function gsubNote(m,ms){try{document.querySelectorAll('.gsubMsg').forEach(e=>{e.textContent=m;e.hidden=false;});}catch(e){}toast(m,ms);}
+/* [V204b] 결제 결과 안내는 열린 창(상점 멤버십 칸·PRO 창) 안의 .gsubMsg에도 적는다 */function gsubNote(m,ms){try{document.querySelectorAll('.gsubMsg').forEach(e=>{e.textContent=m;e.hidden=false;});}catch(e){}if(ms!==-1)toast(m,ms);/* [V204c] -1: 창 안에만 */}
 function gsubOn(){try{return!!(GAME_APP&&AUTH_API&&cdvP()&&cdvP().store);}catch(e){return false;}}
 let gsubReady=null,gsubReg=false,gsubBusy=false,gsubWait=null;const gsubTry=new Map();
 function gsubInit(){if(gsubReady)return gsubReady;const CP=cdvP();if(!CP||!CP.store)return Promise.reject(new Error('NO_PLUGIN'));const st=CP.store,GP=CP.Platform.GOOGLE_PLAY;
   if(!gsubReg){gsubReg=true;st.register([{id:GSUB_PID,type:CP.ProductType.PAID_SUBSCRIPTION,platform:GP}]);st.when().approved(tx=>{gsubApproved(tx).catch(()=>{});});}
-  gsubReady=Promise.resolve(st.initialize([GP])).then(er=>{if(er&&er.length)throw new Error(String((er[0]&&er[0].code)||'INIT'));}).catch(e=>{gsubReady=null;throw e;});return gsubReady;}
+  gsubReady=Promise.resolve(st.initialize([GP])).then(er=>{if(er&&er.length)throw new Error(String((er[0]&&er[0].code)||'INIT'));gsubLoad(CP,st,GP).catch(()=>{});/* [V204c] 미리 불러 두기 */}).catch(e=>{gsubReady=null;gsubLog('init '+(e&&e.message||e));throw e;});return gsubReady;}
+/* [V204c] 낚시GO 화면(부모 창)이 같은 상점을 먼저 initialize·update 하면 store.update()가 10분(minTimeBetweenUpdates) 동안 건너뛰어 게임 구독 상품이 안 불러와진다
+   → 준비될 때까지 기다린 뒤 간격을 잠깐 0으로 update, 그래도 없으면 구글 어댑터 loadProducts로 직접 불러온다. 진단 코드는 ERRQ(서버 로그)에도 남긴다 */
+function gsubLog(m){try{if(ERRQ.length<20)ERRQ.push(('gsub: '+m).slice(0,280));}catch(e){}}
+function gsubOffer(st,GP){try{const p=st.get(GSUB_PID,GP);return p&&p.getOffer&&p.getOffer()?p:null;}catch(e){return null;}}
+async function gsubLoad(CP,st,GP){let p=gsubOffer(st,GP);if(p)return p;
+  try{if(st.isReady===false||(st._readyCallbacks&&st._readyCallbacks.isReady===false))await new Promise(r=>{try{st.ready(r);}catch(e){r();}setTimeout(r,6000);});}catch(e){}
+  const TO=(pr,ms)=>Promise.race([pr,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms))]);/* 플러그인이 재시도만 하고 안 끝나는 경우 */
+  try{const mt=st.minTimeBetweenUpdates;st.minTimeBetweenUpdates=0;try{await TO(st.update(),8000);}finally{st.minTimeBetweenUpdates=mt;}}catch(e){gsubLog('update '+(e&&e.message||e));}
+  p=gsubOffer(st,GP);if(p)return p;
+  try{const ad=st.adapters&&st.adapters.findReady&&st.adapters.findReady(GP);if(ad&&ad.loadProducts)await TO(ad.loadProducts([{id:GSUB_PID,type:CP.ProductType.PAID_SUBSCRIPTION,platform:GP}]),8000);else gsubLog('no adapter');}catch(e){gsubLog('load '+(e&&e.message||e));}
+  for(let i=0;i<10&&!p;i++){p=gsubOffer(st,GP);if(!p)await new Promise(r=>setTimeout(r,500));}
+  if(!p){let n='';try{const q=st.get(GSUB_PID,GP);n=q?'offers='+(q.offers?q.offers.length:'?'):'noproduct';}catch(e){n='err';}gsubLog('NO_OFFER '+n);}return p;}
 function gsubTok(tx){return(tx&&tx.nativePurchase&&tx.nativePurchase.purchaseToken)||(tx&&tx.purchaseId)||'';}
 function gsubPid(tx){return(tx&&tx.nativePurchase&&tx.nativePurchase.productId)||(tx&&tx.products&&tx.products[0]&&tx.products[0].id)||'';}
 async function gsubVerify(tok,again){let at=tokNow();try{if(!at||tokExp(at)-Date.now()<120e3)at=await tokFresh(true,at);}catch(e){}if(!at)return{login:true};
@@ -10009,18 +10021,17 @@ async function gsubApproved(tx){if(gsubPid(tx)!==GSUB_PID)return;const tok=gsubT
 async function gsubBuy(){if(gsubBusy)return;if(!gsubOn()){gsubNote('앱 업데이트 후 이용할 수 있습니다');return;}
   if(!SRV||!tokNow()){gsubNote('낚시GO 계정으로 로그인하면 구독할 수 있습니다');return;}
   let A=null;try{A=autoNow();}catch(e){}if(A&&A.sub){gsubNote('이미 PRO 멤버십을 이용 중입니다');return;}
-  gsubBusy=true;try{await gsubInit();const CP=cdvP(),st=CP.store,GP=CP.Platform.GOOGLE_PLAY;let p=st.get(GSUB_PID,GP);
-    if((!p||!(p.getOffer&&p.getOffer()))&&st.update){try{await st.update();}catch(e){}p=st.get(GSUB_PID,GP);}
-    const offer=p&&p.getOffer&&p.getOffer();if(!offer){gsubNote('구독 상품을 불러오지 못했습니다 · 잠시 후 다시 시도해 주세요');return;}
+  gsubBusy=true;try{gsubNote('구글 플레이에 연결하는 중…',-1);await gsubInit();const CP=cdvP(),st=CP.store,GP=CP.Platform.GOOGLE_PLAY;const p=await gsubLoad(CP,st,GP);/* [V204c] */
+    const offer=p&&p.getOffer&&p.getOffer();if(!offer){gsubNote('구독 상품을 불러오지 못했습니다 · 잠시 후 다시 시도해 주세요 (코드 P1)');return;}
     if(p.owned){gsubNote('이미 결제된 구독이 있어요 · 확인하는 중입니다',6000);try{await st.restorePurchases();}catch(e){}return;}
     let acct='';try{acct=await playAcct();}catch(e){}
     gsubWait=true;const e=await offer.order(acct?{googlePlay:{accountId:acct}}:undefined);
     if(e&&(e.isError||e.code)){gsubWait=null;const m=String(e.message||'')+' '+String(e.code||'');
       if(CP.ErrorCode&&e.code===CP.ErrorCode.PAYMENT_CANCELLED)gsubNote('결제를 취소했습니다');
       else if(/ALREADY_OWNED/i.test(m)){gsubNote('이미 결제된 구독이 있어요 · 확인하는 중입니다',6000);try{await st.restorePurchases();}catch(x){}}
-      else gsubNote('결제가 완료되지 않았습니다 · 잠시 후 다시 시도해 주세요');return;}
+      else{gsubLog('order '+m);gsubNote('결제가 완료되지 않았습니다 · 잠시 후 다시 시도해 주세요 (코드 '+String(e.code||'O1').slice(0,12)+')');}return;}
     gsubNote('결제를 확인하는 중입니다…',4000);}
-  catch(e){gsubWait=null;gsubNote('구글 플레이에 연결하지 못했습니다 · 잠시 후 다시 시도해 주세요');}
+  catch(e){gsubWait=null;gsubLog('buy '+(e&&e.message||e));gsubNote('구글 플레이에 연결하지 못했습니다 · 잠시 후 다시 시도해 주세요 (코드 C1)');}
   finally{gsubBusy=false;}}
 /* 앱을 열 때(로그인된 경우): 확인이 안 끝난 구독 결제를 다시 받아 확인한다 */
 function gsubBoot(){if(!GAME_APP)return;const go=()=>{if(gsubOn()&&(tokNow()||lsGet('refresh_token')||lsGet('CapacitorStorage.refresh_token')))gsubInit().catch(()=>{});};document.addEventListener('deviceready',()=>setTimeout(go,1500),{once:true});setTimeout(go,8000);}
@@ -10958,6 +10969,35 @@ function qTick(){if(qPend){qApplyPend(false);return;}if(!qM)return;const now=per
   qPend={to:up,up:true};evt('quality_up');qApplyPend(false);}
 
 /* ===================== 도움말 · 설정 ===================== */
+/* V205 채비 한계 도움말 — 무엇이 한계를 정하는지 · 낚시법별 최고 한계 · 어종별 최대 크기(모두 GBY·FX에서 계산) */
+const RG_ME=['pole','float','surf','lure'];
+function rigBon(){try{return 1+.03*skv('drag')+SB().cap/100;}catch(e){return 1;}}
+const rigCm=(f,kg)=>Math.cbrt(kg*1000/((FX[f.n]||{}).k||.012));
+function rigWhy(G,s){const r=G&&G.rod,l=G&&G.line,d=G&&G.leader;if(!r||!l)return null;const rocky=!!s&&(s.t==='갯바위'||s.t==='방파제');let lk=l.kg;if(l.kind==='pe'&&!d&&rocky)lk*=.5+(l.abr||0);
+  const P=[['낚싯대',r.cap],['원줄',lk]];if(d&&r.me!=='surf')P.push(['목줄',d.kg]);let b=P[0];for(const x of P)if(x[1]<b[1])b=x;const base=capBase(G,s),C=capacity(G,s);return{P,by:b[0],base,C,k:base>0?C/base:1,me:r.me,env:r.env};}
+function rigBest(me,env){const V=Object.values(GBY),ln=V.filter(x=>String(x.id).startsWith('l_')&&(me==='pole'||me==='float'?x.kind==='nylon':true)).reduce((a,x)=>Math.max(a,+x.kg||0),0);let best=null;
+  for(const x of V){if(!String(x.id).startsWith('r_')||x.me!==me||(env&&x.env!=='both'&&x.env!==env))continue;const c=Math.min(+x.cap||0,ln);if(!best||c>best.c)best={c,rod:x};}return best;}
+function rigGuideHTML(){const s=cur||sel;let W=null;try{W=rigWhy(gear(),s);}catch(e){}let h='';
+  if(W){const sub=W.by==='낚싯대'?'가':'이';h+=v39Row('지금 내 채비 한계 <b>'+W.C.toFixed(1)+'kg</b><small>'+esc(W.P.map(x=>x[0]+' '+x[1].toFixed(1)+'kg').join(' · '))+' 중 가장 약한 '+W.by+'('+W.base.toFixed(1)+'kg) × 보너스 '+(W.k>1.0001?'+'+Math.round((W.k-1)*100)+'%':'없음')+(W.me==='surf'?' · 원투는 목줄(힘줄)을 계산하지 않습니다':'')+'</small>','','wrap');
+    const B=rigBest(W.me,s?s.w:(W.env==='both'?null:W.env));let tip;
+    if(W.by==='낚싯대')tip=B&&B.c>W.base+.05?'낚싯대가 한계를 정하고 있습니다. 원줄·목줄을 굵게 해도 한계는 그대로입니다. 같은 낚시법에서 더 강한 낚싯대(가장 강한 조합: '+esc(B.rod.n)+' · 채비 한계 '+B.c.toFixed(1)+'kg)로 바꿔 보세요.':'낚싯대가 한계를 정하고 있고, 이미 이 낚시법('+esc(ME_TXT[W.me]||'')+')에서 가장 강한 낚싯대입니다. 원줄·목줄을 굵게 해도 한계는 그대로라, 더 큰 고기는 다른 낚시법으로 노려 보세요(아래 어종별 최대 크기 참고).';
+    else{const V=Object.values(GBY),isL=W.by==='원줄',G0=gear(),cur0=isL?G0.line:G0.leader,mxk=V.filter(x=>String(x.id).startsWith(isL?'l_':'d_')&&(!isL||((W.me==='pole'||W.me==='float')?x.kind==='nylon':x.kind===cur0.kind))).reduce((a,x)=>Math.max(a,+x.kg||0),0);
+      tip=W.by+sub+' 한계를 정하고 있습니다. '+((+cur0.kg||0)<mxk-.05?'더 굵은 '+W.by+'로 바꾸면 한계가 올라갑니다(낚싯대는 '+W.P[0][1].toFixed(1)+'kg까지 버팁니다).':'이미 이 낚시법에서 쓸 수 있는 가장 굵은 '+W.by+'입니다. '+(isL&&W.me!=='pole'&&W.me!=='float'&&cur0.kind==='nylon'?'PE 원줄로 바꾸거나 ':'')+'더 큰 고기는 다른 낚시법으로 노려 보세요(아래 어종별 최대 크기 참고).');}
+    h+='<div class="v39note">'+tip+'</div>';}
+  else h+=v39Row('지금 내 채비<small>낚싯대·원줄을 장착하면 한계를 계산해 드립니다</small>','');
+  h+=v39Dis('help_rig','한계를 넘으면?','<p>채비 한계는 <b>낚싯대 · 원줄 · 목줄 중 가장 약한 것</b>으로 정해지고(원투는 목줄 제외), 드랙 관리 스킬·완력·어록 보너스만큼 올라갑니다.</p><p>· 고기가 한계보다 가벼우면 편하게 올라옵니다.<br>· 한계를 넘으면 장력이 빨리 올라 줄이 터지기 쉽습니다. 장력이 빨간 구간에 들어가면 손을 떼세요.<br>· 한계의 <b>'+BREAK_R+'배</b>를 넘는 고기는 챔질하자마자 줄이 터지고 채비를 잃습니다(처음 3마리는 예외).<br>· 선상은 배에서 빌려 주는 채비의 한계를 씁니다.</p>');
+  const L=FISH.filter(f=>FX[f.n]&&FX[f.n].me&&RG_ME.some(m=>FX[f.n].me[m]>0)).sort((a,b)=>a.n.localeCompare(b.n,'ko'));
+  h+=v39Row('<span id="rgFL">어종별 최대 크기</span><small>낚시법마다 가장 강한 채비로 얼마나 큰 놈까지 되는지</small>','<select id="rgFish" aria-labelledby="rgFL"><option value="">어종 고르기</option>'+L.map(f=>'<option>'+esc(f.n)+'</option>').join('')+'</select>','wrap')+'<div id="rgOut" class="v39note" hidden></div>';
+  return h;}
+function rigFishHTML(n){const f=FISH.find(x=>x.n===n);if(!f)return'';const me=(FX[n]||{}).me||{},k=rigBon(),z=f.z||[],env=z.includes('민물')?(z.length>1?null:'fresh'):'sea';
+  const rng=(SHORE[n]&&SHORE[n].cm)||f.cm;let ev=0;try{ev=EVENT_CAP[n]?Math.round(evtCm(f)[1]*10)/10:0;}catch(e){ev=0;}const mx=Math.max(rng[1],ev||0);
+  const top=Object.keys(me).filter(m=>RG_ME.includes(m)&&me[m]>0).sort((a,b)=>me[b]-me[a]);
+  let h='<b>'+esc(n)+'</b> · 보통 '+rng[0]+'~'+rng[1]+'cm(최대 약 '+kgTxt(fishKg(f,rng[1]))+')'+(ev?' · 대물 이벤트 최대 '+ev+'cm(약 '+kgTxt(fishKg(f,ev))+')':'');
+  for(const m of top){const B=rigBest(m,env);if(!B)continue;const C=B.c*k,a=rigCm(f,C),b=rigCm(f,C*BREAK_R);
+    h+='<br>· <b>'+esc(ME_TXT[m]||m)+'</b>'+(m===top[0]&&top.length>1&&me[top[0]]>me[top[1]]?'(잘 무는 낚시법)':'')+' — 최고 채비 한계 약 '+C.toFixed(1)+'kg('+esc(B.rod.n)+'): '+(a>=mx?'모든 크기가 한계 안':'약 '+Math.floor(a)+'cm까지 한계 안')+(b<mx?', <b>약 '+Math.round(b)+'cm 넘으면 챔질하자마자 터짐</b>':'');}
+  if(me.boat>0)h+='<br>· 선상에서도 잡힙니다(배 채비 한계).';
+  return h+'<br><small>'+(k>1.0001?'지금 내 캐릭터 보너스(드랙 스킬·완력·어록) +'+Math.round((k-1)*100)+'%를 넣어 계산했습니다.':'보너스(드랙 스킬·완력·어록) 없이 계산했습니다. 보너스가 붙으면 더 커집니다.')+'</small>';}
+function rigGuideBind(){const s=$('#rgFish');if(s)s.onchange=()=>{const o=$('#rgOut');if(!o)return;o.innerHTML=rigFishHTML(s.value);o.hidden=!s.value;};}
 function openHelp(){if(inWorld()&&BUSY_ST[state]){toast(busyMsg());return;}const lv=qLevel(),A=save.ar||arOf(null),first=lookFirst(),lp=lookPriceNow(),on=pfdOn();
   /* V39-UI: 묶음 머리(내 낚시꾼 · 소리·진동 · 화질 · 자동 수리 · 잡은 고기 들어 보이기 · 도움말 · 안전·안내) + 줄(이름 · 고르는 칸). 구명조끼·식당·기상 안내 글은 ‘안전·안내’에 접어 둠 */
   let h=v39Sec('내 낚시꾼',v39Row('외모<small>'+(first?'처음 한 번은 무료':'바꿀 때마다 '+fmtN(lp)+'P')+'</small>','<button class="mini buy" id="lkHelpB" type="button">'+(first?'외모 만들기 · 무료':'외모 바꾸기 · '+fmtN(lp)+'P')+'</button>')+
@@ -10974,12 +11014,13 @@ function openHelp(){if(inWorld()&&BUSY_ST[state]){toast(busyMsg());return;}const
   h+=v39Sec('도움말',v39Row('처음 안내<small>이동 → 물가로 가기 → 던지기 → 챔질 → 파이팅 → 채비 순서로 다시 봅니다.</small>','<button class="mini buy" id="tutAgain" type="button">처음 안내 다시 보기</button>','wrap')+
      v39Row('용어<small>눌러서 뜻 보기</small>','')+'<div class="v39gl">'+Object.keys(GLOSS).map(k=>gl(k)).join('')+'</div>'+
      v39Row('조작<small>'+(TOUCH?'조이스틱 이동 · 화면 끌기 시점 · 오른쪽 버튼 던지기·챔질·감기 · 표현 버튼 인사·박수·대박·공유':'WASD·방향키 이동 · 드래그·Q·E 시점 · 휠 확대 · Space·F 던지기·챔질·감기 · G 인사 · 1~4 감정 표현 · B 가방 · M 소리 켜기·끄기 · Esc 창 닫기')+'</small>',''));
+  h+=v39Sec('채비 한계 · 큰 고기',rigGuideHTML());/* V205 */
   h+=v39Sec('개인정보 · 계정',v39Row('개인정보처리방침<small>모으는 정보 · 보관 기간 · 계정 삭제 방법</small>','<button class="mini" id="helpPol" type="button">개인정보 · 계정 삭제</button>','wrap'));/* V127 메뉴에서 옮김 */
   h+=v39Sec('안전·안내',v39Dis('help_legal','자세히','<div class="sumbox" id="pfdHelp"><div><b>허리형 구명조끼</b> <span class="k">'+(on?'입음':'벗음 · 낚시할 수 없음')+'</span></div><div class="k v4pfdh">'+esc(PFD_TXT)+'</div></div>'+v38HelpHTML()+v45LegalHTML()+'<p class="src">금어기 어종은 잡혀도 바로 방생합니다(포인트·최고 기록 없음). 기상 지수와 위험 표시는 게임 기준입니다. 실제 출조 전에는 기상특보를 꼭 확인하세요.</p>'));
   $('#helpBody').innerHTML=h;
   $('#helpModal').hidden=false;
   $('#helpPol').onclick=()=>{$('#helpModal').hidden=true;openPolicy();};$('#tutAgain').onclick=()=>{if(curTrip){toast('선상 출조 중에는 처음 안내를 볼 수 없습니다 · 귀항한 뒤 다시 눌러 주세요');return;}if(autoOn){toast('자동 낚시를 끈 뒤 다시 눌러 주세요');return;}$('#helpModal').hidden=true;if(player&&!$('#world').hidden)tutStart(true);};/* v32 LC2 #271 */
-  $('#helpBody').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{setQuality(b.dataset.q);openHelp();});vxHelpBind();lkHelpBind();}
+  $('#helpBody').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{setQuality(b.dataset.q);openHelp();});vxHelpBind();lkHelpBind();rigGuideBind();}
 $('#helpbtn').addEventListener('click',openHelp);$('#helpClose').addEventListener('click',()=>{$('#helpModal').hidden=true;canvas.focus();});
 
 /* ===================== 금어기 표시 ===================== */
