@@ -35,12 +35,13 @@ export default function CctvModal({ cctvData, setCctvData, selectedPoint, onClos
   // 실시간 연속 재생(스트리밍) 효과를 위한 타임스탬프 (mof 전용)
   const [mofTimestamp, setMofTimestamp] = useState(Date.now());
   React.useEffect(() => {
-    if (cctvData?.type !== 'mof') return;
+    if (cctvData?.type !== 'mof' || !isCctvUnlocked) return; // 잠겨 있으면 새로고침도 안 함
     const interval = setInterval(() => {
+      if (document.visibilityState !== 'visible') return; // 화면이 꺼졌거나 앱이 뒤로 가면 받지 않음
       setMofTimestamp(Date.now());
     }, 5000); // 프록시 응답 지연을 고려해 5초 주기로 늘림
     return () => clearInterval(interval);
-  }, [cctvData?.type]);
+  }, [cctvData?.type, isCctvUnlocked]);
 
   const saveCctvOverride = useCallback(async () => {
     if (!editYoutubeId.trim()) return;
@@ -185,11 +186,11 @@ export default function CctvModal({ cctvData, setCctvData, selectedPoint, onClos
           </div>
         ) : cctvData.fallbackImg ? (
           <div style={{ width: '100%', borderRadius: '16px', overflow: 'hidden', position: 'relative', boxShadow: '0 20px 60px rgba(0,0,0,0.5)', background: '#000' }}>
-            <img
+            {isCctvUnlocked ? (<img
               src={cctvData.fallbackImg.startsWith('http') ? `${cctvData.fallbackImg}?t=${mofTimestamp}` : `${import.meta.env.VITE_API_BASE_URL || 'https://fishing-go-backend.onrender.com'}${cctvData.fallbackImg}?t=${mofTimestamp}`}
               alt={cctvData.areaName}
               style={{ width: '100%', aspectRatio: '16/9', objectFit: 'cover', display: 'block', opacity: isCctvUnlocked ? 1 : 0, transition: 'opacity 0.3s' }}
-            />
+            />) : <div style={{ width: '100%', aspectRatio: '16/9', background: '#0B1221' }} />}{/* 잠겨 있을 때는 CCTV 사진을 받지 않음(서버 대역폭 절약) */}
             {!isCctvUnlocked && (
               <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(10px)', zIndex: 10 }}>
                 <div style={{ fontSize: `calc(32px * var(--fs, 1))`, marginBottom: '12px' }}>🔒</div>
@@ -206,7 +207,7 @@ export default function CctvModal({ cctvData, setCctvData, selectedPoint, onClos
             {isCctvUnlocked && (
               <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '16px', background: 'linear-gradient(transparent, rgba(0,0,0,0.8))' }}>
                 <div style={{ fontSize: `calc(11px * var(--fs, 1))`, color: '#FFD700', fontWeight: '800' }}>📷 현장 실시간 영상</div>
-                <div style={{ fontSize: `calc(10px * var(--fs, 1))`, color: 'rgba(255,255,255,0.6)', fontWeight: '600', marginTop: '2px' }}>{cctvData.type === 'mof' ? '1.5초 간격으로 자동 새로고침 중' : '실시간 스트리밍 준비 중 · 연결 시 자동 업데이트'}</div>
+                <div style={{ fontSize: `calc(10px * var(--fs, 1))`, color: 'rgba(255,255,255,0.6)', fontWeight: '600', marginTop: '2px' }}>{cctvData.type === 'mof' ? '5초 간격으로 자동 새로고침 중' : '실시간 스트리밍 준비 중 · 연결 시 자동 업데이트'}</div>
               </div>
             )}
           </div>

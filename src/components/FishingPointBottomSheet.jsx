@@ -267,12 +267,13 @@ export default function FishingPointBottomSheet({ selectedPoint, onClose, onCond
   // 실시간 연속 재생(스트리밍) 효과를 위한 타임스탬프
   const [mofTimestamp, setMofTimestamp] = useState(Date.now());
   useEffect(() => {
-    if (cctvData?.type !== 'mof') return;
+    if (cctvData?.type !== 'mof' || !isCctvUnlocked) return; // 잠겨 있으면 새로고침도 안 함
     const interval = setInterval(() => {
+      if (document.visibilityState !== 'visible') return; // 화면이 꺼졌거나 앱이 뒤로 가면 받지 않음
       setMofTimestamp(Date.now());
     }, 5000); // 프록시 다운로드 시간 고려 (1.5초 -> 5초)
     return () => clearInterval(interval);
-  }, [cctvData?.type]);
+  }, [cctvData?.type, isCctvUnlocked]);
 
   // ✅ 17TH-B1: saveCctvOverride useCallback 적용 — editYoutubeId/selectedPoint/cctvData stale closure 위험 제거
   const saveCctvOverride = useCallback(async () => {
@@ -812,7 +813,7 @@ export default function FishingPointBottomSheet({ selectedPoint, onClose, onCond
                 </div>
              ) : cctvData.fallbackImg ? (
                 <div style={{ width: '100%', height: '100%', position: 'relative', background: '#000' }}>
-                  <img 
+                  {isCctvUnlocked ? (<img 
                     src={cctvData.type === 'mof' ? `${API_BASE}${cctvData.fallbackImg}?t=${mofTimestamp}` : cctvData.fallbackImg} 
                     alt={cctvData.areaName} 
                     style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: isCctvUnlocked ? 1 : 0, transition: 'opacity 0.3s' }} 
@@ -824,7 +825,7 @@ export default function FishingPointBottomSheet({ selectedPoint, onClose, onCond
                         e.target.style.display = 'none';
                       }
                     }}
-                  />
+                  />) : <div style={{ width: '100%', height: '100%', background: '#0B1221' }} />}{/* 잠겨 있을 때는 CCTV 사진을 받지 않음(서버 대역폭 절약) */}
                   {!isCctvUnlocked && (
                     <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(10px)', zIndex: 10 }}>
                       <div style={{ fontSize: `calc(32px * var(--fs, 1))`, marginBottom: '12px' }}>🔒</div>
