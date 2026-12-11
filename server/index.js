@@ -11057,6 +11057,26 @@ app.delete('/api/user/push-token', verifyToken, async (req, res) => {
 });
 
 
+// ✅ META-PUSH (2026-12-11): 방구석 낚시꾼(메타 워커) 친구 알림 → FCM 푸시(앱을 닫아도)
+//   워커가 JWT_SECRET에서 파생한 키('meta-push:' + JWT_SECRET)로 서명한 2분짜리 토큰만 받는다(사용자 로그인 토큰은 키가 달라 통과 못 함)
+//   받는 사람은 최대 50명 · 제목 60자 · 본문 120자 · 누르면 /meta(게임)로
+app.post('/api/internal/meta-push', async (req, res) => {
+  try {
+    const t = String((req.body && req.body.t) || '');
+    let pl;
+    try { pl = jwt.verify(t, 'meta-push:' + JWT_SECRET, { algorithms: ['HS256'] }); } catch { return res.status(401).json({ ok: false }); }
+    if (!pl || pl.typ !== 'mpush' || !Array.isArray(pl.u)) return res.status(400).json({ ok: false });
+    const ids = pl.u.filter(x => typeof x === 'string' && /^[a-f0-9]{24}$/i.test(x)).slice(0, 50);
+    const title = String(pl.ti || '').slice(0, 60), body = String(pl.b || '').slice(0, 120);
+    if (!ids.length || !title) return res.json({ ok: true, n: 0 });
+    await pushService.sendToUsers(ids, { title, body, data: { route: '/meta', type: 'meta_friend' } });
+    res.json({ ok: true, n: ids.length });
+  } catch (err) {
+    (logger?.error || console.error)('[META-PUSH] 실패:', err.message);
+    res.status(500).json({ ok: false });
+  }
+});
+
 // ── CCTV 관리 어드민 API (JWT 인증 — 56차 MongoDB 영속화) ────────
 // dbReady는 비동기로 true가 되므로, getter 함수로 전달하여 항상 최신값 참조
 require('./cctv_admin_routes')(app, { getDbReady: () => dbReady, CctvOverrideModel, logger }); // ✅ BUG-FIX: logger 전달 누락 수정
