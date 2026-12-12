@@ -2806,7 +2806,7 @@ html:not([data-lang=ko]) .v36rgh{flex-wrap:wrap;row-gap:2px}html:not([data-lang=
 @media (prefers-reduced-motion:reduce){#evtBody .atgrid .atc.now{animation:none!important}}
 </style><script>/* [V224I] 오늘 칸 누르면 아래 받기 버튼과 같은 동작 */
 document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('#evtBody .atgrid .atc.now');if(!c)return;var b=document.getElementById('attGo2')||document.getElementById('xaGo');if(b&&!b.disabled){e.preventDefault();b.click();}});
-</script><style>/* [V224J] 출석 받기 성공 금빛 연출 */
+</script><style>/* [V224J] 출석 받기 금빛 연출 · [V224K] 누르는 즉시 */
 .v224fx{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:9999}
 .v224fx .ring{position:absolute;left:-90px;top:-90px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(255,250,210,1) 0,rgba(255,205,60,.85) 38%,rgba(255,180,0,0) 70%);animation:v224ring .7s ease-out forwards}
 .v224fx .ray{position:absolute;left:-140px;top:-140px;width:280px;height:280px;border-radius:50%;background:repeating-conic-gradient(rgba(255,214,90,.85) 0 9deg,transparent 10deg 30deg);-webkit-mask:radial-gradient(circle,transparent 18%,#000 30%,transparent 70%);mask:radial-gradient(circle,transparent 18%,#000 30%,transparent 70%);animation:v224ray .9s ease-out forwards}
@@ -2826,15 +2826,15 @@ document.addEventListener('click',function(e){var c=e.target.closest&&e.target.c
 (function(){var arm=null;
 function cells(){return document.querySelectorAll('#evtBody .atgrid .atc');}
 function dn(){return document.querySelectorAll('#evtBody .atgrid .atc.done').length;}
-function fx(el){var r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,w=document.createElement('div');w.className='v224fx';w.style.left=x+'px';w.style.top=y+'px';
- w.innerHTML='<div class="ray"></div><div class="ring"></div>';
- for(var i=0;i<24;i++){var s=document.createElement('i'),a=i/24*Math.PI*2+Math.random()*.3,d=70+Math.random()*80;s.className='sp'+(i%3?'':' st');s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d+'px');s.style.animationDelay=(Math.random()*.08)+'s';w.appendChild(s);}
- var t=el.querySelector('.r');if(t&&t.textContent.trim()){var tx=document.createElement('div');tx.className='txt';tx.textContent='+'+t.textContent.trim();w.appendChild(tx);}
+function fx(el,mode){var r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,w=document.createElement('div');w.className='v224fx';w.style.left=x+'px';w.style.top=y+'px';
+ if(mode!=='win'){w.innerHTML='<div class="ray"></div><div class="ring"></div>';}
+ for(var i=0;i<(mode==='win'?0:24);i++){var s=document.createElement('i'),a=i/24*Math.PI*2+Math.random()*.3,d=70+Math.random()*80;s.className='sp'+(i%3?'':' st');s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d+'px');s.style.animationDelay=(Math.random()*.08)+'s';w.appendChild(s);}
+ var t=el.querySelector('.r');if(mode!=='burst'&&t&&t.textContent.trim()){var tx=document.createElement('div');tx.className='txt';tx.textContent='+'+t.textContent.trim();w.appendChild(tx);}
  document.body.appendChild(w);setTimeout(function(){w.remove();},1500);
- el.classList.add('v224hit');setTimeout(function(){el.classList.remove('v224hit');},700);
- try{if(typeof vxVib==='function')vxVib([30,40,70]);}catch(e){}}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#attGo2,#xaGo,#evtBody .atgrid .atc.now');if(!b)return;var n0=dn();arm={n0:n0,len:cells().length,t:Date.now()};},true);
-new MutationObserver(function(){if(!arm)return;if(Date.now()-arm.t>10000){arm=null;return;}if(cells().length!==arm.len){if(cells().length)arm=null;return;}var n=dn();if(n>arm.n0){var c=cells()[n-1];arm=null;if(c)requestAnimationFrame(function(){fx(c);});}}).observe(document.documentElement,{childList:true,subtree:true});
+ if(mode!=='burst'){el.classList.add('v224hit');setTimeout(function(){el.classList.remove('v224hit');},700);}
+ try{if(typeof vxVib==='function')vxVib(mode==='burst'?[25]:[30,40,70]);}catch(e){}}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#attGo2,#xaGo,#evtBody .atgrid .atc.now');if(!b)return;var n0=dn();var g=document.getElementById('attGo2')||document.getElementById('xaGo');var pre=false;if(g&&!g.disabled&&!(arm&&Date.now()-arm.t<3000)){var nw=document.querySelector('#evtBody .atgrid .atc.now');if(nw){fx(nw,'burst');pre=true;}}if(arm&&Date.now()-arm.t<3000){arm.pre=arm.pre||pre;return;}arm={n0:n0,len:cells().length,t:Date.now(),pre:pre};},true);
+new MutationObserver(function(){if(!arm)return;if(Date.now()-arm.t>10000){arm=null;return;}if(cells().length!==arm.len){if(cells().length)arm=null;return;}var n=dn();if(n>arm.n0){var c=cells()[n-1],pr=arm.pre;arm=null;if(c)requestAnimationFrame(function(){fx(c,pr?'win':'');});}}).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script><div id="rpg" class="modal" hidden>
   <div class="sheet2 panel" id="rpgSheet" style="width:min(600px,100%);box-sizing:border-box">
